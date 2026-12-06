@@ -1,0 +1,200 @@
+# FinFlow Engine — local infrastructure
+# Usage (from repo root):  docker compose -f infra/docker-compose.yml --env-file .env up -d
+# Image tags are pinned for reproducibility.
+
+name: finflow
+
+x-healthcheck-defaults: &hc
+  interval: 5s
+  timeout: 5s
+  retries: 20
+  start_period: 10s
+
+services:
+  # ---------------------------------------------------------------- PostgreSQL
+  postgres:
+    image: postgres:16-alpine
+    container_name: finflow-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-finflow_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-finflow_admin_pw}
+      POSTGRES_DB: postgres
+      PAYMENT_DB_PASSWORD: ${PAYMENT_DB_PASSWORD:-payment_pw}
+      CORE_DB_PASSWORD: ${CORE_DB_PASSWORD:-core_pw}
+      NOTIFICATION_DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD:-notification_pw}
+      AUDIT_DB_PASSWORD: ${AUDIT_DB_PASSWORD:-audit_pw}
+      TZ: UTC
+    command:
+      - postgres
+      - -c
+      - max_connections=200
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - log_min_duration_statement=250
+    ports: ["5432:5432"]
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      <<: *hc
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d postgres"]
+
+  # --------------------------------------------------------------------- Redis
+  redis:
+    image: redis:7-alpine
+    container_name: finflow-redis
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:-finflow_redis_pw}", "--appendonly", "yes"]
+    ports: ["6379:6379"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      <<: *hc
+      test: ["CMD-SHELL", "redis-cli -a \"${REDIS_PASSWORD:-finflow_redis_pw}\" --no-auth-warning ping | grep -q PONG"]
+
+  # --------------------------------------------------------------- Kafka (KRaft)
+  kafka:
+    image: apache/kafka:3.8.0
+    container_name: finflow-kafka
+    restart: unless-stopped
+    ports: ["9092:9092"]
+    environment:
+      CLUSTER_ID: finflow-kraft-cluster-001
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      # INTERNAL: other containers (kafka-ui) | EXTERNAL: apps on the host (localhost:9092)
+      KAFKA_LISTENERS: INTERNAL://:29092,EXTERNAL://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,EXTERNAL://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_NUM_PARTITIONS: 3
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      <<: *hc
+      start_period: 20s
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+
+  # One-shot: create domain topics (idempotent).
+  kafka-init:
+    image: apache/kafka:3.8.0
+    container_name: finflow-kafka-init
+    depends_on:
+      kafka: { condition: service_healthy }
+    restart: "no"
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        set -e
+        KT=/opt/kafka/bin/kafka-topics.sh
+        B=kafka:29092
+        $$KT --bootstrap-server $$B --create --if-not-exists --topic transfer.events --partitions 6 --replication-factor 1
+        $$KT --bootstrap-server $$B --create --if-not-exists --topic audit.events    --partitions 3 --replication-factor 1 \
+             --config retention.ms=-1
+        $$KT --bootstrap-server $$B --list
+
+  kafka-ui:
+    # kafbat/kafka-ui is the actively maintained successor of provectuslabs/kafka-ui.
+    image: kafbat/kafka-ui:v1.5.1
+    container_name: finflow-kafka-ui
+    restart: unless-stopped
+    depends_on:
+      kafka: { condition: service_healthy }
+    ports: ["8090:8080"]
+    environment:
+      KAFKA_CLUSTERS_0_NAME: finflow-local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+      DYNAMIC_CONFIG_ENABLED: "true"
+
+  # ------------------------------------------------------------ MinIO (WORM)
+  minio:
+    # Official minio/minio images are no longer published; pgsty/minio is a community build of the same server.
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    container_name: finflow-minio
+    restart: unless-stopped
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-finflow}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-finflow_minio_pw}
+      MINIO_PROMETHEUS_AUTH_TYPE: public
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      <<: *hc
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9000/minio/health/live || exit 1"]
+
+  # One-shot: create the audit bucket WITH object lock (true WORM: objects cannot be overwritten/deleted).
+  minio-init:
+    image: pgsty/mc:RELEASE.2026-11-12T00-00-00Z
+    container_name: finflow-minio-init
+    depends_on:
+      minio: { condition: service_healthy }
+    restart: "no"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        mc alias set local http://minio:9000 "${MINIO_ROOT_USER:-finflow}" "${MINIO_ROOT_PASSWORD:-finflow_minio_pw}"
+        mc mb --ignore-existing --with-lock local/${MINIO_AUDIT_BUCKET:-finflow-audit-worm}
+        mc retention set --default GOVERNANCE 3650d local/${MINIO_AUDIT_BUCKET:-finflow-audit-worm}
+        mc retention info --default local/${MINIO_AUDIT_BUCKET:-finflow-audit-worm}
+
+  # ------------------------------------------------------------ Observability
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    container_name: finflow-prometheus
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d
+      - --web.enable-lifecycle
+    ports: ["9090:9090"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    healthcheck:
+      <<: *hc
+      test: ["CMD-SHELL", "wget -qO- http://localhost:9090/-/ready > /dev/null || exit 1"]
+
+  grafana:
+    image: grafana/grafana:13.0.14
+    container_name: finflow-grafana
+    restart: unless-stopped
+    depends_on:
+      prometheus: { condition: service_healthy }
+    ports: ["3001:3000"]
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    healthcheck:
+      <<: *hc
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/api/health > /dev/null || exit 1"]
+
+volumes:
+  postgres-data:
+  redis-data:
+  kafka-data:
+  minio-data:
+  prometheus-data:
+  grafana-data:
