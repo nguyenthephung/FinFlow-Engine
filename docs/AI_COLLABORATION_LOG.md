@@ -46,3 +46,79 @@ produced, what the human reviewed/changed, and how it was verified. This log is 
 - **Human decisions & corrections:** Pending user review & approval.
 - **Verification:** Spec reviewed against all 8 architecture rules in `.agent/rules/01-architecture-principles.md`, `.agent/rules/02-spring-boot-conventions.md`, and `docs/specs/00-master-blueprint.md`.
 - **Lessons / follow-ups:** Confirm open questions (Maker-Checker threshold in Phase 1, `503` idempotency behavior, Resilience4j/Redisson core libs on Spring Boot 4.2) before starting implementation with `backend-implementer`.
+
+---
+
+### 2026-12-06 — Phase 1 (Part 1) — `mock-core-esb` Implementation
+- **Agent / model:** Google Antigravity (Gemini)
+- **Prompt / goal:** Finalize Phase 1 spec Section 12 decisions (no 50M threshold block in Phase 1, keep `idempotency_key = COMPLETED (503)` on 503, use Resilience4j/Redisson core libraries + explicit `@Configuration` on Boot 4.2, Bulkhead `maxWaitDuration = 0`) and implement `mock-core-esb` end-to-end (Flyway `V1`/`V2`, ascending `account_no` locking, `X-External-Ref` dedupe, Chaos Control API) with JDK 21 Makefile build/test verification.
+- **AI output:**
+  - Updated `docs/specs/phase-1-spec.md` (status `Approved`, Bulkhead `maxWaitDuration = 0`, Section 12 decisions recorded).
+  - Added `ulid-creator` to `services/mock-core-esb/pom.xml`.
+  - Flyway migrations `V1__init_core_schema.sql` (`core_account`, `core_ledger_entry`, constraints & indexes) and `V2__seed_core_accounts.sql` (5 active + 1 frozen account).
+  - Domain (`CoreAccount`, `CoreLedgerEntry`, `AccountStatus`, `LedgerStatus`, `ChaosMode`, `ChaosConfig`, `AccountMasker`, domain exceptions), Infrastructure (`CoreAccountRepository` with `ORDER BY account_no ASC FOR UPDATE` & conditional `balance >= :amount` debit, `CoreLedgerEntryRepository`), Application (`ChaosService`, `CoreLedgerTxService`, `CoreTransferService` with Chaos sleep strictly outside `@Transactional`), and API (`CoreTransferController`, `CoreAccountController`, `ChaosController`, RFC 9457 `GlobalExceptionHandler`).
+  - Tests: `AccountMaskerTest`, `ChaosServiceTest` (5 unit tests), `CoreTransferIT` (8 Testcontainers PostgreSQL 16 integration, concurrency, bidirectional deadlock-avoidance, and chaos tests) + `ActuatorEndpointsIT` (2 tests).
+- **Human decisions & corrections:** Confirmed Section 12 decisions and Bulkhead `maxWaitDuration = 0` before implementation.
+- **Verification:** `make build JAVA_HOME="$(/usr/libexec/java_home -v 21)"` → BUILD SUCCESS across all 4 modules (`mock-core-esb`: 5 unit tests + 10 Testcontainers ITs, 0 failures, 0 deprecation warnings).
+- **Lessons / follow-ups:** Spring Boot 4.2 / Spring Framework 7 deprecates `HttpStatus.UNPROCESSABLE_ENTITY` in favor of `UNPROCESSABLE_CONTENT` (RFC 9110). Next step: implement `payment-service` (Phase 1 Part 2).
+
+---
+
+### 2026-12-06 — Phase 1 (Part 2) — `payment-service` Synchronous Transfer Plane
+- **Agent / model:** Google Antigravity (Gemini)
+- **Prompt / goal:** Implement the synchronous transfer plane for `payment-service` per `docs/specs/phase-1-spec.md`: Flyway `V1`, Redisson fail-open distributed lock, TX1 → `RestClient` + Resilience4j Bulkhead (`maxWaitDuration = 0`) / CircuitBreaker (no retry) → TX2, `outbox_event`, `AccountMasker`, and X-Ray API, then verify build & tests with JDK 21 via `Makefile`.
+- **AI output:**
+  - Managed Resilience4j `2.3.0` (`resilience4j-circuitbreaker`, `resilience4j-bulkhead`, `resilience4j-micrometer`) and Redisson `3.45.0` (`org.redisson:redisson`) core libraries in `services/pom.xml` and `services/payment-service/pom.xml` with pure Spring Boot 4.2 `@Configuration` (`ResilienceConfig`, `RedissonClientHolder`, `CoreClientConfig`, `TraceContextFilter`).
+  - Flyway `V1__init_payment_schema.sql` (`idempotency_key`, `transfer`, `outbox_event`, constraints, partial indexes).
+  - Domain: `TransferStatus` (`canTransitionTo()`), `Transfer` (`@Version`), `IdempotencyKey`, `OutboxEvent`, `RequestHashCalculator`, `UuidV4Validator`, `AccountMasker`, domain exceptions.
+  - Infrastructure: `IdempotencyKeyRepository` (`ON CONFLICT DO NOTHING`), `TransferRepository` (version + status guarded conditional update), `OutboxEventRepository`, `AccountLockManager` (Redisson `RLock` fail-open), `CoreBankingClient` (`Bulkhead → CircuitBreaker → RestClient`, no retry, `ConnectException` vs timeout distinction, W3C `traceparent` forwarding).
+  - Application & API: `TransferTxService` (TX1/TX2 + masked `transfer.events` / `audit.events` outbox), `TransferOrchestrationService` (no `@Transactional` across HTTP), `TransferQueryService`, `TransferController` (`POST /api/v1/transfers`, `GET /{id}`, `GET /{id}/xray`), `GlobalExceptionHandler` (RFC 9457 `ProblemDetail` + `Retry-After`).
+  - Tests: 12 unit tests (`TransferStatusTest`, `RequestHashCalculatorTest`, `UuidV4ValidatorTest`, `AccountMaskerTest`, `TransferOrchestrationServiceTest`) + 8 Testcontainers PostgreSQL 16 + Redis 7 ITs (`PaymentTransferIT`, `ActuatorEndpointsIT`).
+- **Human decisions & corrections:** Applied finalized Section 12 decisions (no 50M threshold block in Phase 1, `COMPLETED (503)` idempotency on 503, core Resilience4j/Redisson + `@Configuration`, Bulkhead `maxWaitDuration = 0`).
+- **Verification:** `make build JAVA_HOME="$(/usr/libexec/java_home -v 21)"` → BUILD SUCCESS across all 4 modules (`payment-service`: 12 unit tests + 8 Testcontainers PostgreSQL 16 & Redis 7 ITs; `mock-core-esb`: 5 unit tests + 10 ITs; 0 failures).
+- **Lessons / follow-ups:** PostgreSQL `JSONB` normalizes key ordering on storage/read, so JSON replay assertions should compare parsed `JsonNode` trees rather than raw strings. Next: `chaos-qa-engineer` + `security-auditor` review before moving to Phase 2.
+
+---
+
+### 2026-12-06 — Phase 1 (Audit & QA) — Security Audit + 9 E2E Testcontainers Acceptance Tests
+- **Agent / model:** Google Antigravity (Gemini)
+- **Prompt / goal:** Review `mock-core-esb` and `payment-service` per `security-auditor` & `chaos-qa-engineer` skills, and implement a Testcontainers E2E Test Harness covering all 9 Acceptance Tests in `docs/specs/phase-1-spec.md` Section 11, then run via `Makefile` with JDK 21.
+- **AI output:**
+  - Security & architecture audit of `mock-core-esb` and `payment-service`: 0 Critical / 0 High findings; fixed 1 Medium (added `TraceContextFilter` in `mock-core-esb` to populate `MDC.traceId` from `traceparent`) and 2 Low (`Retry-After: 5` on replayed `CORE_BULKHEAD_FULL` in `TransferOrchestrationService`, `@Pattern("^[A-Za-z0-9]+$")` on `CoreTransferRequest`); kept `health.show-details: always` for dev.
+  - Reordered `<module>mock-core-esb</module>` before `<module>payment-service</module>` in `services/pom.xml` so `mock-core-esb` jar is packaged before `payment-service` E2E ITs run.
+  - Created real end-to-end Testcontainers harness in `services/payment-service/src/test/java/io/finflow/payment/e2e/`:
+    - `Phase1E2EEnvironment.java`: manages `payment_db` (Postgres 16), `core_db` (Postgres 16), Redis 7, and a real `mock-core-esb` child JVM process + SQL invariant checks (`SUM(balance)`, duplicate `external_ref`).
+    - `Phase1AcceptanceIT.java`: Acceptance Tests #1–#8 (Happy path + outbox, Idempotency replay & 422 mismatch, 10× 422 keeps breaker CLOSED, 20 parallel same-key debited once, 20 parallel different-key never negative, 20+20 bidirectional A↔B zero deadlocks, Chaos `TIMEOUT_AFTER_DEBIT` 5000ms → 202 `PENDING_VERIFY` + Core `POSTED`, Chaos `CORE_DOWN` → breaker `OPEN` + fail-fast `< 50ms` + 0 HTTP calls to Core).
+    - `Phase1HikariPoolIT.java`: Acceptance Test #9 (`HIGH_LATENCY` 2000ms, HikariCP `maximum-pool-size=2`, `connection-timeout=1500ms`, 5 parallel transfers all return 200 OK).
+- **Human decisions & corrections:** Approved fixing the 1 Medium + 2 Low code audit findings while keeping `health.show-details: always` for dev.
+- **Verification:** `JAVA_HOME=$(/usr/libexec/java_home -v 21) make build` → BUILD SUCCESS in 53.8s after audit fixes (all 4 modules pass; `Phase1AcceptanceIT`: 8/8 PASS; `Phase1HikariPoolIT`: 1/1 PASS; total 48 tests across all modules, 0 failures, 0 errors).
+- **Lessons / follow-ups:** Running real `mock-core-esb` as an isolated child JVM against its own Postgres Testcontainer avoids Flyway `V1__` classpath collisions while validating real HTTP/TCP timeouts, Chaos endpoints, and SQL invariants. Note: `Makefile` uses `JAVA_HOME ?= ...` so pass `JAVA_HOME=$(/usr/libexec/java_home -v 21)` when shell already exports an older `JAVA_HOME`.
+
+
+---
+
+### 2026-12-06 — Phase 2 — Specification (Reconciler Worker `SKIP LOCKED` & Maker-Checker)
+- **Agent / model:** Google Antigravity (Gemini)
+- **Prompt / goal:** Write the detailed Phase 2 specification in `docs/specs/phase-2-spec.md` covering two `payment-service` extensions: (1) Reconciler Worker (`FOR UPDATE SKIP LOCKED`, `GET /core/transfers?ref={transferId}` with Resilience4j Retry exponential backoff + jitter, escalating backoff schedule, `MANUAL_REVIEW` + Operator manual-resolve API) and (2) Maker-Checker for transfers `> 50,000,000 VND` (`transfer_approval` Flyway `V2`, state machine `DRAFT → PENDING_APPROVAL → APPROVED/REJECTED/RETURNED`, hard block `checkerId != makerId`, Redisson lock `approval:{id}` + `@Version`, feeding into Phase 1 synchronous transfer flow). No Java code written.
+- **AI output:**
+  - `docs/specs/phase-2-spec.md`: API contracts (RFC 9457 `ProblemDetail`), Flyway `V2__add_transfer_approval.sql` DDL & DB-level `chk_approval_checker_not_maker` constraint, Claim-and-Release (`TX-Claim` → HTTP Inquiry outside TX → `TX-Finalize`) and `TX-Approve` → Phase 1 Sync Transfer → `TX-Link` transaction boundaries, `TransferStatus` & `ApprovalStatus` state machines, 3 Mermaid sequence diagrams (Reconciler happy/escalation + Maker-Checker concurrent race), failure-mode matrix, outbox event schemas, Micrometer metrics, 8 Given/When/Then acceptance/concurrency/chaos tests, and 3 open questions.
+- **Human decisions & corrections:** Pending user review & approval.
+- **Verification:** Reviewed against `.agent/skills/spec-architect/SKILL.md`, `.agent/rules/01-architecture-principles.md`, `.agent/rules/02-spring-boot-conventions.md`, `docs/specs/00-master-blueprint.md`, and `docs/specs/phase-1-spec.md`.
+- **Lessons / follow-ups:** Confirm the 3 open questions (impact on Phase 1 Acceptance Test #3 for 60M transfer, HTTP status on `APPROVED` + Core `FAILED`, Resilience4j `resilience4j-retry` core lib on Spring Boot 4.2) before starting Phase 2 implementation.
+
+
+---
+
+### 2026-12-06 — Phase 2 (Part 1) — Reconciler Worker (`SKIP LOCKED`) & Manual Review API (`payment-service`)
+- **Agent / model:** Google Antigravity (Gemini)
+- **Prompt / goal:** Implement the complete Reconciler Worker (`FOR UPDATE SKIP LOCKED` for due `PENDING_VERIFY` and stale `PROCESSING`, `GET /core/transfers?ref=...` with Resilience4j Retry exponential backoff + jitter, `canTransitionTo()` + `@Version` guarded updates, `idempotency_key` sync + `outbox_event`, and Operator `MANUAL_REVIEW` API) in `payment-service` per `docs/specs/phase-2-spec.md`, then compile and run unit tests with JDK 21.
+- **AI output:**
+  - Added `resilience4j-retry` (`2.3.0`) to `services/pom.xml` and `services/payment-service/pom.xml`, plus `finflow.reconciler.*` config in `application.yml` and `FinflowProperties`.
+  - Configured `RetryRegistry` + `coreInquiryRetry` (`IntervalFunction.ofExponentialRandomBackoff`, `TaggedRetryMetrics`) in `ResilienceConfig`, enabled `@EnableScheduling` in `PaymentServiceApplication`, and added W3C `TraceContextFilter.newTraceContext()` for background cycles.
+  - Infrastructure: `CoreBankingClient.inquireTransfer(transferId)` (`GET /core/transfers?ref=...` decorated with Resilience4j Retry, 404 ignored, 5xx/timeout retried, `traceparent` propagated, Micrometer timer), `TransferRepository.claimDueTransfers` (`FOR UPDATE SKIP LOCKED` + lease extension), `reconcileTransition`, and `findByStatusOrderByUpdatedAtDesc`.
+  - Domain & Application: `CoreTxnNotFoundException`, `InvalidTransferStateException`, `ReconcilerTxService` (short `TX-Claim` / `TX-Finalize`, `canTransitionTo()` + `@Version` guard, `idempotency_key` completion sync for recovered `PROCESSING`, masked `transfer.events` & `audit.events` outbox), `ReconcilerService` (no `@Transactional`, grace window for 404, escalating backoff, `MANUAL_REVIEW` escalation, Micrometer metrics), `ReconcilerScheduler` (`@ConditionalOnProperty`), and `ManualReviewService`.
+  - API: `GET /api/v1/transfers/manual-review`, `POST /api/v1/transfers/{id}/manual-resolve`, `POST /api/v1/reconciler/run-once` (`ReconcilerController`), DTO records (`ManualReviewItemResponse`, `ManualReviewPageResponse`, `ManualResolveRequest`), and `409 INVALID_TRANSFER_STATE` mapping in `GlobalExceptionHandler`.
+  - Unit tests: `ReconcilerServiceTest` (8), `ReconcilerTxServiceTest` (6), `ManualReviewServiceTest` (5), `CoreBankingClientInquiryRetryTest` (3).
+- **Human decisions & corrections:** Implemented using core `resilience4j-retry` + pure Spring `@Configuration` consistent with Phase 1.
+- **Verification:** `cd services && JAVA_HOME=/Users/macbook/Library/Java/JavaVirtualMachines/ms-21.0.12.1/Contents/Home ./mvnw -pl payment-service -am test-compile test` → BUILD SUCCESS (`Tests run: 34, Failures: 0, Errors: 0, Skipped: 0`).
+- **Lessons / follow-ups:** Next step in Phase 2: implement Maker-Checker workflow (`V2__add_transfer_approval.sql`, `ApprovalService`, `ApprovalController`) and full Testcontainers E2E / concurrency acceptance tests for both Reconciler and Maker-Checker.

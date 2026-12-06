@@ -1,6 +1,6 @@
 # Phase 1 — Synchronous Transfer Plane (`mock-core-esb` + `payment-service`)
 
-> **Trạng thái:** Draft — Chờ phê duyệt trước khi triển khai code  
+> **Trạng thái:** Approved — Đã chốt Mục 12, sẵn sàng triển khai  
 > **Nguồn tham chiếu:** [00-master-blueprint.md](00-master-blueprint.md), [.agent/rules/01-architecture-principles.md](../../.agent/rules/01-architecture-principles.md), [.agent/rules/02-spring-boot-conventions.md](../../.agent/rules/02-spring-boot-conventions.md)
 
 ---
@@ -369,7 +369,7 @@ Tuyệt đối **KHÔNG** bọc `@Transactional` quanh lời gọi HTTP sang `mo
    - Header gửi đi: `X-External-Ref: {transferId}`, `traceparent` (tự động propagate bởi Micrometer Tracing / Observation).
    - Thứ tự bọc Resilience4j (từ ngoài vào trong): **Bulkhead → CircuitBreaker → RestClient**. **Tuyệt đối không dùng `@Retry`.**
    - Cấu hình Resilience4j đề xuất (có thể override qua `application.yml`):
-     - **Bulkhead (`coreTransfer`):** `maxConcurrentCalls = 20`, `maxWaitDuration = 500ms`.
+     - **Bulkhead (`coreTransfer`):** `maxConcurrentCalls = 20`, `maxWaitDuration = 0` (fail-fast ngay lập tức để tránh dồn nghẽn).
      - **CircuitBreaker (`coreTransfer`):** `slidingWindowType = COUNT_BASED`, `slidingWindowSize = 10`, `minimumNumberOfCalls = 5`, `failureRateThreshold = 50`, `waitDurationInOpenState = 10s`, `permittedNumberOfCallsInHalfOpenState = 3`.
      - **Phân loại ngoại lệ CircuitBreaker:**
        - `recordExceptions`: `CoreUnavailableException` (HTTP 5xx, `ConnectException`), `CoreTimeoutException` (`SocketTimeoutException` / `ResourceAccessException`).
@@ -710,11 +710,8 @@ Tất cả integration test chạy bằng **Testcontainers** (`PostgreSQLContain
 
 ---
 
-## 12. Open Questions (Cần xác nhận trước khi code Phase 1)
+## 12. Decisions Log (Đã chốt trước khi code Phase 1)
 
-1. **Ngưỡng Maker-Checker (> 50,000,000 VND) trong Phase 1:**
-   - Trong Phase 2 mới có bảng `transfer_approval` và API `/api/v1/approvals`. Trong Phase 1, `POST /api/v1/transfers` nên **cho phép mọi số tiền** (để dễ test) và bật kiểm tra ngưỡng > 50M VND ở Phase 2, hay chặn ngay > 50M VND từ Phase 1? *(Đề xuất: cho phép mọi số tiền trong Phase 1, thêm config `finflow.transfer.maker-checker-threshold` mặc định tắt hoặc áp dụng khi sang Phase 2.)*
-2. **Hành vi `Idempotency-Key` khi gặp `503 Service Unavailable` (`CORE_CIRCUIT_OPEN` / `CORE_BULKHEAD_FULL` / `CORE_UNAVAILABLE`):**
-   - Theo thiết kế hiện tại: `transfer` chuyển `FAILED` và `idempotency_key` chuyển `COMPLETED (503)` — client muốn thử lại sau khi Core hồi phục phải tạo `Idempotency-Key` mới (tránh bất kỳ rủi ro nhầm lẫn nào giữa 2 lần gọi có `transferId` khác nhau). Bạn đồng ý giữ nguyên cách này (khuyến nghị), hay muốn cho phép tái sử dụng cùng `Idempotency-Key` sau `503`?
-3. **Thư viện Resilience4j & Redisson trên Spring Boot 4.2:**
-   - Vì dự án đang dùng Spring Boot `4.2.0` (Jakarta EE 11 / Spring Framework 7), các starter `resilience4j-spring-boot3` và `redisson-spring-boot-starter` cần được kiểm tra tương thích với Boot 4 auto-configuration; nếu starter Boot 3 không tương thích, sẽ dùng trực tiếp core libraries (`io.github.resilience4j:resilience4j-circuitbreaker`, `resilience4j-bulkhead`, `resilience4j-micrometer` và `org.redisson:redisson`) cấu hình bằng `@Configuration` thuần Spring. *(Đề xuất: ưu tiên dùng core libraries + explicit `@Configuration` để tránh lỗi auto-config trên Boot 4.2 và dễ kiểm soát tường minh.)*
+1. **Ngưỡng Maker-Checker (> 50,000,000 VND) trong Phase 1:** **Chốt — Không chặn ngưỡng 50M trong Phase 1** (cho phép mọi số tiền để phục vụ kiểm thử; ngưỡng Maker-Checker sẽ áp dụng ở Phase 2).
+2. **Hành vi `Idempotency-Key` khi gặp `503 Service Unavailable`:** **Chốt — Giữ `idempotency_key = COMPLETED (503)`**; client muốn thử lại sau khi Core hồi phục phải tạo `Idempotency-Key` mới.
+3. **Thư viện Resilience4j & Redisson trên Spring Boot 4.2:** **Chốt — Dùng core libraries** (`resilience4j-circuitbreaker`, `resilience4j-bulkhead`, `resilience4j-micrometer`, `org.redisson:redisson`) cấu hình bằng `@Configuration` thuần Spring; **Bulkhead `maxWaitDuration = 0`**.

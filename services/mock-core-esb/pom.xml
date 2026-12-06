@@ -13,6 +13,13 @@
     <name>FinFlow Engine :: mock-core-esb</name>
     <description>Mock Core Banking / ESB: ACID double-entry ledger + Chaos Control API</description>
 
+    <dependencies>
+        <dependency>
+            <groupId>com.github.f4b6a3</groupId>
+            <artifactId>ulid-creator</artifactId>
+        </dependency>
+    </dependencies>
+
     <build>
         <plugins>
             <plugin>

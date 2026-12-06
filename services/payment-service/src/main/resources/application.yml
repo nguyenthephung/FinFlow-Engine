@@ -50,6 +50,44 @@ management:
     distribution:
       percentiles-histogram:
         http.server.requests: true
+        finflow.transfer.duration: true
+
+finflow:
+  core:
+    base-url: ${CORE_BASE_URL:http://localhost:8082}
+    connect-timeout-ms: ${CORE_CONNECT_TIMEOUT_MS:1000}
+    read-timeout-ms: ${CORE_READ_TIMEOUT_MS:3000}
+  redis:
+    enabled: ${REDIS_LOCK_ENABLED:true}
+    address: ${REDIS_ADDRESS:redis://localhost:6379}
+    lock-wait-seconds: ${REDIS_LOCK_WAIT_SECONDS:2}
+    lock-lease-seconds: ${REDIS_LOCK_LEASE_SECONDS:15}
+  resilience:
+    bulkhead:
+      max-concurrent-calls: ${CORE_BULKHEAD_MAX_CONCURRENT_CALLS:20}
+      max-wait-duration-ms: ${CORE_BULKHEAD_MAX_WAIT_MS:0}
+    circuit-breaker:
+      sliding-window-size: ${CORE_CB_SLIDING_WINDOW_SIZE:10}
+      minimum-number-of-calls: ${CORE_CB_MIN_CALLS:5}
+      failure-rate-threshold: ${CORE_CB_FAILURE_RATE_THRESHOLD:50}
+      wait-duration-in-open-state-seconds: ${CORE_CB_WAIT_OPEN_SECONDS:10}
+      permitted-number-of-calls-in-half-open-state: ${CORE_CB_HALF_OPEN_CALLS:3}
+  reconciler:
+    enabled: ${RECONCILER_ENABLED:true}
+    poll-interval-ms: ${RECONCILER_POLL_INTERVAL_MS:3000}
+    batch-size: ${RECONCILER_BATCH_SIZE:20}
+    lease-seconds: ${RECONCILER_LEASE_SECONDS:30}
+    max-attempts: ${RECONCILER_MAX_ATTEMPTS:5}
+    not-found-grace-seconds: ${RECONCILER_NOT_FOUND_GRACE_SECONDS:15}
+    backoff-seconds: [5, 15, 30, 60, 120]
+    retry:
+      max-attempts: ${RECONCILER_INQUIRY_RETRY_MAX_ATTEMPTS:3}
+      initial-interval-ms: ${RECONCILER_INQUIRY_RETRY_INITIAL_MS:200}
+      multiplier: ${RECONCILER_INQUIRY_RETRY_MULTIPLIER:2.0}
+      randomization-factor: ${RECONCILER_INQUIRY_RETRY_JITTER:0.5}
+  maker-checker:
+    enabled: ${MAKER_CHECKER_ENABLED:true}
+    threshold-vnd: ${MAKER_CHECKER_THRESHOLD_VND:50000000.00}
 
 info:
   app:
