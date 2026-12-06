@@ -1,6 +1,8 @@
 package io.finflow.payment.application;
 
+import io.finflow.payment.config.FinflowProperties;
 import io.finflow.payment.config.TraceContextFilter;
+import io.finflow.payment.domain.ApprovalRequiredException;
 import io.finflow.payment.domain.CoreBusinessRejectedException;
 import io.finflow.payment.domain.CoreTimeoutException;
 import io.finflow.payment.domain.CoreUnavailableException;
@@ -19,6 +21,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.Instant;
@@ -45,6 +48,7 @@ public class TransferOrchestrationService {
     private final AccountLockManager accountLockManager;
     private final TransferTxService transferTxService;
     private final CoreBankingClient coreBankingClient;
+    private final FinflowProperties properties;
     private final ObjectMapper objectMapper;
     private final MeterRegistry meterRegistry;
     private final Counter idempotencyReplayedCounter;
@@ -53,12 +57,14 @@ public class TransferOrchestrationService {
             AccountLockManager accountLockManager,
             TransferTxService transferTxService,
             CoreBankingClient coreBankingClient,
+            FinflowProperties properties,
             ObjectMapper objectMapper,
             MeterRegistry meterRegistry
     ) {
         this.accountLockManager = accountLockManager;
         this.transferTxService = transferTxService;
         this.coreBankingClient = coreBankingClient;
+        this.properties = properties;
         this.objectMapper = objectMapper;
         this.meterRegistry = meterRegistry;
         this.idempotencyReplayedCounter = Counter.builder("finflow.transfer.idempotency.replayed")
@@ -68,6 +74,26 @@ public class TransferOrchestrationService {
 
     public TransferExecutionOutcome execute(InitiateTransferCommand cmd) {
         validateCommand(cmd);
+        FinflowProperties.MakerCheckerProperties makerChecker = properties.makerChecker();
+        if (makerChecker != null
+                && makerChecker.enabled()
+                && makerChecker.thresholdVnd() != null
+                && cmd.amount().compareTo(makerChecker.thresholdVnd()) > 0) {
+            throw new ApprovalRequiredException(makerChecker.thresholdVnd());
+        }
+        return executeInternal(cmd);
+    }
+
+    /**
+     * Internal entry point for Maker-Checker APPROVED transfers.
+     * Bypasses the public 50M threshold gate while preserving the full Phase 1 sync transfer pipeline.
+     */
+    public TransferExecutionOutcome executeApprovedTransfer(InitiateTransferCommand cmd) {
+        validateCommand(cmd);
+        return executeInternal(cmd);
+    }
+
+    private TransferExecutionOutcome executeInternal(InitiateTransferCommand cmd) {
         String requestHash = RequestHashCalculator.compute(
                 cmd.fromAccount(), cmd.toAccount(), cmd.amount(), cmd.currency(), cmd.description()
         );
@@ -82,7 +108,8 @@ public class TransferOrchestrationService {
                         tx1.replayedStatusCode(),
                         tx1.replayedResponseBody(),
                         true,
-                        resolveReplayedRetryAfterSeconds(tx1.replayedStatusCode(), tx1.replayedResponseBody())
+                        resolveReplayedRetryAfterSeconds(tx1.replayedStatusCode(), tx1.replayedResponseBody()),
+                        extractTransferIdFromJson(tx1.replayedResponseBody())
                 );
             }
 
@@ -109,7 +136,8 @@ public class TransferOrchestrationService {
                     finalization.httpStatus(),
                     finalization.responseBodyJson(),
                     false,
-                    finalization.retryAfterSeconds()
+                    finalization.retryAfterSeconds(),
+                    transfer.getId()
             );
         }
     }
@@ -251,6 +279,18 @@ public class TransferOrchestrationService {
             return 5;
         }
         return 10;
+    }
+
+    private String extractTransferIdFromJson(String json) {
+        if (json == null || json.isBlank()) {
+            return null;
+        }
+        try {
+            JsonNode root = objectMapper.readTree(json);
+            return root.hasNonNull("transferId") ? root.get("transferId").asString() : null;
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
     private void validateCommand(InitiateTransferCommand cmd) {

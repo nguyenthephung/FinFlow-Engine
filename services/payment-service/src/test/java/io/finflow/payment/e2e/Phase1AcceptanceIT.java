@@ -68,6 +68,8 @@ class Phase1AcceptanceIT {
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
         ENV.registerPaymentProperties(registry);
+        registry.add("finflow.maker-checker.enabled", () -> "false");
+        registry.add("finflow.reconciler.enabled", () -> "false");
     }
 
     @BeforeEach

@@ -122,3 +122,35 @@ produced, what the human reviewed/changed, and how it was verified. This log is 
 - **Human decisions & corrections:** Implemented using core `resilience4j-retry` + pure Spring `@Configuration` consistent with Phase 1.
 - **Verification:** `cd services && JAVA_HOME=/Users/macbook/Library/Java/JavaVirtualMachines/ms-21.0.12.1/Contents/Home ./mvnw -pl payment-service -am test-compile test` → BUILD SUCCESS (`Tests run: 34, Failures: 0, Errors: 0, Skipped: 0`).
 - **Lessons / follow-ups:** Next step in Phase 2: implement Maker-Checker workflow (`V2__add_transfer_approval.sql`, `ApprovalService`, `ApprovalController`) and full Testcontainers E2E / concurrency acceptance tests for both Reconciler and Maker-Checker.
+
+
+---
+
+### 2026-12-06 — Phase 2 (Part 2) — Maker-Checker Workflow (> 50,000,000 VND) (`payment-service`)
+- **Agent / model:** Google Antigravity (Gemini)
+- **Prompt / goal:** Implement the Maker-Checker workflow for transfers `> 50,000,000.00 VND` in `payment-service` per `docs/specs/phase-2-spec.md` (Flyway `V2__add_transfer_approval.sql`, state machine `DRAFT → PENDING_APPROVAL → APPROVED/REJECTED/RETURNED`, hard block `checkerId != makerId`, Redisson lock `finflow:lock:approval:{id}` + `@Version` optimistic lock, and integration into Phase 1 synchronous transfer flow after `APPROVED`), then verify with `./mvnw -B test-compile` on JDK 21.
+- **AI output:**
+  - Flyway migration `services/payment-service/src/main/resources/db/migration/V2__add_transfer_approval.sql` (`transfer_approval` with `chk_approval_distinct_accounts`, `chk_approval_checker_not_maker`, `transfer_idem_key UUID UNIQUE`, `transfer_id CHAR(26) UNIQUE REFERENCES transfer(id)`, plus `idx_transfer_manual_review`).
+  - Config: `finflow.maker-checker.{enabled,threshold-vnd}` in `application.yml` and `FinflowProperties`.
+  - Domain: `ApprovalStatus` (`canTransitionTo()`), `TransferApproval` (`@Version`), and 8 domain exceptions (`ApprovalRequiredException`, `ApprovalThresholdNotMetException`, `ApprovalNotFoundException`, `MakerCheckerSameUserException`, `ApprovalMakerMismatchException`, `ApprovalLockContentionException`, `ApprovalAlreadyDecidedException`, `InvalidApprovalStateException`).
+  - Infrastructure: `TransferApprovalRepository` (version + status + `maker_id <> :checkerId` conditional updates, `linkTransferId`, filtered query), `ApprovalLockManager` (Redisson `finflow:lock:approval:{id}` fail-open outer lock).
+  - Application & Phase 1 Integration: `TransferOrchestrationService` (`execute()` enforces `> 50,000,000.00 VND` → `422 APPROVAL_REQUIRED`; internal `executeApprovedTransfer()` bypasses the gate), `ApprovalTxService` (`TX-Approve`, `TX-Link`, Maker create/edit/submit, Checker reject/return, masked `audit.events` outbox, Micrometer metrics), `ApprovalOrchestrationService` (no `@Transactional` across Phase 1 Core call).
+  - API: `ApprovalController` (`/api/v1/approvals` CRUD, `submit`, `approve`, `reject`, `return`, list/get), DTO records, and RFC 9457 `ProblemDetail` mappings in `GlobalExceptionHandler`.
+  - Unit tests: `ApprovalStatusTest` (2), `ApprovalTxServiceTest` (5), `ApprovalOrchestrationServiceTest` (2), plus 2 new threshold/bypass tests in `TransferOrchestrationServiceTest`.
+- **Human decisions & corrections:** Followed `docs/specs/phase-2-spec.md` Section 3.3.D (keep `APPROVED` + linked `transferId` and return `422`/`503` ProblemDetail enriched with `approvalId` & `transferId` when Core rejects or is unavailable).
+- **Verification:** `JAVA_HOME=/Users/macbook/Library/Java/JavaVirtualMachines/ms-21.0.12.1/Contents/Home ./mvnw -B test-compile` (all 5 modules) and `./mvnw -B -pl payment-service -am test` → BUILD SUCCESS (`Tests run: 45, Failures: 0, Errors: 0, Skipped: 0`).
+- **Lessons / follow-ups:** Next: write Testcontainers integration & concurrency tests for Phase 2 (Reconciler `SKIP LOCKED` + Maker-Checker 10 parallel checkers race + DB `chk_approval_checker_not_maker`) and update `Phase1AcceptanceIT` test #3 (60M transfer vs 50M Maker-Checker threshold).
+
+
+---
+
+### 2026-12-06 — Phase 2 (Audit & QA) — Security Audit + 8 E2E Testcontainers Acceptance Tests
+- **Agent / model:** Google Antigravity (Gemini)
+- **Prompt / goal:** Perform static code & security review of Phase 2 `payment-service` (Reconciler Worker, Manual Review API, Maker-Checker) per `security-auditor` & `chaos-qa-engineer` skills, write a Testcontainers E2E Test Harness covering all 8 Acceptance Tests in `docs/specs/phase-2-spec.md`, and run full regression (`./mvnw -B verify` on JDK 21).
+- **AI output:**
+  - Static code & security audit of Reconciler, Manual Review, and Maker-Checker: 0 Critical / 0 High security vulnerabilities (all 4 architecture invariants verified: Claim-and-Release split TX, `FOR UPDATE SKIP LOCKED` for both `PENDING_VERIFY` and stale `PROCESSING`, Resilience4j `Retry` strictly on `GET /core/transfers?ref=`, `checkerId != makerId` at service/SQL/DB constraint + `canTransitionTo()` + `@Version` + PII masking). Flagged Medium/Low findings (spec vs prompt note on `idempotency_key` update for `PENDING_VERIFY -> SUCCESS`, batch loop exception isolation in `ReconcilerService`, spoofable `X-User-Id`/`X-Operator-Id` headers pending auth, CRLF/length validation on `ReconcilerController` header).
+  - Created `services/payment-service/src/test/java/io/finflow/payment/e2e/Phase2AcceptanceIT.java`: 8 Testcontainers E2E Acceptance Tests (`TIMEOUT_AFTER_DEBIT` recovery, stale `PROCESSING` recovery with `idempotency_key` 200/503 sync, `CORE_DOWN` max-attempts → `MANUAL_REVIEW` + Operator manual resolve `FAILED`/`SUCCESS`, 10 parallel Reconciler workers `SKIP LOCKED`, >50M threshold enforcement, full Maker-Checker lifecycle `DRAFT → RETURNED → Edit → Resubmit → APPROVED`, Segregation of Duties 403 + PostgreSQL `chk_approval_checker_not_maker`, and 10 parallel Checkers `CountDownLatch` race → 1 wins 200, 9 get 409, Core debited once).
+  - Isolated Phase 1 tests (`Phase1AcceptanceIT`, `Phase1HikariPoolIT`, `PaymentTransferIT`) with `finflow.maker-checker.enabled=false` and `finflow.reconciler.enabled=false` so Phase 1's 60M insufficient-funds test does not collide with Phase 2's 50M Maker-Checker gate.
+- **Human decisions & corrections:** Pending user review on audit findings (especially whether `PENDING_VERIFY -> SUCCESS` should also update `idempotency_key` to `200`, or keep `phase-2-spec.md` §5.1 behavior).
+- **Verification:** `cd services && JAVA_HOME=$(/usr/libexec/java_home -v 21) ./mvnw -B verify` → BUILD SUCCESS in 57.4s across all 5 modules (89 total tests: `mock-core-esb` 5 unit + 10 IT, `payment-service` 45 unit + 25 IT including 9 Phase 1 E2E + 8 Phase 2 E2E, `notification-service` 2 IT, `audit-service` 2 IT; 0 failures, 0 errors).
+- **Lessons / follow-ups:** Phase 2 is verified and ready for user sign-off before proceeding to Phase 3 (Outbox Relay + Kafka + `notification-service` + `audit-service` WORM + EOD Batch).

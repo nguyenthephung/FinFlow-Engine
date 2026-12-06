@@ -1,5 +1,7 @@
 package io.finflow.payment.application;
 
+import io.finflow.payment.config.FinflowProperties;
+import io.finflow.payment.domain.ApprovalRequiredException;
 import io.finflow.payment.domain.CoreBusinessRejectedException;
 import io.finflow.payment.domain.CoreTimeoutException;
 import io.finflow.payment.domain.CoreUnavailableException;
@@ -19,9 +21,11 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
@@ -43,8 +47,21 @@ class TransferOrchestrationServiceTest {
         txService = mock(TransferTxService.class);
         coreClient = mock(CoreBankingClient.class);
         when(lockManager.acquire(any())).thenReturn(AccountLockManager.LockHandle.NO_OP);
+        FinflowProperties props = new FinflowProperties(
+                new FinflowProperties.CoreProperties("http://localhost:8082", 1000, 3000),
+                new FinflowProperties.RedisProperties(false, "redis://localhost:6379", 2, 15),
+                new FinflowProperties.ResilienceProperties(
+                        new FinflowProperties.BulkheadProperties(20, 0),
+                        new FinflowProperties.CircuitBreakerProperties(10, 5, 50f, 10, 3)
+                ),
+                new FinflowProperties.ReconcilerProperties(
+                        true, 3000, 20, 30, 5, 15, List.of(5L),
+                        new FinflowProperties.InquiryRetryProperties(3, 10, 2.0, 0.5)
+                ),
+                new FinflowProperties.MakerCheckerProperties(true, new BigDecimal("50000000.00"))
+        );
         service = new TransferOrchestrationService(
-                lockManager, txService, coreClient, new ObjectMapper(), new SimpleMeterRegistry()
+                lockManager, txService, coreClient, props, new ObjectMapper(), new SimpleMeterRegistry()
         );
     }
 
@@ -125,6 +142,41 @@ class TransferOrchestrationServiceTest {
         assertThat(outcome.idempotentReplayed()).isTrue();
         verify(coreClient, never()).postTransfer(any(), any(), any(), any(), any(), any());
         verify(txService, never()).finalizeTransfer(any(), any());
+    }
+
+    @Test
+    void execute_above50MillionThreshold_throwsApprovalRequiredWithoutCallingTx1() {
+        InitiateTransferCommand highValue = new InitiateTransferCommand(
+                "user-001", UUID.randomUUID(), "1000000001", "1000000002",
+                new BigDecimal("50000000.01"), "VND", "over threshold"
+        );
+
+        assertThatThrownBy(() -> service.execute(highValue))
+                .isInstanceOf(ApprovalRequiredException.class);
+
+        verify(txService, never()).beginTransfer(any(), any());
+        verify(coreClient, never()).postTransfer(any(), any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void executeApprovedTransfer_above50MillionThreshold_bypassesGateAndExecutesPhase1() {
+        InitiateTransferCommand highValue = new InitiateTransferCommand(
+                "maker-01", UUID.randomUUID(), "1000000001", "1000000002",
+                new BigDecimal("75000000.00"), "VND", "approved transfer"
+        );
+        Transfer transfer = sampleTransfer(highValue);
+        when(txService.beginTransfer(eq(highValue), any())).thenReturn(Tx1Result.started(transfer));
+        when(coreClient.postTransfer(any(), any(), any(), any(), any(), any()))
+                .thenReturn(new CoreBankingClient.CorePostResponse(
+                        "CORE-75M", transfer.getId(), "1000000001", "1000000002",
+                        highValue.amount(), "VND", "POSTED", Instant.now(), false
+                ));
+
+        TransferExecutionOutcome outcome = service.executeApprovedTransfer(highValue);
+
+        assertThat(outcome.httpStatus()).isEqualTo(200);
+        assertThat(outcome.transferId()).isEqualTo(transfer.getId());
+        assertThat(outcome.responseBodyJson()).contains("CORE-75M");
     }
 
     private InitiateTransferCommand sampleCommand() {

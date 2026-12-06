@@ -99,6 +99,8 @@ class PaymentTransferIT {
         registry.add("finflow.core.base-url", () -> "http://127.0.0.1:" + coreStubServer.getAddress().getPort());
         registry.add("finflow.core.connect-timeout-ms", () -> "1000");
         registry.add("finflow.core.read-timeout-ms", () -> "500");
+        registry.add("finflow.maker-checker.enabled", () -> "false");
+        registry.add("finflow.reconciler.enabled", () -> "false");
     }
 
     @BeforeEach

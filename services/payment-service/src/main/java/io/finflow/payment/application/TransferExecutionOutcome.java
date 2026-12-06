@@ -4,7 +4,8 @@ public record TransferExecutionOutcome(
         int httpStatus,
         String responseBodyJson,
         boolean idempotentReplayed,
-        Integer retryAfterSeconds
+        Integer retryAfterSeconds,
+        String transferId
 ) {
     public boolean isProblemJson() {
         return httpStatus >= 400;

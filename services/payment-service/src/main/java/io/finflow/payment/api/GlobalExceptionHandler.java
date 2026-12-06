@@ -2,10 +2,18 @@ package io.finflow.payment.api;
 
 import io.finflow.payment.config.TraceContextFilter;
 import io.finflow.payment.domain.AccountLockContentionException;
+import io.finflow.payment.domain.ApprovalAlreadyDecidedException;
+import io.finflow.payment.domain.ApprovalLockContentionException;
+import io.finflow.payment.domain.ApprovalMakerMismatchException;
+import io.finflow.payment.domain.ApprovalNotFoundException;
+import io.finflow.payment.domain.ApprovalRequiredException;
+import io.finflow.payment.domain.ApprovalThresholdNotMetException;
 import io.finflow.payment.domain.IdempotencyInProgressException;
 import io.finflow.payment.domain.IdempotencyKeyReusedException;
 import io.finflow.payment.domain.IllegalStateTransitionException;
+import io.finflow.payment.domain.InvalidApprovalStateException;
 import io.finflow.payment.domain.InvalidTransferStateException;
+import io.finflow.payment.domain.MakerCheckerSameUserException;
 import io.finflow.payment.domain.PaymentValidationException;
 import io.finflow.payment.domain.TransferNotFoundException;
 import org.slf4j.Logger;
@@ -107,6 +115,68 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(InvalidTransferStateException.class)
     public ProblemDetail handleInvalidTransferState(InvalidTransferStateException ex) {
         return buildProblem(HttpStatus.CONFLICT, ex.getCode(), "Invalid Transfer State", ex.getMessage());
+    }
+
+    @ExceptionHandler(ApprovalRequiredException.class)
+    public ProblemDetail handleApprovalRequired(ApprovalRequiredException ex) {
+        ProblemDetail problem = buildProblem(
+                HttpStatus.UNPROCESSABLE_CONTENT,
+                ex.getCode(),
+                "Maker-Checker Approval Required",
+                ex.getMessage()
+        );
+        problem.setProperty("thresholdVnd", ex.getThresholdVnd());
+        return problem;
+    }
+
+    @ExceptionHandler(ApprovalThresholdNotMetException.class)
+    public ProblemDetail handleApprovalThresholdNotMet(ApprovalThresholdNotMetException ex) {
+        ProblemDetail problem = buildProblem(
+                HttpStatus.UNPROCESSABLE_CONTENT,
+                ex.getCode(),
+                "Approval Threshold Not Met",
+                ex.getMessage()
+        );
+        problem.setProperty("thresholdVnd", ex.getThresholdVnd());
+        return problem;
+    }
+
+    @ExceptionHandler(ApprovalNotFoundException.class)
+    public ProblemDetail handleApprovalNotFound(ApprovalNotFoundException ex) {
+        return buildProblem(HttpStatus.NOT_FOUND, ex.getCode(), "Transfer Approval Not Found", ex.getMessage());
+    }
+
+    @ExceptionHandler(MakerCheckerSameUserException.class)
+    public ProblemDetail handleMakerCheckerSameUser(MakerCheckerSameUserException ex) {
+        return buildProblem(HttpStatus.FORBIDDEN, ex.getCode(), "Maker Cannot Approve Own Request", ex.getMessage());
+    }
+
+    @ExceptionHandler(ApprovalMakerMismatchException.class)
+    public ProblemDetail handleApprovalMakerMismatch(ApprovalMakerMismatchException ex) {
+        return buildProblem(HttpStatus.FORBIDDEN, ex.getCode(), "Approval Maker Mismatch", ex.getMessage());
+    }
+
+    @ExceptionHandler(ApprovalLockContentionException.class)
+    public ResponseEntity<ProblemDetail> handleApprovalLockContention(ApprovalLockContentionException ex) {
+        ProblemDetail problem = buildProblem(
+                HttpStatus.CONFLICT,
+                ex.getCode(),
+                "Approval Lock Contention",
+                ex.getMessage()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .header(HttpHeaders.RETRY_AFTER, "1")
+                .body(problem);
+    }
+
+    @ExceptionHandler(ApprovalAlreadyDecidedException.class)
+    public ProblemDetail handleApprovalAlreadyDecided(ApprovalAlreadyDecidedException ex) {
+        return buildProblem(HttpStatus.CONFLICT, ex.getCode(), "Approval Already Decided", ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidApprovalStateException.class)
+    public ProblemDetail handleInvalidApprovalState(InvalidApprovalStateException ex) {
+        return buildProblem(HttpStatus.CONFLICT, ex.getCode(), "Invalid Approval State", ex.getMessage());
     }
 
     @ExceptionHandler(IllegalStateTransitionException.class)

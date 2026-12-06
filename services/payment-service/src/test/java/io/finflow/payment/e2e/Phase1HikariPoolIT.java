@@ -65,6 +65,7 @@ class Phase1HikariPoolIT {
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
         ENV.registerPaymentProperties(registry);
+        registry.add("finflow.reconciler.enabled", () -> "false");
     }
 
     @BeforeEach

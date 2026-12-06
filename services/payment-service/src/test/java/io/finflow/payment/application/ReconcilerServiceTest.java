@@ -57,7 +57,8 @@ class ReconcilerServiceTest {
                         15,
                         List.of(5L, 15L, 30L, 60L, 120L),
                         new FinflowProperties.InquiryRetryProperties(3, 10, 2.0, 0.5)
-                )
+                ),
+                new FinflowProperties.MakerCheckerProperties(true, new BigDecimal("50000000.00"))
         );
         reconcilerService = new ReconcilerService(
                 txService, coreClient, props, meterRegistry, Clock.fixed(FIXED_NOW, ZoneOffset.UTC)
