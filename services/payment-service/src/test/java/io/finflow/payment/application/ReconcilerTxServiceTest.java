@@ -48,7 +48,7 @@ class ReconcilerTxServiceTest {
     }
 
     @Test
-    void applyReconciliationOutcome_pendingVerifyToSuccess_writesOutboxAndLeavesIdempotencyUntouched() {
+    void applyReconciliationOutcome_pendingVerifyToSuccess_syncsIdempotencyKey200AndWritesOutbox() {
         Transfer transfer = transferInState(TransferStatus.PENDING_VERIFY, 2L);
         ReconciliationDecision decision = new ReconciliationDecision(
                 TransferStatus.SUCCESS, "CORE-999", null, 1, null, ReconciliationOutcome.SUCCESS, null
@@ -60,7 +60,11 @@ class ReconcilerTxServiceTest {
         ReconciliationOutcome outcome = txService.applyReconciliationOutcome(transfer, decision);
 
         assertThat(outcome).isEqualTo(ReconciliationOutcome.SUCCESS);
-        verify(idempotencyKeyRepository, never()).markCompleted(any(), any(), anyInt(), any());
+        ArgumentCaptor<String> bodyCaptor = ArgumentCaptor.forClass(String.class);
+        verify(idempotencyKeyRepository).markCompleted(
+                eq(transfer.getUserId()), eq(transfer.getIdemKey()), eq(200), bodyCaptor.capture()
+        );
+        assertThat(bodyCaptor.getValue()).contains("\"SUCCESS\"").contains("CORE-999");
 
         ArgumentCaptor<OutboxEvent> captor = ArgumentCaptor.forClass(OutboxEvent.class);
         verify(outboxEventRepository, times(2)).save(captor.capture());

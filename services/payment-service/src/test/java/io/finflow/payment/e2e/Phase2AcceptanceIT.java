@@ -171,6 +171,8 @@ class Phase2AcceptanceIT {
         IdempotencyKey savedIdem = idempotencyKeyRepository.findById(new IdempotencyKeyId(userId, idemKey))
                 .orElseThrow();
         assertThat(savedIdem.getStatus()).isEqualTo(IdempotencyStatus.COMPLETED);
+        assertThat(savedIdem.getResponseCode()).isEqualTo(200);
+        assertThat(savedIdem.getResponseBody()).contains("\"SUCCESS\"").contains(settled.getCoreTxnId());
 
         List<OutboxEvent> events = outboxEventRepository.findByAggregateIdOrderByCreatedAtAsc(transferId);
         assertThat(events).extracting(OutboxEvent::getEventType)

@@ -100,8 +100,9 @@ public class ReconcilerTxService {
         Instant now = Instant.now();
         String traceId = currentTraceId();
 
-        if (currentStatus == TransferStatus.PROCESSING) {
-            syncIdempotencyKeyForRecoveredProcessing(claimed, decision, now, traceId);
+        if (currentStatus == TransferStatus.PROCESSING
+                || (currentStatus == TransferStatus.PENDING_VERIFY && targetStatus == TransferStatus.SUCCESS)) {
+            syncIdempotencyKey(claimed, decision, now, traceId);
         }
 
         if (statusChanged) {
@@ -134,7 +135,7 @@ public class ReconcilerTxService {
         return decision.outcome();
     }
 
-    private void syncIdempotencyKeyForRecoveredProcessing(
+    private void syncIdempotencyKey(
             Transfer claimed,
             ReconciliationDecision decision,
             Instant now,

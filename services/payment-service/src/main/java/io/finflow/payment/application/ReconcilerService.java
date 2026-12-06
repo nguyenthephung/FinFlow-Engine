@@ -84,44 +84,52 @@ public class ReconcilerService {
             int skippedConcurrent = 0;
 
             for (Transfer transfer : claimed) {
-                ReconciliationDecision decision = inquireAndDecide(transfer, cfg);
-                ReconciliationOutcome outcome = reconcilerTxService.applyReconciliationOutcome(transfer, decision);
-                recordOutcomeMetric(outcome);
+                try {
+                    ReconciliationDecision decision = inquireAndDecide(transfer, cfg);
+                    ReconciliationOutcome outcome = reconcilerTxService.applyReconciliationOutcome(transfer, decision);
+                    recordOutcomeMetric(outcome);
 
-                switch (outcome) {
-                    case SUCCESS -> {
-                        resolvedSuccess++;
-                        log.info(
-                                "Reconciler resolved transferId={} from={} to={} coreTxnId={} attempts={}",
-                                transfer.getId(),
-                                transfer.getStatus(),
-                                decision.targetStatus(),
-                                decision.coreTxnId(),
-                                decision.newCheckAttempts()
-                        );
+                    switch (outcome) {
+                        case SUCCESS -> {
+                            resolvedSuccess++;
+                            log.info(
+                                    "Reconciler resolved transferId={} from={} to={} coreTxnId={} attempts={}",
+                                    transfer.getId(),
+                                    transfer.getStatus(),
+                                    decision.targetStatus(),
+                                    decision.coreTxnId(),
+                                    decision.newCheckAttempts()
+                            );
+                        }
+                        case FAILED -> {
+                            resolvedFailed++;
+                            log.info(
+                                    "Reconciler resolved transferId={} from={} to={} coreTxnId={} attempts={}",
+                                    transfer.getId(),
+                                    transfer.getStatus(),
+                                    decision.targetStatus(),
+                                    decision.coreTxnId(),
+                                    decision.newCheckAttempts()
+                            );
+                        }
+                        case RESCHEDULED -> rescheduled++;
+                        case MANUAL_REVIEW -> {
+                            escalatedManualReview++;
+                            log.warn(
+                                    "Reconciler escalated transferId={} to MANUAL_REVIEW attempts={} lastError={}",
+                                    transfer.getId(),
+                                    decision.newCheckAttempts(),
+                                    decision.lastError()
+                            );
+                        }
+                        case SKIPPED_CONCURRENT -> skippedConcurrent++;
                     }
-                    case FAILED -> {
-                        resolvedFailed++;
-                        log.info(
-                                "Reconciler resolved transferId={} from={} to={} coreTxnId={} attempts={}",
-                                transfer.getId(),
-                                transfer.getStatus(),
-                                decision.targetStatus(),
-                                decision.coreTxnId(),
-                                decision.newCheckAttempts()
-                        );
-                    }
-                    case RESCHEDULED -> rescheduled++;
-                    case MANUAL_REVIEW -> {
-                        escalatedManualReview++;
-                        log.warn(
-                                "Reconciler escalated transferId={} to MANUAL_REVIEW attempts={} lastError={}",
-                                transfer.getId(),
-                                decision.newCheckAttempts(),
-                                decision.lastError()
-                        );
-                    }
-                    case SKIPPED_CONCURRENT -> skippedConcurrent++;
+                } catch (RuntimeException ex) {
+                    log.error(
+                            "Reconciler failed to process claimed transferId={} — continuing batch",
+                            transfer.getId(),
+                            ex
+                    );
                 }
             }
 

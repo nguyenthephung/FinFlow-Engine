@@ -389,9 +389,9 @@ Tuyệt đối **KHÔNG** giữ transaction `FOR UPDATE SKIP LOCKED` trong lúc 
        AND version = :claimedVersion
      ```
    - Nếu `updatedRows == 0`: bản ghi đã bị luồng khác thay đổi (VD: `TX2` ban đầu vừa kịp hoàn tất cho một lệnh `PROCESSING` chậm) → log `WARN` và bỏ qua, **không** ghi outbox trùng.
-   - **Đồng bộ `idempotency_key` (chỉ khi trạng thái gốc là `PROCESSING`):**
+   - **Đồng bộ `idempotency_key`:**
      - Với `PROCESSING` (crash giữa `TX1` và `TX2`), `idempotency_key` đang kẹt ở `IN_PROGRESS`. Khi Reconciler chốt `SUCCESS` / `FAILED` / `PENDING_VERIFY`, cập nhật `idempotency_key` sang `COMPLETED` với `response_code` (`200` / `503` / `202`) và `response_body` tương ứng để client retry không bị kẹt `409` mãi mãi.
-     - Với `PENDING_VERIFY`, `idempotency_key` đã là `COMPLETED (202)` ở `TX2`, giữ nguyên.
+     - Với `PENDING_VERIFY → SUCCESS`, cập nhật `idempotency_key` sang `COMPLETED (200)` kèm `coreTxnId` để client retry cùng `Idempotency-Key` nhận kết quả chốt cuối thay vì `202` cũ.
    - Ghi `outbox_event` khi có chuyển trạng thái (chốt `SUCCESS` / `FAILED` / `MANUAL_REVIEW` hoặc `PROCESSING → PENDING_VERIFY`):
      - `transfer.events` (`TRANSFER_COMPLETED` | `TRANSFER_FAILED` | `TRANSFER_MANUAL_REVIEW` | `TRANSFER_PENDING_VERIFY`).
      - `audit.events` (`TRANSFER_AUDIT_RECORD`, `actorId = "SYSTEM_RECONCILER"`).

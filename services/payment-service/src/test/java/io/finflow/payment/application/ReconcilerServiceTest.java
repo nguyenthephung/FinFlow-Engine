@@ -221,6 +221,25 @@ class ReconcilerServiceTest {
         assertThat(summary).isEqualTo(new ReconcilerRunSummary(1, 0, 0, 0, 0, 1));
     }
 
+    @Test
+    void runOnce_unexpectedExceptionOnFirstItem_continuesProcessingRemainingBatch() {
+        Transfer failing = transferInState(TransferStatus.PENDING_VERIFY, 0, FIXED_NOW.minusSeconds(30));
+        Transfer healthy = transferInState(TransferStatus.PENDING_VERIFY, 0, FIXED_NOW.minusSeconds(30));
+        ReflectionTestUtils.setField(healthy, "id", "01JEX5K9Q1A2B3C4D5E6F7G8H0");
+
+        when(txService.claimDueTransfers(20, 30)).thenReturn(List.of(failing, healthy));
+        when(coreClient.inquireTransfer(failing.getId())).thenThrow(new IllegalStateException("unexpected boom"));
+        when(coreClient.inquireTransfer(healthy.getId())).thenReturn(new CoreBankingClient.CoreInquiryResponse(
+                "CORE-OK", healthy.getId(), "1000000001", "1000000002",
+                new BigDecimal("1000000.00"), "VND", "POSTED", FIXED_NOW
+        ));
+        when(txService.applyReconciliationOutcome(eq(healthy), any())).thenReturn(ReconciliationOutcome.SUCCESS);
+
+        ReconcilerRunSummary summary = reconcilerService.runOnce();
+
+        assertThat(summary).isEqualTo(new ReconcilerRunSummary(2, 1, 0, 0, 0, 0));
+    }
+
     private Transfer transferInState(TransferStatus status, int checkAttempts, Instant createdAt) {
         Transfer t = Transfer.initiateProcessing(
                 "01JEX5K9Q1A2B3C4D5E6F7G8H9",
