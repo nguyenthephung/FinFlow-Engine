@@ -96,4 +96,9 @@ public interface TransferRepository extends JpaRepository<Transfer, String> {
     );
 
     Page<Transfer> findByStatusOrderByUpdatedAtDesc(TransferStatus status, Pageable pageable);
+
+    List<Transfer> findByCreatedAtGreaterThanEqualAndCreatedAtLessThanOrderByCreatedAtAscIdAsc(
+            Instant startInclusive,
+            Instant endExclusive
+    );
 }

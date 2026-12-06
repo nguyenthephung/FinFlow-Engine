@@ -8,13 +8,17 @@ import io.finflow.payment.domain.ApprovalMakerMismatchException;
 import io.finflow.payment.domain.ApprovalNotFoundException;
 import io.finflow.payment.domain.ApprovalRequiredException;
 import io.finflow.payment.domain.ApprovalThresholdNotMetException;
+import io.finflow.payment.domain.CoreTimeoutException;
+import io.finflow.payment.domain.CoreUnavailableException;
 import io.finflow.payment.domain.IdempotencyInProgressException;
 import io.finflow.payment.domain.IdempotencyKeyReusedException;
 import io.finflow.payment.domain.IllegalStateTransitionException;
 import io.finflow.payment.domain.InvalidApprovalStateException;
+import io.finflow.payment.domain.InvalidReconExceptionStateException;
 import io.finflow.payment.domain.InvalidTransferStateException;
 import io.finflow.payment.domain.MakerCheckerSameUserException;
 import io.finflow.payment.domain.PaymentValidationException;
+import io.finflow.payment.domain.ReconExceptionNotFoundException;
 import io.finflow.payment.domain.TransferNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,6 +32,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.net.URI;
 import java.util.stream.Collectors;
@@ -68,6 +73,16 @@ public class GlobalExceptionHandler {
                 "VALIDATION_ERROR",
                 "Malformed Request Body",
                 "Request body could not be parsed"
+        );
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ProblemDetail handleParamTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        return buildProblem(
+                HttpStatus.BAD_REQUEST,
+                "VALIDATION_ERROR",
+                "Invalid Parameter Value",
+                "Parameter '" + ex.getName() + "' has an invalid value"
         );
     }
 
@@ -183,6 +198,26 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleIllegalTransition(IllegalStateTransitionException ex) {
         log.error("Illegal state transition: {}", ex.getMessage());
         return buildProblem(HttpStatus.CONFLICT, ex.getCode(), "Illegal Transfer State Transition", ex.getMessage());
+    }
+
+    @ExceptionHandler(ReconExceptionNotFoundException.class)
+    public ProblemDetail handleReconExceptionNotFound(ReconExceptionNotFoundException ex) {
+        return buildProblem(HttpStatus.NOT_FOUND, ex.getCode(), "Reconciliation Exception Not Found", ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidReconExceptionStateException.class)
+    public ProblemDetail handleInvalidReconExceptionState(InvalidReconExceptionStateException ex) {
+        return buildProblem(HttpStatus.CONFLICT, ex.getCode(), "Invalid Reconciliation Exception State", ex.getMessage());
+    }
+
+    @ExceptionHandler({CoreUnavailableException.class, CoreTimeoutException.class})
+    public ProblemDetail handleCoreUnavailable(RuntimeException ex) {
+        return buildProblem(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "CORE_UNAVAILABLE",
+                "Core Banking Unavailable",
+                ex.getMessage()
+        );
     }
 
     @ExceptionHandler(Exception.class)

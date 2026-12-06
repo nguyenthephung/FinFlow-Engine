@@ -16,8 +16,15 @@ import io.micrometer.core.instrument.MeterRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Objects;
 
@@ -109,6 +116,48 @@ public class CoreTransferService {
         }
         return ledgerRepository.findByExternalRef(externalRef.trim())
                 .orElseThrow(() -> new CoreTransactionNotFoundException(externalRef.trim()));
+    }
+
+    public CoreStatementPage getDailyStatements(LocalDate date, int page, int size) {
+        if (date == null) {
+            throw new CoreValidationException("Query parameter 'date' is required (YYYY-MM-DD)");
+        }
+        if (page < 0) {
+            throw new CoreValidationException("Query parameter 'page' must be >= 0");
+        }
+        if (size < 1 || size > 2000) {
+            throw new CoreValidationException("Query parameter 'size' must be between 1 and 2000");
+        }
+        ChaosConfig chaos = chaosService.getConfig();
+        if (chaos.mode() == ChaosMode.CORE_DOWN) {
+            log.warn("Chaos CORE_DOWN rejecting daily statements request date={}", date);
+            throw new CoreSystemUnavailableException();
+        }
+
+        Instant startOfDayUtc = date.atStartOfDay(ZoneOffset.UTC).toInstant();
+        Instant endOfDayUtc = date.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant();
+
+        Page<CoreLedgerEntry> resultPage = ledgerRepository
+                .findByCreatedAtGreaterThanEqualAndCreatedAtLessThanOrderByCreatedAtAscIdAsc(
+                        startOfDayUtc,
+                        endOfDayUtc,
+                        PageRequest.of(page, size)
+                );
+
+        BigDecimal totalAmount = ledgerRepository.sumAmountByCreatedAtRange(startOfDayUtc, endOfDayUtc);
+        BigDecimal scaledTotal = (totalAmount == null ? BigDecimal.ZERO : totalAmount)
+                .setScale(2, RoundingMode.HALF_UP);
+
+        return new CoreStatementPage(
+                date,
+                "VND",
+                resultPage.getTotalElements(),
+                scaledTotal,
+                page,
+                size,
+                resultPage.hasNext(),
+                resultPage.getContent()
+        );
     }
 
     public List<CoreAccount> listAccounts() {

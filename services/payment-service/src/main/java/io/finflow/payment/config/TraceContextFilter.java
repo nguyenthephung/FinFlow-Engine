@@ -76,6 +76,25 @@ public class TraceContextFilter extends OncePerRequestFilter {
         return new TraceContext(traceId, "00-" + traceId + "-" + spanId + "-01");
     }
 
+    public static String buildTraceparent(String traceId) {
+        String normalizedTraceId = (traceId != null && traceId.length() == 32 && isHex(traceId))
+                ? traceId.toLowerCase()
+                : generateRandomHex(16);
+        String spanId = generateRandomHex(8);
+        return "00-" + normalizedTraceId + "-" + spanId + "-01";
+    }
+
+    private static boolean isHex(String value) {
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            boolean hex = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+            if (!hex) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private static String generateRandomHex(int byteLength) {
         byte[] bytes = new byte[byteLength];
         RANDOM.nextBytes(bytes);

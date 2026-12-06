@@ -50,6 +50,15 @@ public class OutboxEvent {
     @Column(name = "sent_at")
     private Instant sentAt;
 
+    @Column(name = "locked_until")
+    private Instant lockedUntil;
+
+    @Column(name = "retry_count", nullable = false)
+    private int retryCount;
+
+    @Column(name = "last_error", length = 512)
+    private String lastError;
+
     protected OutboxEvent() {
     }
 
@@ -72,6 +81,7 @@ public class OutboxEvent {
         event.payload = payload;
         event.traceId = traceId;
         event.status = OutboxStatus.NEW;
+        event.retryCount = 0;
         event.createdAt = createdAt;
         return event;
     }
@@ -114,5 +124,17 @@ public class OutboxEvent {
 
     public Instant getSentAt() {
         return sentAt;
+    }
+
+    public Instant getLockedUntil() {
+        return lockedUntil;
+    }
+
+    public int getRetryCount() {
+        return retryCount;
+    }
+
+    public String getLastError() {
+        return lastError;
     }
 }

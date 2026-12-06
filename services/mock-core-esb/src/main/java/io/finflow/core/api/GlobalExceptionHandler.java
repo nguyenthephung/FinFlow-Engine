@@ -19,6 +19,7 @@ import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.net.URI;
 import java.util.stream.Collectors;
@@ -59,6 +60,16 @@ public class GlobalExceptionHandler {
                 "VALIDATION_ERROR",
                 "Missing Required Parameter",
                 "Required query parameter '" + ex.getParameterName() + "' is missing"
+        );
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ProblemDetail handleParamTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        return buildProblem(
+                HttpStatus.BAD_REQUEST,
+                "VALIDATION_ERROR",
+                "Invalid Parameter Value",
+                "Query parameter '" + ex.getName() + "' has an invalid value"
         );
     }
 

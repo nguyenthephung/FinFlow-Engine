@@ -154,3 +154,85 @@ produced, what the human reviewed/changed, and how it was verified. This log is 
 - **Human decisions & corrections:** Pending user review on audit findings (especially whether `PENDING_VERIFY -> SUCCESS` should also update `idempotency_key` to `200`, or keep `phase-2-spec.md` §5.1 behavior).
 - **Verification:** `cd services && JAVA_HOME=$(/usr/libexec/java_home -v 21) ./mvnw -B verify` → BUILD SUCCESS in 57.4s across all 5 modules (89 total tests: `mock-core-esb` 5 unit + 10 IT, `payment-service` 45 unit + 25 IT including 9 Phase 1 E2E + 8 Phase 2 E2E, `notification-service` 2 IT, `audit-service` 2 IT; 0 failures, 0 errors).
 - **Lessons / follow-ups:** Phase 2 is verified and ready for user sign-off before proceeding to Phase 3 (Outbox Relay + Kafka + `notification-service` + `audit-service` WORM + EOD Batch).
+
+
+---
+
+### 2026-12-06 — Phase 3 — Specification (Asynchronous Plane: Outbox Relay, Notification, Audit WORM & EOD Reconciliation)
+- **Agent / model:** Google Antigravity (Gemini)
+- **Prompt / goal:** Write the detailed Phase 3 specification in `docs/specs/phase-3-spec.md` covering 4 components: (1) Outbox Relay in `payment-service` (`FOR UPDATE SKIP LOCKED`, short Claim-and-Release TX outside `KafkaTemplate.send()`, `traceId`/`traceparent` propagation), (2) `notification-service` (Flyway `V1` `notification_log`/`user_inbox`, 2 independent consumer groups `noti-ws-inbox` and `noti-sms-email`, `UNIQUE(event_id, channel)` dedupe, `@RetryableTopic` + DLT), (3) `audit-service` (Flyway `V1` `audit_batch_checkpoint`/`audit_batch_manifest`, SHA-256 hash chain `SHA256(prevHash + canonicalJson(record))`, MinIO WORM `.jsonl`, `POST /api/v1/audit/verify` 1-byte tamper detection), and (4) EOD Reconciliation T+0 (`GET /core/statements?date=...` in `mock-core-esb`, Flyway `V3` `recon_exception`, `POST /api/v1/reconciliation/eod?date=...` detecting `MISSING_IN_CORE`, `MISSING_IN_PAYMENT`, `AMOUNT_MISMATCH`, `STATUS_MISMATCH`), plus Testcontainers Acceptance Tests (Kafka + MinIO + Postgres) and Open Questions. No Java code written.
+- **AI output:**
+  - `docs/specs/phase-3-spec.md`: Complete 4-part architectural & API spec, Flyway DDLs (`payment_db` `V3`, `notification_db` `V1`, `audit_db` `V1`), Claim-and-Release TX boundaries, independent Kafka consumer & retry/DLT topology, deterministic canonical JSON + SHA-256 hash chain verifier, EOD T+0 matching rules, 2 Mermaid sequence diagrams, failure-mode matrix, Micrometer observability, 11 Testcontainers Acceptance Tests, and 4 Open Questions.
+- **Human decisions & corrections:** Pending user review & approval.
+- **Verification:** Reviewed against `.agent/skills/spec-architect/SKILL.md`, `.agent/rules/01-architecture-principles.md`, `.agent/rules/02-spring-boot-conventions.md`, `infra/docker-compose.yml`, and `docs/specs/{00-master-blueprint,phase-1-spec,phase-2-spec}.md`.
+- **Lessons / follow-ups:** Confirm the 4 open questions (Spring Batch vs plain service for EOD, AWS SDK v2 S3 vs `io.minio:minio` on Boot 4.2, `200 OK` vs `409` on `TAMPERED` verify result, and 3-part implementation order) before starting Phase 3 implementation.
+
+---
+
+### 2026-12-06 — Phase 3 (Part 1) — Outbox Relay (`payment-service`) & EOD Reconciliation (`mock-core-esb` + `payment-service`)
+- **Agent / model:** Google Antigravity (Gemini)
+- **Prompt / goal:** Implement Phase 3 Part 1 per `docs/specs/phase-3-spec.md`: (1) Outbox Relay in `payment-service` with `FOR UPDATE SKIP LOCKED`, short TX split from `KafkaTemplate.send()`, `traceId`/`traceparent` header propagation, and `SENT` update; (2) EOD Reconciliation T+0 with `GET /core/statements` in `mock-core-esb`, Flyway `V3__phase3_outbox_and_recon.sql` (`outbox_event` lease/retry columns + `recon_exception`), EOD job, and manual trigger / exception APIs in `payment-service`; verify `./mvnw -B test-compile` with JDK 21.
+- **AI output:**
+  - `services/payment-service/pom.xml` & `application.yml`: added `spring-boot-starter-kafka`, durable Kafka producer settings (`acks=all`, `enable.idempotence=true`, `retries=3`, `max.in.flight.requests.per.connection=5`), `OutboxProperties`, and `EodReconProperties`.
+  - `services/payment-service/src/main/resources/db/migration/V3__phase3_outbox_and_recon.sql`: added `locked_until`, `retry_count`, `last_error` to `outbox_event` and created `recon_exception` with `UNIQUE (recon_date, transfer_id, type)`.
+  - Outbox Relay (`payment-service`): updated `OutboxEvent` & `OutboxEventRepository` (`claimBatch` with `FOR UPDATE SKIP LOCKED`, `markSent`, `markFailed`), `OutboxRelayTxService` (short TX-Claim / TX-MarkSent), `OutboxRelayService` (outside `@Transactional`, propagates `eventId`, `eventType`, `aggregateId`, `X-Trace-Id`, `traceparent`, exponential backoff + PII masking), `OutboxRelayScheduler`, `OutboxController` (`POST /api/v1/outbox/relay-once`).
+  - EOD Reconciliation (`mock-core-esb`): `CoreLedgerEntryRepository` daily range & sum queries, `CoreTransferService.getDailyStatements`, `CoreStatementController` (`GET /core/statements?date=YYYY-MM-DD&page=&size=`) with `CORE_DOWN` 503 handling and DTOs.
+  - EOD Reconciliation (`payment-service`): `ReconException`, `ReconExceptionType`, `ReconExceptionStatus` (`canTransitionTo()`), `ReconExceptionRepository` (`ON CONFLICT DO NOTHING` + version-guarded `transitionStatus`), `CoreBankingClient.fetchStatements` (Resilience4j Retry + `traceparent`), `EodReconciliationTxService`, `EodReconciliationService` (4 discrepancy types + midnight-boundary lookup), `EodReconciliationScheduler`, `EodReconciliationController` (`POST /api/v1/reconciliation/eod`, `GET /api/v1/reconciliation/exceptions`, `PATCH /api/v1/reconciliation/exceptions/{id}`), and `GlobalExceptionHandler` updates.
+  - Unit tests: `ReconExceptionStatusTest`, `OutboxRelayServiceTest`, `EodReconciliationServiceTest`.
+- **Human decisions & corrections:** Implemented EOD Reconciliation as a clean chunked/paginated service (`EodReconciliationService` + `EodReconciliationScheduler` + REST trigger) without pulling Spring Batch metadata tables into `payment_db`.
+- **Verification:** `JAVA_HOME=$(/usr/libexec/java_home -v 21) ./mvnw -B test-compile` and `./mvnw -B test` → BUILD SUCCESS across all 5 Maven modules (`mock-core-esb`: 5 unit tests, `payment-service`: 56 unit tests, 0 failures).
+- **Lessons / follow-ups:** `outbox_event.aggregate_id` is `CHAR(26)` ULID while `event_key` carries `reconDate` (`YYYY-MM-DD`) for `EOD_RECONCILIATION_COMPLETED`. Next: Phase 3 Part 2 (`notification-service`), Part 3 (`audit-service`), and Testcontainers Kafka/MinIO E2E tests.
+
+---
+
+### 2026-12-06 — Phase 3 (Part 2) — `notification-service` (2 Consumer Groups, WebSocket/Inbox, SMS/Email Mock, `@RetryableTopic` + DLT)
+- **Agent / model:** Google Antigravity (Gemini)
+- **Prompt / goal:** Implement `notification-service` per `docs/specs/phase-3-spec.md`: Flyway `V1` (`notification_log`, `user_inbox`), 2 separate Kafka consumer groups (`noti-ws-inbox` & `noti-sms-email`), idempotency via `PRIMARY KEY (event_id, channel)`, persist `user_inbox` before WebSocket STOMP push, `@RetryableTopic` + isolated DLT per group, and REST APIs (`GET /api/v1/notifications/inbox`, `GET /api/v1/inbox`, `POST .../read`, `GET /api/v1/notifications/logs`); verify `./mvnw -B test-compile` with JDK 21.
+- **AI output:**
+  - `services/notification-service/pom.xml` & `application.yml`: added `ulid-creator`, `spring-boot-starter-kafka`, `spring-boot-starter-websocket`, Kafka consumer/producer/admin settings, and `finflow.notification.*` properties.
+  - `V1__init_notification_schema.sql`: created `notification_log` (`PRIMARY KEY (event_id, channel)`) and `user_inbox` (`UNIQUE (event_id)` + unread partial index).
+  - Config: `NotificationProperties`, `WebSocketConfig` (`/ws` & `/ws-sockjs`, `/topic`, `/app`), `TraceContextFilter`, `KafkaTraceContext` (restores `traceId` / `traceparent` from Kafka headers into MDC).
+  - Domain & Infrastructure: `NotificationChannel`, `NotificationStatus`, `NotificationLog` / `NotificationLogId`, `UserInbox`, `TransferEventPayload`, `NotificationMessageFormatter` (guarantees masked accounts), `NotificationLogRepository` (`ON CONFLICT DO NOTHING`, `reclaimFailed`, `markSent`, `markFailed`, `markDlt`), `UserInboxRepository`, `MockSmsEmailGateway` (supports `fail-sms-for-users` & `X-Simulate-Failure` header).
+  - Application & Consumers: `NotificationTxService` (short TXs only), `WsInboxNotificationService` (persists `user_inbox` before STOMP push), `SmsEmailNotificationService` (skips `TRANSFER_INITIATED`, independent `SMS`/`EMAIL` channels), `WsInboxKafkaConsumer` (`noti-ws-inbox`, `-ws-retry-*`, `-ws-dlt`), `SmsEmailKafkaConsumer` (`noti-sms-email`, `-sms-retry-*`, `-sms-dlt`), using Spring Kafka 4.2 `@RetryableTopic` + `@BackOff` + `@DltHandler`.
+  - API: `InboxController` (`GET /api/v1/notifications/inbox` & `/api/v1/inbox`, `POST .../inbox/{id}/read`), `NotificationLogController` (`GET /api/v1/notifications/logs?eventId=...`), `GlobalExceptionHandler` (RFC 9457 `ProblemDetail`).
+  - Unit tests: `NotificationMessageFormatterTest`, `WsInboxNotificationServiceTest`, `SmsEmailNotificationServiceTest`.
+- **Human decisions & corrections:** Supported both `/api/v1/notifications/inbox` (for UI) and `/api/v1/inbox` (from spec) on `InboxController`.
+- **Verification:** `JAVA_HOME=$(/usr/libexec/java_home -v 21) ./mvnw -B test-compile` → BUILD SUCCESS across all 5 modules; `JAVA_HOME=$(/usr/libexec/java_home -v 21) ./mvnw -B -pl notification-service test` → 8/8 PASS.
+- **Lessons / follow-ups:** Spring Kafka 4.2 replaces Spring Retry's `@Backoff` with `org.springframework.kafka.annotation.BackOff` (`backOff = @BackOff(...)`). Next: Phase 3 Part 3 (`audit-service` SHA-256 Hash Chain + MinIO WORM) and full Testcontainers E2E tests.
+
+---
+
+### 2026-12-06 — Phase 3 (Part 3) — `audit-service` (SHA-256 Hash Chain, MinIO WORM, Tamper Verifier API)
+- **Agent / model:** Google Antigravity (Gemini)
+- **Prompt / goal:** Implement `audit-service` per `docs/specs/phase-3-spec.md`: Flyway `V1` (`audit_batch_checkpoint`, `audit_batch_manifest`), Kafka batch consumer (`audit-worm-writer`, manual ack) with offset deduplication, deterministic SHA-256 Hash Chain (`hash(n) = SHA256(prevHash + canonicalJson(record))`), MinIO WORM `.jsonl` writer outside DB TX, `POST /api/v1/audit/verify` & `GET /api/v1/audit/chain`; run `./mvnw -B test-compile` and unit tests across all 4 modules with JDK 21.
+- **AI output:**
+  - `services/pom.xml` & `services/audit-service/pom.xml`: added AWS SDK v2 `software.amazon.awssdk:s3` (`2.31.18`), `spring-boot-starter-kafka`, `ulid-creator`.
+  - `application.yml` & `V1__init_audit_schema.sql`: Kafka manual-commit batch consumer settings, MinIO WORM defaults (`finflow-audit-worm`), `audit_batch_checkpoint` & `audit_batch_manifest` tables.
+  - Domain: `AuditBatchCheckpoint` (`@Version`), `AuditBatchManifest`, `AuditHashChain` (Jackson 3 `JsonMapper` with recursive lexicographical key sorting, `USE_BIG_DECIMAL_FOR_FLOATS`, `WRITE_BIGDECIMAL_AS_PLAIN`, `GENESIS_HASH`, zero-padded 20-digit offset object keys).
+  - Infrastructure & Config: `AuditProperties`, `MinioS3Config` (`endpointOverride` + `pathStyleAccessEnabled(true)`), `KafkaAuditConfig` (`AckMode.MANUAL_IMMEDIATE`, batch listener), `AuditBatchCheckpointRepository` (atomic upsert), `AuditBatchManifestRepository` (`ON CONFLICT DO NOTHING`), `AuditWormStorage` + `MinioAuditWormStorage` (crash-safe `existsWithMatchingSha256` + `putBatchObject` + paginated `listObjectKeys` + `getObjectBytes`).
+  - Application & API: `AuditCheckpointTxService` (short TXs only), `AuditBatchWriterService` (outside TX MinIO upload + Micrometer metrics), `AuditKafkaConsumer`, `AuditVerificationService` (detects `HASH_MISMATCH`, `PREV_HASH_MISMATCH`, `MISSING_OBJECT`, `OFFSET_GAP`, `CORRUPT_JSON`, `FILE_SHA256_MISMATCH`, `CHECKPOINT_HASH_MISMATCH`), `AuditController` (`POST /api/v1/audit/verify`, `GET /api/v1/audit/chain`), `GlobalExceptionHandler`.
+  - Unit tests: `AuditHashChainTest`, `AuditWriterAndVerifierTest` (dedupe, 1-byte tamper detection, deleted batch file detection).
+- **Human decisions & corrections:** Used AWS SDK v2 S3 client with path-style access for MinIO WORM and enabled `USE_BIG_DECIMAL_FOR_FLOATS` + `WRITE_BIGDECIMAL_AS_PLAIN` so exact money decimal scales are preserved in canonical JSON.
+- **Verification:** `JAVA_HOME=$(/usr/libexec/java_home -v 21) ./mvnw -B test-compile test` → **BUILD SUCCESS** across all 4 services (`mock-core-esb`: 5/5, `payment-service`: 56/56, `notification-service`: 8/8, `audit-service`: 5/5; total 74/74 PASS).
+- **Lessons / follow-ups:** Enabling `USE_BIG_DECIMAL_FOR_FLOATS` on Jackson 3 `JsonMapper` is essential for deterministic financial canonical JSON so `1500000.00` is not collapsed to `1500000.0`. Next: full Testcontainers E2E tests (Kafka + MinIO + PostgreSQL 16) and `security-auditor` review for Phase 3.
+
+
+---
+
+### 2026-12-06 — Phase 3 (Audit & QA) — Security Audit + Real Testcontainers (Postgres + Kafka + MinIO) Integration Tests
+- **Agent / model:** Google Antigravity (Gemini)
+- **Prompt / goal:** Perform static code & security review of Phase 3 across all 4 services (Outbox Relay `@Transactional` boundary, `notification-service` 2 consumer groups + `UNIQUE(event_id, channel)`, `audit-service` deterministic SHA-256 hash chain + PII masking in JSONL), write real Testcontainers integration tests (PostgreSQL 16 + Apache Kafka 3.8.0 + MinIO) covering Outbox→Kafka E2E, Notification Idempotency & DLT, Audit Hash Chain & 1-byte tamper detection, and EOD Reconciliation, then run full `./mvnw -B verify` on JDK 21.
+- **AI output:**
+  - Static Audit Report: **0 Critical / 0 High** findings (blocking completion = none), 2 Medium findings (Postgres `UPDATE ... RETURNING` ordering in `OutboxRelayService`; defense-in-depth PII sanitization inside `AuditBatchWriterService` before WORM persistence), and 4 Low findings (loop break on `InterruptedException` in `OutboxRelayService`, configurable WebSocket CORS origins, feature-flagging `X-Simulate-Failure` header, `topic` regex validation in `AuditController`).
+  - Added `org.testcontainers:testcontainers-kafka` (test scope) to `services/pom.xml`.
+  - Created 3 real Testcontainers integration test suites:
+    - `services/payment-service/src/test/java/io/finflow/payment/e2e/Phase3OutboxAndReconIT.java` (2 ITs: Outbox → Kafka E2E with `traceId`/`traceparent` + masked payloads; EOD Reconciliation matched + `MISSING_IN_PAYMENT` + `AMOUNT_MISMATCH` + idempotent re-run).
+    - `services/notification-service/src/test/java/io/finflow/notification/NotificationKafkaIT.java` (2 ITs: duplicate event dedupe in `user_inbox` & `notification_log`; permanent SMS failure routed to `transfer.events-sms-dlt` while `noti-ws-inbox` still succeeds).
+    - `services/audit-service/src/test/java/io/finflow/audit/AuditMinioHashChainIT.java` (1 IT: 5 events written to real MinIO -> `POST /api/v1/audit/verify` `VALID` -> 1-char tamper in MinIO JSONL -> `TAMPERED` with exact `HASH_MISMATCH` objectKey/lineNumber/offset).
+- **Human decisions & corrections:** Approved fixing all 2 Medium and 4 Low findings immediately before closing Phase 3:
+  - `OutboxRelayService.java`: sorted claimed batch in-memory by `(createdAt ASC, id ASC)` before Kafka publish and added `break` on `InterruptedException` (+ unit test in `OutboxRelayServiceTest`).
+  - `AuditBatchWriterService.java`: added recursive defense-in-depth PII account masking (`sanitizePiiNode`) prior to hash-chain calculation and MinIO WORM persistence (+ unit test in `AuditWriterAndVerifierTest`).
+  - `AuditController.java`: enforced `^[a-zA-Z0-9._-]+$` + no `..` validation on `topic` query param.
+  - `WebSocketConfig.java` / `NotificationProperties.java` / `MockSmsEmailGateway.java` / `notification-service/application.yml`: externalized WebSocket CORS origins (`WS_ALLOWED_ORIGIN_PATTERNS`) and gated `X-Simulate-Failure` header behind `finflow.notification.chaos-header-enabled` (default `false`).
+- **Verification:** `cd services && JAVA_HOME=/Users/macbook/Library/Java/JavaVirtualMachines/ms-21.0.12.1/Contents/Home ./mvnw -B verify` → **BUILD SUCCESS** in 1m 22s across all 5 modules (**120 total tests**: 76 unit tests + 44 Testcontainers ITs, 0 failures, 0 errors, 0 skipped).
+- **Lessons / follow-ups:** Phase 3 is completely clean (0 open findings) and verified on real PostgreSQL 16, Redis 7, Apache Kafka 3.8.0, and MinIO Testcontainers. Ready to proceed to Phase 4 when confirmed.

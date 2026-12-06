@@ -22,6 +22,8 @@ import tools.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.net.ConnectException;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.function.Supplier;
 
 /**
@@ -84,6 +86,57 @@ public class CoreBankingClient {
                 () -> invokeCoreInquiry(transferId)
         );
         return decorated.get();
+    }
+
+    /**
+     * Idempotent GET daily statements from mock-core-esb for EOD T+0 reconciliation.
+     * Decorated with Resilience4j Retry (read-only).
+     */
+    public CoreStatementPage fetchStatements(LocalDate date, int page, int size) {
+        Supplier<CoreStatementPage> decorated = Retry.decorateSupplier(
+                coreInquiryRetry,
+                () -> invokeCoreStatements(date, page, size)
+        );
+        return decorated.get();
+    }
+
+    private CoreStatementPage invokeCoreStatements(LocalDate date, int page, int size) {
+        Timer.Sample sample = Timer.start(meterRegistry);
+        String outcome = "UNAVAILABLE";
+        try {
+            RestClient.RequestHeadersSpec<?> spec = restClient.get()
+                    .uri(uriBuilder -> uriBuilder
+                            .path("/core/statements")
+                            .queryParam("date", date.toString())
+                            .queryParam("page", page)
+                            .queryParam("size", size)
+                            .build());
+
+            String traceparent = MDC.get(TraceContextFilter.MDC_TRACEPARENT);
+            if (traceparent != null && !traceparent.isBlank()) {
+                spec.header(TraceContextFilter.TRACEPARENT_HEADER, traceparent);
+            }
+
+            CoreStatementPage response = spec.retrieve().body(CoreStatementPage.class);
+            if (response == null) {
+                outcome = "UNAVAILABLE";
+                throw new CoreUnavailableException("Empty statements response received from Core Banking", null);
+            }
+            outcome = "SUCCESS";
+            return response;
+        } catch (RestClientResponseException ex) {
+            int status = ex.getStatusCode().value();
+            outcome = "UNAVAILABLE";
+            throw new CoreUnavailableException("Core Banking statements returned HTTP " + status, ex);
+        } catch (ResourceAccessException ex) {
+            outcome = "UNAVAILABLE";
+            throw new CoreUnavailableException("Unable to fetch daily statements from Core Banking", ex);
+        } finally {
+            sample.stop(Timer.builder("finflow.core.statements.duration")
+                    .description("Latency of outbound GET /core/statements calls")
+                    .tag("outcome", outcome)
+                    .register(meterRegistry));
+        }
     }
 
     private CoreInquiryResponse invokeCoreInquiry(String transferId) {
@@ -244,6 +297,30 @@ public class CoreBankingClient {
             String currency,
             String status,
             Instant processedAt
+    ) {
+    }
+
+    public record CoreStatementPage(
+            LocalDate statementDate,
+            String currency,
+            long totalCount,
+            BigDecimal totalAmount,
+            int page,
+            int size,
+            boolean hasNext,
+            List<CoreStatementEntry> entries
+    ) {
+    }
+
+    public record CoreStatementEntry(
+            String externalRef,
+            String coreTxnId,
+            String fromAccount,
+            String toAccount,
+            BigDecimal amount,
+            String currency,
+            String status,
+            Instant createdAt
     ) {
     }
 }

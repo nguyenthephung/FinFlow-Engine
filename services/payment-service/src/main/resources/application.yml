@@ -30,6 +30,17 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 3
+      properties:
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5
+        max.block.ms: ${KAFKA_PRODUCER_MAX_BLOCK_MS:5000}
 
 management:
   endpoints:
@@ -88,6 +99,16 @@ finflow:
   maker-checker:
     enabled: ${MAKER_CHECKER_ENABLED:true}
     threshold-vnd: ${MAKER_CHECKER_THRESHOLD_VND:50000000.00}
+  outbox:
+    enabled: ${OUTBOX_RELAY_ENABLED:true}
+    poll-interval-ms: ${OUTBOX_RELAY_POLL_INTERVAL_MS:500}
+    batch-size: ${OUTBOX_RELAY_BATCH_SIZE:50}
+    lease-seconds: ${OUTBOX_RELAY_LEASE_SECONDS:30}
+    send-timeout-ms: ${OUTBOX_RELAY_SEND_TIMEOUT_MS:5000}
+  eod-recon:
+    enabled: ${EOD_RECON_ENABLED:true}
+    cron: ${EOD_RECON_CRON:0 5 0 * * *}
+    core-page-size: ${EOD_RECON_CORE_PAGE_SIZE:500}
 
 info:
   app:

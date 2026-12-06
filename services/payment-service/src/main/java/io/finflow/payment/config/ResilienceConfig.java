@@ -25,7 +25,7 @@ import org.springframework.context.annotation.Configuration;
 import java.time.Duration;
 
 @Configuration
-@EnableConfigurationProperties(FinflowProperties.class)
+@EnableConfigurationProperties({FinflowProperties.class, OutboxProperties.class, EodReconProperties.class})
 public class ResilienceConfig {
 
     public static final String CORE_TRANSFER_RESILIENCE_NAME = "coreTransfer";

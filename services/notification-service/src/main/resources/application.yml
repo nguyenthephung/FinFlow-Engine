@@ -30,6 +30,21 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    admin:
+      auto-create: true
+      fail-fast: false
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+    consumer:
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      auto-startup: ${KAFKA_LISTENER_AUTO_STARTUP:true}
 
 management:
   endpoints:
@@ -55,3 +70,17 @@ info:
   app:
     name: ${spring.application.name}
     description: "Kafka consumers: WebSocket + inbox, SMS/Email mock, DLT handling"
+
+finflow:
+  notification:
+    topic: ${NOTIFICATION_TRANSFER_TOPIC:transfer.events}
+    retry:
+      attempts: ${NOTIFICATION_RETRY_ATTEMPTS:4}
+      delay-ms: ${NOTIFICATION_RETRY_DELAY_MS:1000}
+      multiplier: ${NOTIFICATION_RETRY_MULTIPLIER:2.0}
+      max-delay-ms: ${NOTIFICATION_RETRY_MAX_DELAY_MS:10000}
+      auto-create-topics: ${NOTIFICATION_RETRY_AUTO_CREATE_TOPICS:true}
+    fail-sms-for-users: []
+    chaos-header-enabled: ${NOTIFICATION_CHAOS_HEADER_ENABLED:false}
+    websocket:
+      allowed-origin-patterns: ${WS_ALLOWED_ORIGIN_PATTERNS:http://localhost:3000}
