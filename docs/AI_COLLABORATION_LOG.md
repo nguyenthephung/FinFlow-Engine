@@ -316,3 +316,20 @@ produced, what the human reviewed/changed, and how it was verified. This log is 
 - **Human decisions & corrections:** Shifted from dark ops-terminal theme to Commercial Fintech SaaS Light Mode per user direction while retaining `tabular-nums`, monospace + 1-click Copy for IDs/hashes, and zero API/WS regressions.
 - **Verification:** `cd frontend && npm run typecheck && npm run lint && npm run build` → **0 errors** (built in 1.01s).
 - **Lessons / follow-ups:** Ready for live visual walkthrough via `make demo-up && make run-frontend`.
+
+
+---
+
+### 2026-12-07 — Final Phase — Production Readiness & Portfolio Packaging (CI, README, Hygiene)
+- **Agent / model:** Google Antigravity (Gemini)
+- **Prompt / goal:** Finalize FinFlow Engine for portfolio presentation and CI readiness: add GitHub Actions CI (`.github/workflows/ci.yml`), write a concise Senior/Mid Backend portfolio root `README.md`, and audit `.gitignore` / tracked artifacts / hardcoded secrets.
+- **AI output:**
+  - `.github/workflows/ci.yml`: automated CI on `push` / `pull_request` to `main` (plus `workflow_dispatch`, least-privilege `contents: read`, concurrency cancellation) with `backend-verify` (Temurin JDK 21, Maven cache, `cd services && ./mvnw -B verify`, test report upload on failure) and `frontend-build` (Node 20, npm cache, `npm ci`, `npm run lint`, `npm run typecheck`, `npm run build`).
+  - `README.md`: rewritten at portfolio standard with a Two-Plane Architecture Mermaid diagram (`payment-service`, `mock-core-esb`, `notification-service`, `audit-service`, Postgres, Redis, Kafka, MinIO), 8 Fintech Invariants → Test Harness verification matrix, 3-step Live Demo runbook (`make demo-up`, `make run-frontend`, `make load-test`), and links to `docs/FinFlow Engine — Engineering Playbook.pdf`, `docs/AI_COLLABORATION_LOG.md`, and `docs/specs/`.
+  - `.gitignore` & `frontend/.gitignore`: added `dist/`, `logs/`, `*.pid`, `*.tmp`; untracked accidentally committed `frontend/dist/` build artifacts via `git rm -r --cached frontend/dist`.
+- **Human decisions & corrections:** Kept existing tracked filename `docs/FinFlow Engine — Engineering Playbook.pdf` intact and URL-encoded the link in `README.md` so it resolves cleanly on GitHub.
+- **Verification:**
+  - `ruby -ryaml -e "YAML.load_file('.github/workflows/ci.yml')"` → valid YAML.
+  - `cd frontend && npm run lint && npm run typecheck && npm run build` → 0 errors.
+  - Secret & tracked-artifact audit → zero real secrets/credentials hardcoded (all `application.yml` passwords use `${ENV_VAR:local_dev_default}`), zero `.demo/`, `target/`, `node_modules/`, `dist/`, `.DS_Store`, or `.log` files tracked in git.
+- **Lessons / follow-ups:** Repo is ready for commit/push to GitHub `main` to trigger the first CI run.
