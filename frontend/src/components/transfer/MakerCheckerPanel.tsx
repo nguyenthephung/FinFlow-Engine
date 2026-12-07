@@ -1,0 +1,510 @@
+import { ArrowRight, ClipboardCheck, Plus, RefreshCw, ShieldCheck } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import {
+  approveApproval,
+  createApproval,
+  listApprovals,
+  rejectApproval,
+  returnApproval,
+  submitApproval,
+  updateApproval,
+} from '../../lib/api/paymentApi';
+import { formatVnd, maskAccount } from '../../lib/format';
+import type {
+  ApprovalResponse,
+  ApprovalStatus,
+  CoreAccountResponse,
+  ProblemDetail,
+} from '../../types/api';
+import { CopyableId } from '../shared/CopyableId';
+import { ProblemBanner } from '../shared/ProblemBanner';
+import { StatusBadge } from '../shared/StatusBadge';
+
+interface MakerCheckerPanelProps {
+  actorId: string;
+  accounts: CoreAccountResponse[];
+  onApprovalSettled: (transferId?: string) => void;
+  onInspectXRay: (transferId: string) => void;
+  onPendingCountChange?: (count: number) => void;
+}
+
+const STATUS_FILTERS: Array<ApprovalStatus | 'ALL'> = [
+  'ALL',
+  'DRAFT',
+  'PENDING_APPROVAL',
+  'RETURNED',
+  'APPROVED',
+  'REJECTED',
+];
+
+export function MakerCheckerPanel({
+  actorId,
+  accounts,
+  onApprovalSettled,
+  onInspectXRay,
+  onPendingCountChange,
+}: MakerCheckerPanelProps) {
+  const [statusFilter, setStatusFilter] = useState<ApprovalStatus | 'ALL'>('ALL');
+  const [items, setItems] = useState<ApprovalResponse[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [problem, setProblem] = useState<ProblemDetail | null>(null);
+  const [problemStatus, setProblemStatus] = useState<number | undefined>(undefined);
+
+  // Create draft form toggle
+  const [showCreate, setShowCreate] = useState(false);
+  const [draftFrom, setDraftFrom] = useState('1000000001');
+  const [draftTo, setDraftTo] = useState('1000000002');
+  const [draftAmount, setDraftAmount] = useState('75000000.00');
+  const [draftDesc, setDraftDesc] = useState('High-value treasury settlement');
+  const [submitImmediately, setSubmitImmediately] = useState(true);
+
+  // Inline decision reason / edit state
+  const [decisionReason, setDecisionReason] = useState('Verified supporting invoice');
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editAmount, setEditAmount] = useState('');
+  const [editDesc, setEditDesc] = useState('');
+
+  const loadApprovals = useCallback(async () => {
+    setLoading(true);
+    const [filteredRes, pendingRes] = await Promise.all([
+      listApprovals({ status: statusFilter, page: 0, size: 30 }),
+      listApprovals({ status: 'PENDING_APPROVAL', page: 0, size: 1 }),
+    ]);
+
+    if (filteredRes.ok && filteredRes.data) {
+      setItems(filteredRes.data.items);
+    } else if (filteredRes.problem) {
+      setProblem(filteredRes.problem);
+      setProblemStatus(filteredRes.status);
+    }
+
+    if (pendingRes.ok && pendingRes.data) {
+      onPendingCountChange?.(pendingRes.data.totalElements);
+    }
+
+    setLoading(false);
+  }, [statusFilter, onPendingCountChange]);
+
+  useEffect(() => {
+    void loadApprovals();
+  }, [loadApprovals]);
+
+  const handleCreateDraft = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setProblem(null);
+    const res = await createApproval(actorId, {
+      fromAccount: draftFrom,
+      toAccount: draftTo,
+      amount: draftAmount.trim(),
+      currency: 'VND',
+      description: draftDesc.trim() || undefined,
+      submitImmediately,
+    });
+    if (res.ok) {
+      setShowCreate(false);
+      await loadApprovals();
+    } else {
+      setProblem(res.problem);
+      setProblemStatus(res.status);
+    }
+  };
+
+  const handleSubmitDraft = async (id: string) => {
+    setProblem(null);
+    const res = await submitApproval(id, actorId);
+    if (res.ok) {
+      await loadApprovals();
+    } else {
+      setProblem(res.problem);
+      setProblemStatus(res.status);
+    }
+  };
+
+  const handleSaveEdit = async (item: ApprovalResponse) => {
+    setProblem(null);
+    const res = await updateApproval(item.approvalId, actorId, {
+      fromAccount: item.fromAccount,
+      toAccount: item.toAccount,
+      amount: editAmount.trim() || String(item.amount),
+      currency: item.currency,
+      description: editDesc.trim() || undefined,
+    });
+    if (res.ok) {
+      setEditingId(null);
+      await loadApprovals();
+    } else {
+      setProblem(res.problem);
+      setProblemStatus(res.status);
+    }
+  };
+
+  const handleApprove = async (id: string) => {
+    setProblem(null);
+    const res = await approveApproval(id, actorId, decisionReason.trim() || undefined);
+    if (res.ok) {
+      await loadApprovals();
+      onApprovalSettled(res.data?.transferId ?? undefined);
+    } else {
+      setProblem(res.problem);
+      setProblemStatus(res.status);
+    }
+  };
+
+  const handleReturn = async (id: string) => {
+    setProblem(null);
+    const res = await returnApproval(id, actorId, decisionReason.trim() || 'Returned for correction');
+    if (res.ok) {
+      await loadApprovals();
+    } else {
+      setProblem(res.problem);
+      setProblemStatus(res.status);
+    }
+  };
+
+  const handleReject = async (id: string) => {
+    setProblem(null);
+    const res = await rejectApproval(id, actorId, decisionReason.trim() || 'Rejected by checker');
+    if (res.ok) {
+      await loadApprovals();
+    } else {
+      setProblem(res.problem);
+      setProblemStatus(res.status);
+    }
+  };
+
+  const accountOptions =
+    accounts.length > 0
+      ? accounts
+      : [
+          {
+            accountNo: '1000000001',
+            ownerName: 'Account 0001',
+            balance: '0',
+            currency: 'VND',
+            status: 'ACTIVE' as const,
+            updatedAt: '',
+          },
+          {
+            accountNo: '1000000002',
+            ownerName: 'Account 0002',
+            balance: '0',
+            currency: 'VND',
+            status: 'ACTIVE' as const,
+            updatedAt: '',
+          },
+        ];
+
+  return (
+    <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-6 py-4">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+            <ShieldCheck className="h-4 w-4" strokeWidth={1.75} />
+          </div>
+          <div>
+            <h2 className="text-sm font-semibold text-slate-900">Approval Queue (&gt; 50M VND)</h2>
+            <p className="text-xs text-slate-500">
+              Dual-control Maker-Checker · Acting as{' '}
+              <span className="font-mono font-medium text-slate-700">{actorId}</span>
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowCreate((v) => !v)}
+            className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#2563EB] px-3 text-xs font-medium text-white shadow-2xs transition-colors duration-150 hover:bg-blue-700"
+          >
+            <Plus className="h-3.5 w-3.5" strokeWidth={2} />
+            <span>New Request</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void loadApprovals()}
+            disabled={loading}
+            aria-label="Refresh approval queue"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors duration-150 hover:bg-slate-50 hover:text-slate-700"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} strokeWidth={1.75} />
+          </button>
+        </div>
+      </div>
+
+      {/* Filter & Decision Reason Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-slate-50/60 px-6 py-3">
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-medium text-slate-500">Filter</span>
+          <select
+            aria-label="Filter approvals by status"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value as ApprovalStatus | 'ALL')}
+            className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700"
+          >
+            {STATUS_FILTERS.map((st) => (
+              <option key={st} value={st}>
+                {st}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex flex-1 items-center gap-2 min-w-[180px]">
+          <span className="shrink-0 text-xs text-slate-500">Note</span>
+          <input
+            type="text"
+            value={decisionReason}
+            onChange={(e) => setDecisionReason(e.target.value)}
+            placeholder="Approval or rejection reason"
+            className="h-8 flex-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-800"
+          />
+        </div>
+      </div>
+
+      {problem && (
+        <div className="px-6 pt-4">
+          <ProblemBanner
+            problem={problem}
+            status={problemStatus}
+            onDismiss={() => setProblem(null)}
+          />
+        </div>
+      )}
+
+      {/* Create >50M Draft Form */}
+      {showCreate && (
+        <form
+          onSubmit={(e) => void handleCreateDraft(e)}
+          className="space-y-3 border-b border-slate-200 bg-slate-50/80 px-6 py-4 text-xs"
+        >
+          <div className="text-xs font-semibold text-slate-800">
+            Create High-Value Transfer Request (&gt; 50,000,000 VND)
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <select
+              value={draftFrom}
+              onChange={(e) => setDraftFrom(e.target.value)}
+              className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 font-mono text-xs text-slate-800"
+            >
+              {accountOptions.map((a) => (
+                <option key={a.accountNo} value={a.accountNo}>
+                  From {maskAccount(a.accountNo)}
+                </option>
+              ))}
+            </select>
+            <select
+              value={draftTo}
+              onChange={(e) => setDraftTo(e.target.value)}
+              className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 font-mono text-xs text-slate-800"
+            >
+              {accountOptions.map((a) => (
+                <option key={a.accountNo} value={a.accountNo}>
+                  To {maskAccount(a.accountNo)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <input
+              type="text"
+              value={draftAmount}
+              onChange={(e) => setDraftAmount(e.target.value)}
+              placeholder="75000000.00"
+              className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-right font-mono text-xs font-medium tabular-nums text-slate-900"
+            />
+            <input
+              type="text"
+              value={draftDesc}
+              onChange={(e) => setDraftDesc(e.target.value)}
+              placeholder="Description"
+              className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-900"
+            />
+          </div>
+          <div className="flex items-center justify-between pt-1">
+            <label className="inline-flex items-center gap-2 text-xs text-slate-600">
+              <input
+                type="checkbox"
+                checked={submitImmediately}
+                onChange={(e) => setSubmitImmediately(e.target.checked)}
+                className="rounded border-slate-300 text-[#2563EB]"
+              />
+              <span>Submit immediately for Checker review</span>
+            </label>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowCreate(false)}
+                className="h-8 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-600 hover:bg-slate-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="h-8 rounded-lg bg-[#2563EB] px-3.5 text-xs font-medium text-white hover:bg-blue-700"
+              >
+                Create Request
+              </button>
+            </div>
+          </div>
+        </form>
+      )}
+
+      {/* Approvals list */}
+      <div className="max-h-96 divide-y divide-slate-100 overflow-y-auto">
+        {items.length === 0 ? (
+          <div className="px-6 py-10 text-center">
+            <div className="mx-auto flex max-w-xs flex-col items-center gap-2">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                <ClipboardCheck className="h-5 w-5" strokeWidth={1.5} />
+              </div>
+              <p className="text-sm font-medium text-slate-700">No approval requests</p>
+              <p className="text-xs text-slate-500">
+                Click <span className="font-medium text-slate-700">New Request</span> to create a transfer exceeding 50,000,000 VND.
+              </p>
+            </div>
+          </div>
+        ) : (
+          items.map((item) => {
+            const isEditable = item.status === 'DRAFT' || item.status === 'RETURNED';
+            const isPending = item.status === 'PENDING_APPROVAL';
+            const isEditing = editingId === item.approvalId;
+
+            return (
+              <div
+                key={item.approvalId}
+                className="space-y-2 px-6 py-3.5 text-sm transition-colors duration-150 hover:bg-slate-50/70"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <StatusBadge status={item.status} />
+                    <CopyableId value={item.approvalId} label="approvalId" />
+                  </div>
+                  <span className="font-mono text-sm font-semibold tabular-nums text-slate-900">
+                    {formatVnd(item.amount)}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                  <span className="font-mono text-slate-700">
+                    {maskAccount(item.fromAccount)} → {maskAccount(item.toAccount)}
+                  </span>
+                  <span>
+                    Maker <span className="font-mono text-slate-700">{item.makerId}</span>
+                    {item.checkerId ? (
+                      <>
+                        {' '}
+                        · Checker <span className="font-mono text-slate-700">{item.checkerId}</span>
+                      </>
+                    ) : null}
+                  </span>
+                </div>
+
+                {item.decisionReason && (
+                  <p className="text-xs text-slate-500">Note: {item.decisionReason}</p>
+                )}
+
+                {isEditing ? (
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <input
+                      type="text"
+                      value={editAmount}
+                      onChange={(e) => setEditAmount(e.target.value)}
+                      className="h-8 w-32 rounded-lg border border-slate-200 bg-white px-2.5 text-right font-mono text-xs tabular-nums text-slate-900"
+                    />
+                    <input
+                      type="text"
+                      value={editDesc}
+                      onChange={(e) => setEditDesc(e.target.value)}
+                      className="h-8 flex-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-900"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void handleSaveEdit(item)}
+                      className="h-8 rounded-lg bg-[#2563EB] px-3 text-xs font-medium text-white"
+                    >
+                      Save
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingId(null)}
+                      className="h-8 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-600"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {isEditable && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => void handleSubmitDraft(item.approvalId)}
+                            className="h-7 rounded-md bg-[#2563EB] px-2.5 text-xs font-medium text-white hover:bg-blue-700"
+                          >
+                            Submit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingId(item.approvalId);
+                              setEditAmount(String(item.amount));
+                              setEditDesc(item.description ?? '');
+                            }}
+                            className="h-7 rounded-md border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                          >
+                            Edit
+                          </button>
+                        </>
+                      )}
+
+                      {isPending && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => void handleApprove(item.approvalId)}
+                            className="h-7 rounded-md border border-emerald-200 bg-[#ECFDF5] px-2.5 text-xs font-medium text-[#059669] hover:bg-emerald-100/80"
+                          >
+                            Approve
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleReturn(item.approvalId)}
+                            className="h-7 rounded-md border border-amber-200 bg-[#FFFBEB] px-2.5 text-xs font-medium text-[#D97706] hover:bg-amber-100/80"
+                          >
+                            Return
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleReject(item.approvalId)}
+                            className="h-7 rounded-md border border-red-200 bg-[#FEF2F2] px-2.5 text-xs font-medium text-[#DC2626] hover:bg-red-100/80"
+                          >
+                            Reject
+                          </button>
+                        </>
+                      )}
+                    </div>
+
+                    {item.transferId && (
+                      <div className="flex items-center gap-2">
+                        <CopyableId value={item.transferId} label="transferId" />
+                        <button
+                          type="button"
+                          onClick={() => onInspectXRay(item.transferId!)}
+                          className="inline-flex items-center gap-0.5 text-xs font-medium text-[#2563EB] hover:underline"
+                        >
+                          <span>X-Ray</span>
+                          <ArrowRight className="h-3 w-3" strokeWidth={1.75} />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })
+        )}
+      </div>
+    </section>
+  );
+}

@@ -31,5 +31,7 @@ coverage/
 next-env.d.ts
 npm-debug.log*
 
-# ---- k6 ----
+# ---- k6 & Demo Runbook ----
 k6-tests/results/
+load-tests/results/
+.demo/

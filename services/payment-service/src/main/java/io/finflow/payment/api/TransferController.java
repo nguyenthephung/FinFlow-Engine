@@ -74,6 +74,14 @@ public class TransferController {
                 .body(outcome.responseBodyJson());
     }
 
+    @GetMapping
+    public ResponseEntity<TransferPageResponse> listTransfers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
+    ) {
+        return ResponseEntity.ok(TransferPageResponse.from(queryService.listRecentTransfers(page, size)));
+    }
+
     @GetMapping("/manual-review")
     public ResponseEntity<ManualReviewPageResponse> listManualReview(
             @RequestParam(defaultValue = "0") int page,

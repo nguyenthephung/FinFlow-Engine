@@ -236,3 +236,83 @@ produced, what the human reviewed/changed, and how it was verified. This log is 
   - `WebSocketConfig.java` / `NotificationProperties.java` / `MockSmsEmailGateway.java` / `notification-service/application.yml`: externalized WebSocket CORS origins (`WS_ALLOWED_ORIGIN_PATTERNS`) and gated `X-Simulate-Failure` header behind `finflow.notification.chaos-header-enabled` (default `false`).
 - **Verification:** `cd services && JAVA_HOME=/Users/macbook/Library/Java/JavaVirtualMachines/ms-21.0.12.1/Contents/Home ./mvnw -B verify` → **BUILD SUCCESS** in 1m 22s across all 5 modules (**120 total tests**: 76 unit tests + 44 Testcontainers ITs, 0 failures, 0 errors, 0 skipped).
 - **Lessons / follow-ups:** Phase 3 is completely clean (0 open findings) and verified on real PostgreSQL 16, Redis 7, Apache Kafka 3.8.0, and MinIO Testcontainers. Ready to proceed to Phase 4 when confirmed.
+
+
+---
+
+### 2026-12-06 — Phase 4 Prep — Frontend Taste Skill (`.agent/skills/frontend-taste/SKILL.md`)
+- **Agent / model:** Google Antigravity (Gemini)
+- **Prompt / goal:** Clone `https://github.com/leonxlnx/taste-skill` and `https://github.com/heydamir/unslop`, extract their anti-slop frontend craft principles, and synthesize them with FinFlow Engine's High-Density Fintech Ops Console rules into `.agent/skills/frontend-taste/SKILL.md`.
+- **AI output:**
+  - Created `.agent/skills/frontend-taste/SKILL.md` combining distilled rules from `leonxlnx/taste-skill` (tasteskill 2.5) and `heydamir/unslop` (CC BY 4.0 credit preserved) with FinFlow Engine's High-Density Fintech Ops Console rules (zero AI slop/gradients/glows/emojis, `font-mono tabular-nums` for amounts & latencies, monospace + 1-click Copy for `transferId`/`Idempotency-Key`/`traceId`/`SHA-256 Hash`, strict semantic status colors, crisp 1px hairline borders, 4px grid, and pre-ship checklist).
+- **Human decisions & corrections:** N/A (skill creation for Phase 4 frontend work).
+- **Verification:** Cloned both repositories to scratch, inspected `SKILL.md` and key references (`signs.md`, `gate.md`), verified alignment with `.agent/rules/03-frontend-fintech-ui.md` and project skill frontmatter format.
+- **Lessons / follow-ups:** Ready to apply `frontend-taste` when implementing Phase 4 Next.js Fintech Command Center screens.
+
+
+---
+
+### 2026-12-06 — Phase 4 — Specification (Fintech Command Center UI, k6 Load Tests & Live Demo Runbook)
+- **Agent / model:** Google Antigravity (Gemini)
+- **Prompt / goal:** Write the detailed Phase 4 specification in `docs/specs/phase-4-spec.md` covering (1) Fintech Command Center (React/Vite/TypeScript, Vite proxy + dev CORS for 4 services + WebSocket, 4 tabs adhering to `.agent/skills/frontend-taste/SKILL.md`), (2) `load-tests/` k6 load/idempotency/chaos test suite with strict SLO thresholds, and (3) `Makefile` Live Demo Runbook with JDK 21 support. No code written.
+- **AI output:**
+  - `docs/specs/phase-4-spec.md`: Complete Phase 4 architectural & UI spec (Vite proxy table, dev CORS, 2 optional read-only ops endpoints, 4-tab High-Density Fintech Ops Console layout & API wiring, 2 Mermaid sequence diagrams, failure-mode matrix, 3 k6 scenarios with `p99`/error-rate/balance-conservation thresholds, `Makefile` `demo-up`/`demo-down`/`load-*` runbook, 8 Given/When/Then acceptance tests, and 4 Open Questions including Next.js vs React/Vite stack confirmation).
+- **Human decisions & corrections:** Pending user review & approval.
+- **Verification:** Cross-checked every backend endpoint, DTO field, WebSocket destination, and Resilience4j bean directly against `services/*/src/main/java` and `docs/specs/phase-{1,2,3}-spec.md`.
+- **Lessons / follow-ups:** Confirm the 4 Open Questions (replacing Phase 0 Next.js skeleton with React/Vite, adding `GET /api/v1/resilience/status` + `GET /api/v1/transfers`, `load-tests/` folder name, and 3-part rollout) before writing code.
+
+
+---
+
+### 2026-12-06 — Phase 4 (Part 1) — Fintech Command Center UI (React 19 + Vite + TypeScript + Tailwind v4) & Backend CORS/Read-Only Ops Endpoints
+- **Agent / model:** Google Antigravity (Gemini)
+- **Prompt / goal:** Implement the complete 4-tab Fintech Command Center frontend (`frontend/`) per `docs/specs/phase-4-spec.md`, `.agent/skills/frontend-taste/SKILL.md`, and `.agent/rules/*` with React + Vite + TypeScript, Vite proxy + backend CORS for all 4 services and WebSocket `/ws`, and verify `npm run typecheck`, `npm run lint`, and `npm run build` with 0 errors.
+- **AI output:**
+  - **Backend CORS & Read-Only Ops Additions (zero money-path impact):**
+    - Added `CorsConfig` (`WebMvcConfigurer` with explicit origin allow-list `${finflow.cors.allowed-origins:http://localhost:3000,http://localhost:5173}`) to all 4 services (`payment-service`, `mock-core-esb`, `notification-service`, `audit-service`).
+    - Added `GET /api/v1/resilience/status` (`ResilienceStatusController`, `ResilienceStatusResponse`) and `GET /api/v1/transfers?page=&size=` (`TransferController`, `TransferQueryService`, `TransferPageResponse`) in `payment-service`.
+  - **Fintech Command Center (`frontend/` — React 19 + Vite 6 + TypeScript strict + Tailwind CSS v4):**
+    - `vite.config.ts`: single-origin dev proxy on port `3000` routing all 4 services (`8081–8084`), native STOMP WebSocket `/ws`, and `/ops/{payment,core,notification,audit}/actuator`.
+    - Core layer: `src/types/api.ts`, `src/lib/format.ts` (string-safe VND `Intl.NumberFormat`, BigInt `> 50M` check, account masking `****1234`), `src/lib/trace.ts` (UUID v4 + W3C `traceparent`), `src/lib/api/{http,paymentApi,coreApi,notificationApi,auditApi,xrayAggregator}.ts`, `src/lib/ws/useNotificationSocket.ts` (STOMP `/ws` + auto-reconnect + inbox re-hydration).
+    - Shared primitives: `CopyableId` (`font-mono` + 1-click Copy with emerald `Check` feedback), `StatusBadge` (strict green/amber/red/zinc semantic tokens + `lucide-react` icons), `ProblemBanner` (RFC 9457 `ProblemDetail` + live `Retry-After` countdown), `ServiceHealthBar` (live 4-service status + global Chaos banner).
+    - **Tab 1 (`TransferStudioTab`):** Core Accounts Strip, Synchronous Transfer Form (`Idempotency-Key` once per intent), **"Fire 5x Duplicate Requests"** parallel storm bench + results table, Live STOMP WebSocket Inbox, and Maker-Checker Queue (`> 50M VND`, Maker/Checker role switcher + editable Actor ID for SoD testing).
+    - **Tab 2 (`ChaosResilienceTab`):** `mock-core-esb` Chaos Controller (`NORMAL`, `HIGH_LATENCY`, `TIMEOUT_AFTER_DEBIT`, `CORE_DOWN` + `delayMs` presets), live 2s Resilience4j Circuit Breaker & Bulkhead telemetry, Reconciler Run-Once, Outbox Relay Once, and Manual Review Escalation Queue.
+    - **Tab 3 (`TransactionXRayTab`):** `transferId` lookup + recent transfers quick-picker + 2s auto-refresh + 6-stage cross-service correlation timeline (`TX1`, `ESB Call`, `TX2/Reconciler`, `Outbox`, `Notification`, `Audit WORM Hash Chain`).
+    - **Tab 4 (`AuditEodTab`):** Audit WORM Hash Chain viewer + `Run Integrity Check` (`VALID` green / `TAMPERED` red error table) + EOD T+0 Reconciliation trigger & `recon_exception` workflow table.
+- **Human decisions & corrections:** Replaced Phase 0 Next.js skeleton with React 19 + Vite 6 + TypeScript + Tailwind v4 on port `:3000` per user request.
+- **Verification:**
+  - `cd frontend && npm run typecheck && npm run lint && npm run build` → **0 errors** (Vite production bundle built in 989ms).
+  - `JAVA_HOME=$(/usr/libexec/java_home -v 21) ./mvnw -B test-compile` → **BUILD SUCCESS** across all 5 Maven modules in 5.95s.
+- **Lessons / follow-ups:** Ready for Phase 4 Part 2 (`load-tests/` k6 suite) and Part 3 (`Makefile` Live Demo Runbook).
+
+
+---
+
+### 2026-12-06 — Phase 4 (Parts 2 & 3) — k6 Load & Resilience Test Suite (`load-tests/`) & Live Demo Runbook (`Makefile`)
+- **Agent / model:** Google Antigravity (Gemini)
+- **Prompt / goal:** Implement the k6 Load & Resilience Test Suite in `load-tests/` (`01-happy-path.js`, `02-idempotency-storm.js`, `03-chaos-resilience.js` + `lib/`) and update `Makefile` with automatic JDK 21 resolution, service runners (`run-mock-core`, `run-payment`, `run-notification`, `run-audit`, `run-frontend`), Live Demo Runbook (`demo-up`, `demo-down`, `demo-logs`, `health`), and `load-test` / `load-*` targets per `docs/specs/phase-4-spec.md`.
+- **AI output:**
+  - `load-tests/lib/config.js` & `load-tests/lib/helpers.js`: offline `k6/crypto` UUID v4 & W3C `traceparent` generators, Chaos config helper, exact integer minor-unit balance conservation helpers (zero float drift), and Reconciler manual trigger helper.
+  - `load-tests/01-happy-path.js`: `0 → 30 VUs` ramping benchmark (`p95 < 250ms`, `p99 < 500ms`, `rate < 0.01`, `checks > 0.99`) with `setup()`/`teardown()` Core total balance conservation assertion.
+  - `load-tests/02-idempotency-storm.js`: `20 VUs × 10 waves` (`200` concurrent requests over `10` shared `Idempotency-Key`s) enforcing `p99 < 800ms`, `unexpected_status_rate == 0` (only `200`/`409`), and exact `10 × 50,000 VND` debit delta (`zero_duplicate_debit_check == 1`).
+  - `load-tests/03-chaos-resilience.js`: 4-phase orchestrated chaos scenario (`HIGH_LATENCY 1200ms` → `TIMEOUT_AFTER_DEBIT 4500ms` asserting `202 PENDING_VERIFY` → `CORE_DOWN` Circuit Breaker `OPEN` fail-fast `p95 < 100ms` / `503 + Retry-After` → `teardown` `NORMAL` + 3× Reconciler recovery + balance conservation).
+  - `Makefile` & `.gitignore`: hardened `JDK21_HOME` auto-resolution, `run-mock-core`/`run-payment`/`run-notification`/`run-audit`/`run-frontend`, `demo-up`/`demo-down`/`demo-logs`, extended `health` (`8081–8084` + `:3000`), `load-happy`/`load-idem`/`load-chaos`/`load-all`/`load-test`, and `.demo/` + `load-tests/results/` ignored in `.gitignore`.
+- **Human decisions & corrections:** N/A (implemented per `docs/specs/phase-4-spec.md`).
+- **Verification:**
+  - `node --input-type=module --check` on all 5 files under `load-tests/` → **SYNTAX OK** (all 5 pass).
+  - `make help && make java-version` → cleanly resolved `OpenJDK 21.0.12.1` (`/Users/macbook/Library/Java/JavaVirtualMachines/ms-21.0.12.1/Contents/Home`).
+- **Lessons / follow-ups:** `k6` CLI is not currently installed on this machine (`brew install k6` to run `make load-test` against a live `make demo-up` stack).
+
+
+---
+
+### 2026-12-06 — Phase 4 (UI Redesign) — Commercial Fintech SaaS Light Mode (Stripe / Mercury Aesthetic)
+- **Agent / model:** Google Antigravity (Gemini)
+- **Prompt / goal:** Redesign the entire `frontend/` UI into a Commercial Fintech SaaS Light Mode (`#F8FAFC` canvas, `#FFFFFF` `rounded-xl` cards with `#E2E8F0` borders & `shadow-sm`, Royal Blue `#2563EB` primary accent, 240px fixed Left Sidebar with 4-microservice health cluster at footer, Top Header with page title and User/Maker/Checker role switcher, 4 KPI cards at top of Tab 1, friendly business labels, generous `p-6` padding, `h-10` inputs, and rich empty states) while preserving 100% of API, WebSocket STOMP, and 4-tab logic.
+- **AI output:**
+  - Updated `frontend/index.html`, `frontend/src/index.css` (`Plus Jakarta Sans` + `Inter` + `JetBrains Mono`, Light Mode `#F8FAFC` canvas), and `frontend/src/lib/format.ts` (`sumAmountsVnd` using exact BigInt minor units for Total System Balance KPI).
+  - Redesigned `frontend/src/App.tsx`: 240px fixed Left Sidebar with brand mark, 4 navigation items, and bottom `ServiceHealthBar` 4-service status cluster; Top Header with dynamic page title/subtitle and global `User` / `Maker` / `Checker` role switcher + editable actor ID synced across Transfer, Live Inbox, and Approval Queue.
+  - Redesigned shared primitives (`CopyableId`, `StatusBadge` with soft `#ECFDF5/#059669`, `#FFFBEB/#D97706`, `#FEF2F2/#DC2626` badges, `ProblemBanner`, `ServiceHealthBar`) and all 4 tabs (`TransferStudioTab` + 4 KPI cards, `ChaosResilienceTab`, `TransactionXRayTab`, `AuditEodTab`).
+- **Human decisions & corrections:** Shifted from dark ops-terminal theme to Commercial Fintech SaaS Light Mode per user direction while retaining `tabular-nums`, monospace + 1-click Copy for IDs/hashes, and zero API/WS regressions.
+- **Verification:** `cd frontend && npm run typecheck && npm run lint && npm run build` → **0 errors** (built in 1.01s).
+- **Lessons / follow-ups:** Ready for live visual walkthrough via `make demo-up && make run-frontend`.

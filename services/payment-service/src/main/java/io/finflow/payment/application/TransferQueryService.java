@@ -8,6 +8,9 @@ import io.finflow.payment.domain.TransferNotFoundException;
 import io.finflow.payment.infrastructure.IdempotencyKeyRepository;
 import io.finflow.payment.infrastructure.OutboxEventRepository;
 import io.finflow.payment.infrastructure.TransferRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,6 +19,8 @@ import java.util.Optional;
 
 @Service
 public class TransferQueryService {
+
+    private static final int MAX_PAGE_SIZE = 100;
 
     private final TransferRepository transferRepository;
     private final IdempotencyKeyRepository idempotencyKeyRepository;
@@ -29,6 +34,15 @@ public class TransferQueryService {
         this.transferRepository = transferRepository;
         this.idempotencyKeyRepository = idempotencyKeyRepository;
         this.outboxEventRepository = outboxEventRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Transfer> listRecentTransfers(int page, int size) {
+        int safePage = Math.max(0, page);
+        int safeSize = Math.min(Math.max(1, size), MAX_PAGE_SIZE);
+        return transferRepository.findAll(
+                PageRequest.of(safePage, safeSize, Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id")))
+        );
     }
 
     @Transactional(readOnly = true)
