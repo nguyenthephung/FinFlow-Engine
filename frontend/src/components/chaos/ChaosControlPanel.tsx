@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { getChaosConfig, updateChaosConfig } from '../../lib/api/coreApi';
 import { formatDateTime } from '../../lib/format';
 import type { ChaosConfigResponse, ChaosMode, ProblemDetail } from '../../types/api';
+import type { ChaosFormPreset } from '../../lib/demoScenarios';
 import { ProblemBanner } from '../shared/ProblemBanner';
 import { StatusBadge } from '../shared/StatusBadge';
 
@@ -47,7 +48,11 @@ const MODE_OPTIONS: ModeOption[] = [
 
 const DELAY_PRESETS = [0, 1500, 3500, 5000, 10000];
 
-export function ChaosControlPanel() {
+interface ChaosControlPanelProps {
+  scenarioPreset?: ChaosFormPreset | null;
+}
+
+export function ChaosControlPanel({ scenarioPreset }: ChaosControlPanelProps) {
   const [current, setCurrent] = useState<ChaosConfigResponse | null>(null);
   const [selectedMode, setSelectedMode] = useState<ChaosMode>('NORMAL');
   const [delayMs, setDelayMs] = useState<number>(0);
@@ -69,6 +74,13 @@ export function ChaosControlPanel() {
   useEffect(() => {
     void loadConfig();
   }, [loadConfig]);
+
+  useEffect(() => {
+    if (!scenarioPreset) return;
+    setSelectedMode(scenarioPreset.mode);
+    setDelayMs(scenarioPreset.delayMs);
+    setProblem(null);
+  }, [scenarioPreset]);
 
   const handleSelectMode = (opt: ModeOption) => {
     setSelectedMode(opt.mode);

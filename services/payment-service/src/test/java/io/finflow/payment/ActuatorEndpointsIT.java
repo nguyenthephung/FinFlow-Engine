@@ -14,7 +14,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest
+@SpringBootTest(properties = {
+        "finflow.reconciler.enabled=false",
+        "finflow.outbox.enabled=false"
+})
 @AutoConfigureMockMvc
 @AutoConfigureMetrics // metrics export (Prometheus) is disabled in tests unless requested
 @Import(TestcontainersConfiguration.class)

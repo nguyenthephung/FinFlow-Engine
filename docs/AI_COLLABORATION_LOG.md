@@ -333,3 +333,18 @@ produced, what the human reviewed/changed, and how it was verified. This log is 
   - `cd frontend && npm run lint && npm run typecheck && npm run build` → 0 errors.
   - Secret & tracked-artifact audit → zero real secrets/credentials hardcoded (all `application.yml` passwords use `${ENV_VAR:local_dev_default}`), zero `.demo/`, `target/`, `node_modules/`, `dist/`, `.DS_Store`, or `.log` files tracked in git.
 - **Lessons / follow-ups:** Repo is ready for commit/push to GitHub `main` to trigger the first CI run.
+
+---
+
+### 2026-12-07 — Phase 4 UX Polish — Guided Demo Playbook, Balance Delta & Interview Documentation
+- **Agent / model:** Google Antigravity (Gemini)
+- **Prompt / goal:** Upgrade the Treasury Operations Console to be immediately understandable for HR and technical interviewers without losing engineering rigor: add a 5-scenario Guided Demo Playbook drawer (navigates and pre-fills sample data without auto-executing), add Before/After Balance Delta verification on the 5x Duplicate Storm, add business-domain guidance for HTTP `200 Replayed` / `202` / `403` / `409` / `422` / `503` responses (all English UI), refresh `README.md` (English), and create `docs/DEMO_GUIDE.md` (Vietnamese).
+- **AI output:**
+  - `frontend/src/lib/demoScenarios.ts` & `frontend/src/components/shared/DemoPlaybookDrawer.tsx`: 5 guided banking scenarios with business rules, step checklists, expected outcomes, and 1-click preset loading.
+  - `frontend/src/components/transfer/TransferFormPanel.tsx` & `frontend/src/lib/format.ts`: Exact `BigInt` Before/After source account balance snapshot and delta badge (`Verified: Core debited exactly once`) on `Fire 5x Duplicate Requests`, plus business guidance for `200 Replayed` and `202 PENDING_VERIFY`.
+  - `frontend/src/components/shared/ProblemBanner.tsx`: Business-domain explanations for `403 MAKER_CHECKER_SAME_USER`, `409 IDEMPOTENCY_IN_PROGRESS`, `422 APPROVAL_REQUIRED` / `IDEMPOTENCY_KEY_REUSED`, and `503` Circuit Breaker / Bulkhead fail-fast.
+  - `frontend/src/App.tsx`, `TransferStudioTab.tsx`, `MakerCheckerPanel.tsx`, `ChaosResilienceTab.tsx`, `ChaosControlPanel.tsx`: Wired `Demo Playbook` button in top header and preset propagation.
+  - `README.md` (English executive overview + business-to-technical mapping + 5-minute playbook summary) and `docs/DEMO_GUIDE.md` (Vietnamese 5-minute interview live demo script + Q&A).
+- **Human decisions & corrections:** Kept UI and `README.md` consistently in English and `docs/DEMO_GUIDE.md` in Vietnamese; ensured playbook scenarios only navigate & pre-fill so the user triggers every action manually.
+- **Verification:** `cd frontend && npm run typecheck && npm run lint && npm run build` → 0 TypeScript errors, 0 ESLint errors/warnings, production build succeeded in 981 ms.
+- **Lessons / follow-ups:** Keeping `DEMO_SCENARIOS` constants in `lib/demoScenarios.ts` separates data from React components and keeps `react-refresh/only-export-components` clean.

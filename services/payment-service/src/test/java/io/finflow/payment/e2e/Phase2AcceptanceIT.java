@@ -94,6 +94,7 @@ class Phase2AcceptanceIT {
         ENV.registerPaymentProperties(registry);
         // Disable background scheduler so tests deterministically trigger reconciler cycles
         registry.add("finflow.reconciler.enabled", () -> "false");
+        registry.add("finflow.outbox.enabled", () -> "false");
         registry.add("finflow.reconciler.max-attempts", () -> "3");
         registry.add("finflow.reconciler.backoff-seconds", () -> "0,0,0");
         registry.add("finflow.reconciler.not-found-grace-seconds", () -> "5");

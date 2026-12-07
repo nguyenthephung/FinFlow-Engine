@@ -101,6 +101,7 @@ class PaymentTransferIT {
         registry.add("finflow.core.read-timeout-ms", () -> "500");
         registry.add("finflow.maker-checker.enabled", () -> "false");
         registry.add("finflow.reconciler.enabled", () -> "false");
+        registry.add("finflow.outbox.enabled", () -> "false");
     }
 
     @BeforeEach

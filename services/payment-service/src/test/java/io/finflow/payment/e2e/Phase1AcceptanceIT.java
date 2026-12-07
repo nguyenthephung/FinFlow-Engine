@@ -70,6 +70,7 @@ class Phase1AcceptanceIT {
         ENV.registerPaymentProperties(registry);
         registry.add("finflow.maker-checker.enabled", () -> "false");
         registry.add("finflow.reconciler.enabled", () -> "false");
+        registry.add("finflow.outbox.enabled", () -> "false");
     }
 
     @BeforeEach

@@ -66,6 +66,7 @@ class Phase1HikariPoolIT {
     static void configureProperties(DynamicPropertyRegistry registry) {
         ENV.registerPaymentProperties(registry);
         registry.add("finflow.reconciler.enabled", () -> "false");
+        registry.add("finflow.outbox.enabled", () -> "false");
     }
 
     @BeforeEach

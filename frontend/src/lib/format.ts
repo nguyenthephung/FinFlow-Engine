@@ -71,6 +71,23 @@ export function sumAmountsVnd(values: Array<NumericString | null | undefined>): 
 }
 
 /**
+ * Formats an exact BigInt minor-unit value (x100) as VND, supporting negative deltas.
+ */
+export function formatMinorUnitsVnd(minorUnits: bigint): string {
+  const isNegative = minorUnits < 0n;
+  const abs = isNegative ? -minorUnits : minorUnits;
+  const whole = abs / 100n;
+  const frac = abs % 100n;
+  const formattedWhole = VND_INT_FORMATTER.format(whole);
+  const sign = isNegative ? '-' : '';
+  if (frac > 0n) {
+    const fracStr = frac.toString().padStart(2, '0').replace(/0+$/, '');
+    return `${sign}${formattedWhole}.${fracStr} VND`;
+  }
+  return `${sign}${formattedWhole} VND`;
+}
+
+/**
  * Masks an account number per Rule 7 (PII masking), showing only last 4 characters.
  */
 export function maskAccount(accountNo: string | null | undefined, reveal = false): string {

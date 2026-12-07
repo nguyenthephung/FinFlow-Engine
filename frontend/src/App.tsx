@@ -1,5 +1,6 @@
 import {
   ArrowLeftRight,
+  BookOpen,
   Flame,
   Landmark,
   ScanSearch,
@@ -9,6 +10,14 @@ import {
 import { useState } from 'react';
 import { AuditEodTab } from './components/audit/AuditEodTab';
 import { ChaosResilienceTab } from './components/chaos/ChaosResilienceTab';
+import { DemoPlaybookDrawer } from './components/shared/DemoPlaybookDrawer';
+import {
+  DEMO_SCENARIOS,
+  type ApprovalFormPreset,
+  type ChaosFormPreset,
+  type PlaybookScenario,
+  type TransferFormPreset,
+} from './lib/demoScenarios';
 import { ServiceHealthBar } from './components/shared/ServiceHealthBar';
 import { TransferStudioTab } from './components/transfer/TransferStudioTab';
 import { TransactionXRayTab } from './components/xray/TransactionXRayTab';
@@ -67,6 +76,40 @@ export default function App() {
   const [actorId, setActorId] = useState('user-001');
   const [xrayTransferId, setXrayTransferId] = useState('');
   const [sessionTransferIds, setSessionTransferIds] = useState<string[]>([]);
+
+  // Guided Demo Playbook state
+  const [playbookOpen, setPlaybookOpen] = useState(false);
+  const [activeScenarioId, setActiveScenarioId] = useState<string | null>(null);
+  const [presetNonce, setPresetNonce] = useState(0);
+  const [transferPreset, setTransferPreset] = useState<TransferFormPreset | null>(null);
+  const [approvalPreset, setApprovalPreset] = useState<ApprovalFormPreset | null>(null);
+  const [chaosPreset, setChaosPreset] = useState<ChaosFormPreset | null>(null);
+
+  const handleSelectScenario = (scenario: PlaybookScenario) => {
+    const nextNonce = presetNonce + 1;
+    setPresetNonce(nextNonce);
+    setActiveScenarioId(scenario.id);
+    setActiveTab(scenario.targetTab);
+
+    if (scenario.role) {
+      setActiveRole(scenario.role);
+    }
+    if (scenario.actorId) {
+      setActorId(scenario.actorId);
+    }
+    if (scenario.transferPreset) {
+      setTransferPreset({ ...scenario.transferPreset, nonce: nextNonce });
+    }
+    if (scenario.approvalPreset) {
+      setApprovalPreset({ ...scenario.approvalPreset, nonce: nextNonce });
+    }
+    if (scenario.chaosPreset) {
+      setChaosPreset({ ...scenario.chaosPreset, nonce: nextNonce });
+    }
+    setPlaybookOpen(false);
+  };
+
+  const activeScenario = DEMO_SCENARIOS.find((s) => s.id === activeScenarioId) ?? null;
 
   const handleRoleChange = (role: RoleKey) => {
     setActiveRole(role);
@@ -155,8 +198,23 @@ export default function App() {
             <p className="truncate text-xs text-slate-500">{currentTabMeta.pageSubtitle}</p>
           </div>
 
-          {/* Global User Role Selector (User / Maker / Checker) */}
+          {/* Right: Demo Playbook + Global User Role Selector */}
           <div className="flex shrink-0 items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setPlaybookOpen(true)}
+              className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors duration-150 ${
+                activeScenario
+                  ? 'border-blue-200 bg-blue-50 text-[#2563EB] hover:bg-blue-100/70'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              <BookOpen className="h-3.5 w-3.5" strokeWidth={1.75} />
+              <span>
+                {activeScenario ? `Playbook #${activeScenario.number}` : 'Demo Playbook'}
+              </span>
+            </button>
+
             <div
               role="group"
               aria-label="Select active role"
@@ -199,11 +257,18 @@ export default function App() {
           {activeTab === 'transfer' && (
             <TransferStudioTab
               actorId={actorId}
+              transferPreset={transferPreset}
+              approvalPreset={approvalPreset}
               onTransferCreated={handleTransferCreated}
               onInspectXRay={handleInspectXRay}
             />
           )}
-          {activeTab === 'chaos' && <ChaosResilienceTab onInspectXRay={handleInspectXRay} />}
+          {activeTab === 'chaos' && (
+            <ChaosResilienceTab
+              chaosPreset={chaosPreset}
+              onInspectXRay={handleInspectXRay}
+            />
+          )}
           {activeTab === 'xray' && (
             <TransactionXRayTab
               initialTransferId={xrayTransferId}
@@ -213,6 +278,13 @@ export default function App() {
           {activeTab === 'audit' && <AuditEodTab onInspectXRay={handleInspectXRay} />}
         </main>
       </div>
+
+      <DemoPlaybookDrawer
+        open={playbookOpen}
+        activeScenarioId={activeScenarioId}
+        onClose={() => setPlaybookOpen(false)}
+        onSelectScenario={handleSelectScenario}
+      />
     </div>
   );
 }

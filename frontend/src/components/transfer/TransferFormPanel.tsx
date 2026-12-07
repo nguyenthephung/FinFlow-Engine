@@ -1,11 +1,14 @@
-import { ArrowRight, ArrowRightLeft, RefreshCw, Send, Zap } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowRight, ArrowRightLeft, CheckCircle2, Info, RefreshCw, Send, Zap } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { listCoreAccounts } from '../../lib/api/coreApi';
 import { createTransfer } from '../../lib/api/paymentApi';
 import {
   exceedsMakerCheckerThreshold,
+  formatMinorUnitsVnd,
   formatMs,
   formatVnd,
   maskAccount,
+  parseAmountMinorUnits,
 } from '../../lib/format';
 import { generateUuidV4 } from '../../lib/trace';
 import type {
@@ -14,6 +17,7 @@ import type {
   TransferResponse,
 } from '../../types/api';
 import { CopyableId } from '../shared/CopyableId';
+import type { TransferFormPreset } from '../../lib/demoScenarios';
 import { ProblemBanner } from '../shared/ProblemBanner';
 import { StatusBadge } from '../shared/StatusBadge';
 
@@ -27,9 +31,18 @@ interface StormRow {
   durationMs: number;
 }
 
+interface StormBalanceDelta {
+  accountNo: string;
+  beforeMinor: bigint;
+  afterMinor: bigint;
+  debitedMinor: bigint;
+  expectedSingleMinor: bigint | null;
+}
+
 interface TransferFormPanelProps {
   userId: string;
   accounts: CoreAccountResponse[];
+  scenarioPreset?: TransferFormPreset | null;
   onTransferComplete: (transferId?: string) => void;
   onInspectXRay: (transferId: string) => void;
 }
@@ -37,6 +50,7 @@ interface TransferFormPanelProps {
 export function TransferFormPanel({
   userId,
   accounts,
+  scenarioPreset,
   onTransferComplete,
   onInspectXRay,
 }: TransferFormPanelProps) {
@@ -50,6 +64,21 @@ export function TransferFormPanel({
   const [storming, setStorming] = useState(false);
   const [lastResult, setLastResult] = useState<ApiResult<TransferResponse> | null>(null);
   const [stormRows, setStormRows] = useState<StormRow[]>([]);
+  const [stormBalanceDelta, setStormBalanceDelta] = useState<StormBalanceDelta | null>(null);
+
+  useEffect(() => {
+    if (!scenarioPreset) return;
+    setFromAccount(scenarioPreset.fromAccount);
+    setToAccount(scenarioPreset.toAccount);
+    setAmount(scenarioPreset.amount);
+    setDescription(scenarioPreset.description);
+    if (scenarioPreset.regenerateKey !== false) {
+      setIdempotencyKey(generateUuidV4());
+    }
+    setLastResult(null);
+    setStormRows([]);
+    setStormBalanceDelta(null);
+  }, [scenarioPreset]);
 
   const aboveMakerThreshold = exceedsMakerCheckerThreshold(amount);
 
@@ -62,6 +91,7 @@ export function TransferFormPanel({
     e.preventDefault();
     setSubmitting(true);
     setStormRows([]);
+    setStormBalanceDelta(null);
 
     const res = await createTransfer(userId, idempotencyKey, {
       fromAccount,
@@ -79,11 +109,24 @@ export function TransferFormPanel({
   const handleFire5xDuplicate = async () => {
     setStorming(true);
     setLastResult(null);
+    setStormBalanceDelta(null);
+
+    const trimmedAmount = amount.trim();
+    const expectedSingleMinor = parseAmountMinorUnits(trimmedAmount);
+
+    // Snapshot source account balance before firing the 5x parallel storm
+    let beforeMinor: bigint | null = null;
+    const preSnap = await listCoreAccounts();
+    const preList = preSnap.ok && preSnap.data ? preSnap.data : accounts;
+    const preAcc = preList.find((a) => a.accountNo === fromAccount);
+    if (preAcc) {
+      beforeMinor = parseAmountMinorUnits(String(preAcc.balance));
+    }
 
     const payload = {
       fromAccount,
       toAccount,
-      amount: amount.trim(),
+      amount: trimmedAmount,
       currency: 'VND',
       description: description.trim() || '5x duplicate idempotency verification',
     };
@@ -101,6 +144,25 @@ export function TransferFormPanel({
     );
 
     const rows = await Promise.all(requests);
+
+    // Re-query Core Banking balance after storm to prove exact single debit
+    const postSnap = await listCoreAccounts();
+    const postAcc =
+      postSnap.ok && postSnap.data
+        ? postSnap.data.find((a) => a.accountNo === fromAccount)
+        : undefined;
+    const afterMinor = postAcc ? parseAmountMinorUnits(String(postAcc.balance)) : null;
+
+    if (beforeMinor !== null && afterMinor !== null) {
+      setStormBalanceDelta({
+        accountNo: fromAccount,
+        beforeMinor,
+        afterMinor,
+        debitedMinor: beforeMinor - afterMinor,
+        expectedSingleMinor,
+      });
+    }
+
     setStormRows(rows);
     setStorming(false);
 
@@ -319,8 +381,20 @@ export function TransferFormPanel({
               </div>
 
               {(lastResult.status === 202 || lastResult.data.status === 'PENDING_VERIFY') && (
-                <p className="mt-2 text-xs text-amber-800">
-                  Outcome pending verification — Reconciler is checking Core ledger status. Timeout is never treated as failed.
+                <p className="mt-2 flex items-start gap-1.5 rounded-md bg-white/75 px-2.5 py-1.5 text-xs leading-relaxed text-amber-900 ring-1 ring-amber-200/80">
+                  <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D97706]" strokeWidth={1.75} />
+                  <span>
+                    Timeout does not mean failed — Core debit outcome is unknown. The Reconciler verifies by externalRef without risking a duplicate debit.
+                  </span>
+                </p>
+              )}
+
+              {lastResult.idempotentReplayed && (
+                <p className="mt-2 flex items-start gap-1.5 rounded-md bg-white/75 px-2.5 py-1.5 text-xs leading-relaxed text-slate-700 ring-1 ring-emerald-200/80">
+                  <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#059669]" strokeWidth={1.75} />
+                  <span>
+                    Served from idempotency cache (X-Idempotent-Replayed: true) — Core Banking was not debited a second time.
+                  </span>
                 </p>
               )}
 
@@ -358,9 +432,39 @@ export function TransferFormPanel({
           <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50/80 px-6 py-3 text-xs">
             <span className="font-semibold text-slate-800">Duplicate Storm Verification (5 Parallel)</span>
             <span className="font-mono tabular-nums text-slate-600">
-              {primaryCount} primary · {replayCount} replay · {conflictCount} in-progress (409) — Core debited once
+              {primaryCount} primary · {replayCount} replay · {conflictCount} in-progress (409)
             </span>
           </div>
+          {stormBalanceDelta && (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-[#ECFDF5]/60 px-6 py-2.5 text-xs">
+              <div className="flex flex-wrap items-center gap-2 font-mono tabular-nums text-slate-700">
+                <span className="font-sans font-medium text-slate-600">
+                  Source {maskAccount(stormBalanceDelta.accountNo)}:
+                </span>
+                <span>Before {formatMinorUnitsVnd(stormBalanceDelta.beforeMinor)}</span>
+                <span className="text-slate-400">→</span>
+                <span>After {formatMinorUnitsVnd(stormBalanceDelta.afterMinor)}</span>
+                <span className="font-semibold text-slate-900">
+                  (Delta: {formatMinorUnitsVnd(-stormBalanceDelta.debitedMinor)})
+                </span>
+              </div>
+              {stormBalanceDelta.expectedSingleMinor !== null &&
+              stormBalanceDelta.debitedMinor === stormBalanceDelta.expectedSingleMinor ? (
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#059669]">
+                  <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  <span>Verified: Core debited exactly once</span>
+                </span>
+              ) : stormBalanceDelta.debitedMinor === 0n ? (
+                <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
+                  <span>Zero debit (replayed or rejected)</span>
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-[#FFFBEB] px-2.5 py-0.5 text-[11px] font-medium text-[#D97706]">
+                  <span>Balance changed by {formatMinorUnitsVnd(-stormBalanceDelta.debitedMinor)}</span>
+                </span>
+              )}
+            </div>
+          )}
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-xs">
               <thead>

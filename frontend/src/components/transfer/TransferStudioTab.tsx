@@ -4,6 +4,7 @@ import { listCoreAccounts } from '../../lib/api/coreApi';
 import { sumAmountsVnd } from '../../lib/format';
 import type { SocketConnectionState } from '../../lib/ws/useNotificationSocket';
 import type { CoreAccountResponse, ProblemDetail } from '../../types/api';
+import type { ApprovalFormPreset, TransferFormPreset } from '../../lib/demoScenarios';
 import { CoreAccountsStrip } from './CoreAccountsStrip';
 import { LiveInboxPanel } from './LiveInboxPanel';
 import { MakerCheckerPanel } from './MakerCheckerPanel';
@@ -11,12 +12,16 @@ import { TransferFormPanel } from './TransferFormPanel';
 
 interface TransferStudioTabProps {
   actorId: string;
+  transferPreset?: TransferFormPreset | null;
+  approvalPreset?: ApprovalFormPreset | null;
   onTransferCreated: (transferId: string) => void;
   onInspectXRay: (transferId: string) => void;
 }
 
 export function TransferStudioTab({
   actorId,
+  transferPreset,
+  approvalPreset,
   onTransferCreated,
   onInspectXRay,
 }: TransferStudioTabProps) {
@@ -159,6 +164,7 @@ export function TransferStudioTab({
           <TransferFormPanel
             userId={actorId}
             accounts={accounts}
+            scenarioPreset={transferPreset}
             onTransferComplete={handleTransferComplete}
             onInspectXRay={onInspectXRay}
           />
@@ -179,6 +185,7 @@ export function TransferStudioTab({
           <MakerCheckerPanel
             actorId={actorId}
             accounts={accounts}
+            scenarioPreset={approvalPreset}
             onApprovalSettled={handleTransferComplete}
             onInspectXRay={onInspectXRay}
             onPendingCountChange={setPendingApprovalsCount}

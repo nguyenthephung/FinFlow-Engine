@@ -17,12 +17,14 @@ import type {
   ProblemDetail,
 } from '../../types/api';
 import { CopyableId } from '../shared/CopyableId';
+import type { ApprovalFormPreset } from '../../lib/demoScenarios';
 import { ProblemBanner } from '../shared/ProblemBanner';
 import { StatusBadge } from '../shared/StatusBadge';
 
 interface MakerCheckerPanelProps {
   actorId: string;
   accounts: CoreAccountResponse[];
+  scenarioPreset?: ApprovalFormPreset | null;
   onApprovalSettled: (transferId?: string) => void;
   onInspectXRay: (transferId: string) => void;
   onPendingCountChange?: (count: number) => void;
@@ -40,6 +42,7 @@ const STATUS_FILTERS: Array<ApprovalStatus | 'ALL'> = [
 export function MakerCheckerPanel({
   actorId,
   accounts,
+  scenarioPreset,
   onApprovalSettled,
   onInspectXRay,
   onPendingCountChange,
@@ -88,6 +91,17 @@ export function MakerCheckerPanel({
   useEffect(() => {
     void loadApprovals();
   }, [loadApprovals]);
+
+  useEffect(() => {
+    if (!scenarioPreset) return;
+    setDraftFrom(scenarioPreset.fromAccount);
+    setDraftTo(scenarioPreset.toAccount);
+    setDraftAmount(scenarioPreset.amount);
+    setDraftDesc(scenarioPreset.description);
+    setSubmitImmediately(true);
+    setShowCreate(scenarioPreset.openCreateForm);
+    setProblem(null);
+  }, [scenarioPreset]);
 
   const handleCreateDraft = async (e: React.FormEvent) => {
     e.preventDefault();
