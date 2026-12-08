@@ -93,11 +93,11 @@ export function TransactionXRayTab({
   return (
     <div className="space-y-6">
       {/* Lookup Bar */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="rounded-xl border border-zinc-800/90 bg-[#111115] p-5">
         <form onSubmit={handleSubmit} className="flex flex-wrap items-center gap-3">
           <div className="relative min-w-[280px] flex-1">
             <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500"
               strokeWidth={1.75}
             />
             <input
@@ -105,16 +105,16 @@ export function TransactionXRayTab({
               value={queryId}
               onChange={(e) => setQueryId(e.target.value)}
               placeholder="Paste a 26-character transferId (ULID) to trace across all 4 services..."
-              className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-10 pr-3.5 font-mono text-xs text-slate-900 placeholder:font-sans placeholder:text-slate-400"
+              className="h-10 w-full rounded-lg border border-zinc-800 bg-zinc-950 pl-10 pr-3.5 font-mono text-xs text-zinc-100 placeholder:font-sans placeholder:text-zinc-500"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading || !queryId.trim()}
-            className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#2563EB] px-4 text-sm font-medium text-white shadow-sm transition-colors duration-150 hover:bg-blue-700 active:scale-[0.99] disabled:opacity-50"
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-emerald-500 px-4 text-sm font-semibold text-zinc-950 transition-colors duration-150 hover:bg-emerald-400 active:scale-[0.99] disabled:opacity-50"
           >
-            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} strokeWidth={1.75} />
+            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} strokeWidth={2} />
             <span>{loading ? 'Inspecting...' : 'Inspect Transfer'}</span>
           </button>
 
@@ -123,8 +123,8 @@ export function TransactionXRayTab({
             onClick={() => setAutoRefresh((v) => !v)}
             className={`inline-flex h-10 items-center gap-1.5 rounded-lg border px-3.5 text-xs font-medium transition-colors duration-150 ${
               autoRefresh
-                ? 'border-emerald-200 bg-[#ECFDF5] text-[#059669]'
-                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                ? 'border-emerald-500/35 bg-emerald-500/12 text-emerald-400'
+                : 'border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-700'
             }`}
           >
             <Activity className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -134,7 +134,7 @@ export function TransactionXRayTab({
           <button
             type="button"
             onClick={() => void loadRecent()}
-            className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
+            className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3.5 text-xs font-medium text-zinc-300 hover:border-zinc-700"
           >
             <span>Refresh Recent</span>
           </button>
@@ -142,8 +142,8 @@ export function TransactionXRayTab({
 
         {/* Recent Transfers Quick-Picker */}
         {(recentTransfers.length > 0 || extraSessionIds.length > 0) && (
-          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3.5">
-            <span className="text-xs font-medium text-slate-500">Recent transfers:</span>
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-zinc-800/80 pt-3.5">
+            <span className="text-xs font-medium text-zinc-400">Recent transfers:</span>
             {extraSessionIds.map((id) => (
               <button
                 key={id}
@@ -152,10 +152,10 @@ export function TransactionXRayTab({
                   setQueryId(id);
                   void inspect(id);
                 }}
-                className={`rounded-lg border px-2.5 py-1 font-mono text-xs transition-colors duration-150 ${
+                className={`rounded border px-2.5 py-1 font-mono text-xs transition-colors duration-150 ${
                   queryId === id
-                    ? 'border-[#2563EB] bg-blue-50 font-medium text-[#2563EB]'
-                    : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-white'
+                    ? 'border-emerald-500/40 bg-emerald-500/12 font-medium text-emerald-300'
+                    : 'border-zinc-800 bg-zinc-950 text-zinc-300 hover:border-zinc-700'
                 }`}
               >
                 {id.slice(0, 8)}...{id.slice(-4)}
@@ -169,27 +169,27 @@ export function TransactionXRayTab({
                   setQueryId(t.transferId);
                   void inspect(t.transferId);
                 }}
-                className={`inline-flex items-center gap-2 rounded-lg border px-2.5 py-1 font-mono text-xs transition-colors duration-150 ${
+                className={`inline-flex items-center gap-2 rounded border px-2.5 py-1 font-mono text-xs transition-colors duration-150 ${
                   queryId === t.transferId
-                    ? 'border-[#2563EB] bg-blue-50 font-medium text-[#2563EB]'
-                    : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-white'
+                    ? 'border-emerald-500/40 bg-emerald-500/12 font-medium text-emerald-300'
+                    : 'border-zinc-800 bg-zinc-950 text-zinc-300 hover:border-zinc-700'
                 }`}
               >
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
                     t.status === 'SUCCESS'
-                      ? 'bg-emerald-500'
+                      ? 'bg-emerald-400'
                       : t.status === 'PENDING_VERIFY'
-                        ? 'bg-amber-500'
+                        ? 'bg-amber-400'
                         : t.status === 'FAILED'
-                          ? 'bg-red-500'
-                          : 'bg-slate-400'
+                          ? 'bg-red-400'
+                          : 'bg-zinc-500'
                   }`}
                 />
                 <span>
                   {t.transferId.slice(0, 6)}...{t.transferId.slice(-4)}
                 </span>
-                <span className="tabular-nums text-slate-400">{formatVnd(t.amount)}</span>
+                <span className="tabular-nums text-zinc-500">{formatVnd(t.amount)}</span>
               </button>
             ))}
           </div>
@@ -197,14 +197,14 @@ export function TransactionXRayTab({
       </section>
 
       {!xray && (
-        <div className="rounded-xl border border-slate-200 bg-white px-6 py-14 text-center shadow-sm">
+        <div className="rounded-xl border border-zinc-800/90 bg-[#111115] px-6 py-14 text-center">
           <div className="mx-auto flex max-w-md flex-col items-center gap-2.5">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-[#2563EB]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full border border-emerald-500/25 bg-emerald-500/10 text-emerald-400">
               <ScanSearch className="h-6 w-6" strokeWidth={1.5} />
             </div>
-            <h3 className="text-base font-semibold text-slate-900">End-to-End Transaction X-Ray</h3>
-            <p className="text-sm text-slate-500">
-              Select a recent transfer above or paste any <span className="font-mono text-slate-700">transferId</span> to trace its lifecycle across Payment, Core ESB, Outbox, Notification, and Audit WORM.
+            <h3 className="text-base font-semibold text-zinc-100">End-to-End Transaction X-Ray</h3>
+            <p className="text-sm text-zinc-400">
+              Select a recent transfer above or paste any <span className="font-mono text-zinc-200">transferId</span> to trace its lifecycle across Payment, Core ESB, Outbox, Notification, and Audit WORM.
             </p>
           </div>
         </div>
@@ -217,28 +217,28 @@ export function TransactionXRayTab({
             <ProblemBanner problem={xray.payment.problem} status={xray.payment.status} />
           ) : (
             transfer && (
-              <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+              <section className="rounded-xl border border-zinc-800/90 bg-[#111115] p-5">
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
                   <div>
-                    <div className="text-xs text-slate-500">Status</div>
+                    <div className="text-xs text-zinc-400">Status</div>
                     <div className="mt-1.5">
                       <StatusBadge status={transfer.status} />
                     </div>
                   </div>
                   <div>
-                    <div className="text-xs text-slate-500">Transfer ID</div>
+                    <div className="text-xs text-zinc-400">Transfer ID</div>
                     <div className="mt-1.5">
                       <CopyableId value={transfer.transferId} label="transferId" />
                     </div>
                   </div>
                   <div>
-                    <div className="text-xs text-slate-500">Trace ID</div>
+                    <div className="text-xs text-zinc-400">Trace ID</div>
                     <div className="mt-1.5">
                       <CopyableId value={xray.traceId} label="traceId" />
                     </div>
                   </div>
                   <div>
-                    <div className="text-xs text-slate-500">Core Txn ID</div>
+                    <div className="text-xs text-zinc-400">Core Txn ID</div>
                     <div className="mt-1.5">
                       <CopyableId
                         value={transfer.coreTxnId ?? coreEntry?.coreTxnId}
@@ -247,20 +247,20 @@ export function TransactionXRayTab({
                     </div>
                   </div>
                   <div>
-                    <div className="text-xs text-slate-500">Route & Amount</div>
-                    <div className="mt-1.5 font-mono text-sm font-semibold tabular-nums text-slate-900">
+                    <div className="text-xs text-zinc-400">Route & Amount</div>
+                    <div className="mt-1.5 font-mono text-sm font-semibold tabular-nums text-zinc-100">
                       {formatVnd(transfer.amount)}
                     </div>
-                    <div className="font-mono text-xs text-slate-500">
+                    <div className="font-mono text-xs text-zinc-400">
                       {maskAccount(transfer.fromAccount)} → {maskAccount(transfer.toAccount)}
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-xs text-slate-500">Total Elapsed</div>
-                    <div className="mt-1.5 font-mono text-base font-semibold tabular-nums text-slate-900">
+                    <div className="text-xs text-zinc-400">Total Elapsed</div>
+                    <div className="mt-1.5 font-mono text-base font-semibold tabular-nums text-emerald-400">
                       {formatMs(elapsedMs)}
                     </div>
-                    <div className="font-mono text-xs tabular-nums text-slate-400">
+                    <div className="font-mono text-xs tabular-nums text-zinc-500">
                       Fetch {formatMs(xray.payment.durationMs)}
                     </div>
                   </div>
@@ -271,14 +271,14 @@ export function TransactionXRayTab({
 
           {/* 6-Stage Timeline Grid */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            {/* Stage 1: TX1 — Transfer & Idempotency */}
-            <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3.5">
+            {/* Stage 1: TX1 */}
+            <section className="rounded-xl border border-zinc-800/90 bg-[#111115] p-5">
+              <div className="flex items-center justify-between border-b border-zinc-800/80 pb-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-emerald-400">
                     <Database className="h-4 w-4" strokeWidth={1.75} />
                   </div>
-                  <h3 className="text-sm font-semibold text-slate-900">
+                  <h3 className="text-sm font-semibold text-zinc-100">
                     1. Initiation & Idempotency (TX1)
                   </h3>
                 </div>
@@ -290,40 +290,40 @@ export function TransactionXRayTab({
               </div>
               <dl className="mt-4 grid grid-cols-2 gap-4 text-xs">
                 <div>
-                  <dt className="text-slate-500">Created At</dt>
-                  <dd className="mt-1 font-mono tabular-nums text-slate-800">
+                  <dt className="text-zinc-500">Created At</dt>
+                  <dd className="mt-1 font-mono tabular-nums text-zinc-200">
                     {formatDateTime(transfer?.createdAt)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-slate-500">Cached HTTP Code</dt>
-                  <dd className="mt-1 font-mono font-medium tabular-nums text-slate-800">
+                  <dt className="text-zinc-500">Cached HTTP Code</dt>
+                  <dd className="mt-1 font-mono font-medium tabular-nums text-zinc-200">
                     {idempotency?.responseCode ?? '—'}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-slate-500">Idempotency Updated</dt>
-                  <dd className="mt-1 font-mono tabular-nums text-slate-600">
+                  <dt className="text-zinc-500">Idempotency Updated</dt>
+                  <dd className="mt-1 font-mono tabular-nums text-zinc-400">
                     {formatDateTime(idempotency?.updatedAt)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-slate-500">Fee</dt>
-                  <dd className="mt-1 font-mono tabular-nums text-slate-700">
+                  <dt className="text-zinc-500">Fee</dt>
+                  <dd className="mt-1 font-mono tabular-nums text-zinc-300">
                     {formatVnd(transfer?.fee)}
                   </dd>
                 </div>
               </dl>
             </section>
 
-            {/* Stage 2: ESB Call — Mock Core Ledger */}
-            <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3.5">
+            {/* Stage 2: ESB Call */}
+            <section className="rounded-xl border border-zinc-800/90 bg-[#111115] p-5">
+              <div className="flex items-center justify-between border-b border-zinc-800/80 pb-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-emerald-400">
                     <Server className="h-4 w-4" strokeWidth={1.75} />
                   </div>
-                  <h3 className="text-sm font-semibold text-slate-900">
+                  <h3 className="text-sm font-semibold text-zinc-100">
                     2. Core Banking Settlement (ESB)
                   </h3>
                 </div>
@@ -338,32 +338,32 @@ export function TransactionXRayTab({
               {coreEntry ? (
                 <dl className="mt-4 grid grid-cols-2 gap-4 text-xs">
                   <div>
-                    <dt className="text-slate-500">Core Txn ID</dt>
+                    <dt className="text-zinc-500">Core Txn ID</dt>
                     <dd className="mt-1">
                       <CopyableId value={coreEntry.coreTxnId} label="coreTxnId" />
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-slate-500">Processed At</dt>
-                    <dd className="mt-1 font-mono tabular-nums text-slate-800">
+                    <dt className="text-zinc-500">Processed At</dt>
+                    <dd className="mt-1 font-mono tabular-nums text-zinc-200">
                       {formatDateTime(coreEntry.processedAt)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-slate-500">External Reference</dt>
+                    <dt className="text-zinc-500">External Reference</dt>
                     <dd className="mt-1">
                       <CopyableId value={coreEntry.externalRef} label="externalRef" />
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-slate-500">Settled Amount</dt>
-                    <dd className="mt-1 font-mono font-semibold tabular-nums text-slate-900">
+                    <dt className="text-zinc-500">Settled Amount</dt>
+                    <dd className="mt-1 font-mono font-semibold tabular-nums text-zinc-100">
                       {formatVnd(coreEntry.amount)}
                     </dd>
                   </div>
                 </dl>
               ) : (
-                <p className="mt-4 text-xs leading-relaxed text-slate-500">
+                <p className="mt-4 text-xs leading-relaxed text-zinc-400">
                   {xray.core.status === 404
                     ? 'No ledger entry recorded in Core Banking (HTTP 404 — zero debit occurred).'
                     : xray.core.problem?.detail ?? 'Core inquiry unavailable.'}
@@ -371,14 +371,14 @@ export function TransactionXRayTab({
               )}
             </section>
 
-            {/* Stage 3: TX2 / Reconciler — Finalization */}
-            <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3.5">
+            {/* Stage 3: TX2 / Reconciler */}
+            <section className="rounded-xl border border-zinc-800/90 bg-[#111115] p-5">
+              <div className="flex items-center justify-between border-b border-zinc-800/80 pb-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-emerald-400">
                     <GitBranch className="h-4 w-4" strokeWidth={1.75} />
                   </div>
-                  <h3 className="text-sm font-semibold text-slate-900">
+                  <h3 className="text-sm font-semibold text-zinc-100">
                     3. Finalization & Reconciler (TX2)
                   </h3>
                 </div>
@@ -386,24 +386,24 @@ export function TransactionXRayTab({
               </div>
               <dl className="mt-4 grid grid-cols-2 gap-4 text-xs">
                 <div>
-                  <dt className="text-slate-500">Reconciler Attempts</dt>
-                  <dd className="mt-1 font-mono font-medium tabular-nums text-slate-800">
+                  <dt className="text-zinc-500">Reconciler Attempts</dt>
+                  <dd className="mt-1 font-mono font-medium tabular-nums text-zinc-200">
                     {transfer?.checkAttempts ?? 0}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-slate-500">Failure Code</dt>
-                  <dd className="mt-1 font-mono text-slate-700">{transfer?.failCode ?? '—'}</dd>
+                  <dt className="text-zinc-500">Failure Code</dt>
+                  <dd className="mt-1 font-mono text-zinc-300">{transfer?.failCode ?? '—'}</dd>
                 </div>
                 <div>
-                  <dt className="text-slate-500">Finalized At</dt>
-                  <dd className="mt-1 font-mono tabular-nums text-slate-800">
+                  <dt className="text-zinc-500">Finalized At</dt>
+                  <dd className="mt-1 font-mono tabular-nums text-zinc-200">
                     {formatDateTime(transfer?.updatedAt)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-slate-500">TX1 → Final Elapsed</dt>
-                  <dd className="mt-1 font-mono font-semibold tabular-nums text-slate-900">
+                  <dt className="text-zinc-500">TX1 → Final Elapsed</dt>
+                  <dd className="mt-1 font-mono font-semibold tabular-nums text-zinc-100">
                     {formatMs(elapsedMs)}
                   </dd>
                 </div>
@@ -411,34 +411,34 @@ export function TransactionXRayTab({
             </section>
 
             {/* Stage 4: Outbox Relay */}
-            <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3.5">
+            <section className="rounded-xl border border-zinc-800/90 bg-[#111115] p-5">
+              <div className="flex items-center justify-between border-b border-zinc-800/80 pb-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-sky-400">
                     <FileCheck2 className="h-4 w-4" strokeWidth={1.75} />
                   </div>
-                  <h3 className="text-sm font-semibold text-slate-900">
+                  <h3 className="text-sm font-semibold text-zinc-100">
                     4. Transactional Outbox Relay
                   </h3>
                 </div>
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-xs tabular-nums text-slate-600">
+                <span className="rounded border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-xs tabular-nums text-zinc-400">
                   {outboxEvents.length} event(s)
                 </span>
               </div>
               <div className="mt-3 overflow-x-auto">
                 <table className="w-full border-collapse text-left text-xs">
                   <thead>
-                    <tr className="border-b border-slate-100 text-slate-500">
+                    <tr className="border-b border-zinc-800/80 text-zinc-400">
                       <th className="py-2 pr-2 font-medium">Event ID</th>
                       <th className="py-2 pr-2 font-medium">Topic</th>
                       <th className="py-2 pr-2 font-medium">Type</th>
                       <th className="py-2 font-medium">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-zinc-800/70">
                     {outboxEvents.length === 0 ? (
                       <tr>
-                        <td colSpan={4} className="py-4 text-center text-slate-400">
+                        <td colSpan={4} className="py-4 text-center text-zinc-500">
                           No outbox events recorded yet.
                         </td>
                       </tr>
@@ -448,8 +448,8 @@ export function TransactionXRayTab({
                           <td className="py-2 pr-2">
                             <CopyableId value={evt.id} label="eventId" />
                           </td>
-                          <td className="py-2 pr-2 font-mono text-slate-600">{evt.topic}</td>
-                          <td className="py-2 pr-2 font-mono text-slate-700">{evt.eventType}</td>
+                          <td className="py-2 pr-2 font-mono text-zinc-400">{evt.topic}</td>
+                          <td className="py-2 pr-2 font-mono text-zinc-200">{evt.eventType}</td>
                           <td className="py-2">
                             <StatusBadge status={evt.status} />
                           </td>
@@ -462,51 +462,51 @@ export function TransactionXRayTab({
             </section>
 
             {/* Stage 5: Notification Delivery */}
-            <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3.5">
+            <section className="rounded-xl border border-zinc-800/90 bg-[#111115] p-5">
+              <div className="flex items-center justify-between border-b border-zinc-800/80 pb-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-sky-400">
                     <Mail className="h-4 w-4" strokeWidth={1.75} />
                   </div>
-                  <h3 className="text-sm font-semibold text-slate-900">
+                  <h3 className="text-sm font-semibold text-zinc-100">
                     5. Notification Delivery
                   </h3>
                 </div>
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-xs tabular-nums text-slate-600">
+                <span className="rounded border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-xs tabular-nums text-zinc-400">
                   {xray.notifications.reduce((acc, g) => acc + g.logs.length, 0)} log(s)
                 </span>
               </div>
               <div className="mt-3 space-y-3">
                 {xray.notifications.length === 0 ||
                 xray.notifications.every((n) => n.logs.length === 0 && !n.error) ? (
-                  <p className="py-4 text-center text-xs text-slate-400">
+                  <p className="py-4 text-center text-xs text-zinc-500">
                     No notification delivery logs recorded for this transfer yet.
                   </p>
                 ) : (
                   xray.notifications.map((group) => (
                     <div key={group.eventId} className="space-y-1.5">
-                      <div className="flex items-center gap-2 text-xs text-slate-500">
-                        <span className="font-mono font-medium text-slate-700">
+                      <div className="flex items-center gap-2 text-xs text-zinc-400">
+                        <span className="font-mono font-medium text-zinc-200">
                           {group.eventType}
                         </span>
                         <CopyableId value={group.eventId} label="eventId" />
                       </div>
-                      {group.error && <p className="text-xs text-[#DC2626]">{group.error}</p>}
+                      {group.error && <p className="text-xs text-red-400">{group.error}</p>}
                       {group.logs.length > 0 && (
                         <table className="w-full border-collapse text-left text-xs">
-                          <tbody className="divide-y divide-slate-100">
+                          <tbody className="divide-y divide-zinc-800/70">
                             {group.logs.map((log, idx) => (
                               <tr key={`${log.eventId}-${log.channel}-${idx}`}>
-                                <td className="py-1.5 pr-2 font-mono text-slate-700">
+                                <td className="py-1.5 pr-2 font-mono text-zinc-300">
                                   {log.channel}
                                 </td>
                                 <td className="py-1.5 pr-2">
                                   <StatusBadge status={log.status} />
                                 </td>
-                                <td className="py-1.5 pr-2 text-right font-mono tabular-nums text-slate-500">
+                                <td className="py-1.5 pr-2 text-right font-mono tabular-nums text-zinc-400">
                                   {log.attempts}x
                                 </td>
-                                <td className="py-1.5 text-right font-mono tabular-nums text-slate-500">
+                                <td className="py-1.5 text-right font-mono tabular-nums text-zinc-400">
                                   {formatDateTime(log.sentAt)}
                                 </td>
                               </tr>
@@ -521,17 +521,17 @@ export function TransactionXRayTab({
             </section>
 
             {/* Stage 6: Audit WORM Hash Chain */}
-            <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3.5">
+            <section className="rounded-xl border border-zinc-800/90 bg-[#111115] p-5">
+              <div className="flex items-center justify-between border-b border-zinc-800/80 pb-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-sky-400">
                     <ShieldCheck className="h-4 w-4" strokeWidth={1.75} />
                   </div>
-                  <h3 className="text-sm font-semibold text-slate-900">
+                  <h3 className="text-sm font-semibold text-zinc-100">
                     6. Immutable Audit Trail (WORM)
                   </h3>
                 </div>
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-xs tabular-nums text-slate-600">
+                <span className="rounded border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-xs tabular-nums text-zinc-400">
                   {auditRecords.length} record(s)
                 </span>
               </div>
@@ -541,7 +541,7 @@ export function TransactionXRayTab({
                   <ProblemBanner problem={xray.audit.problem} status={xray.audit.status} />
                 </div>
               ) : auditRecords.length === 0 ? (
-                <p className="mt-3 py-4 text-center text-xs text-slate-400">
+                <p className="mt-3 py-4 text-center text-xs text-zinc-500">
                   No immutable audit records flushed to MinIO WORM for this transfer yet.
                 </p>
               ) : (
@@ -549,17 +549,17 @@ export function TransactionXRayTab({
                   {auditRecords.map((rec) => (
                     <div
                       key={`${rec.partition}-${rec.offset}`}
-                      className="space-y-1.5 rounded-lg border border-slate-200 bg-slate-50/70 p-3 text-xs"
+                      className="space-y-1.5 rounded-lg border border-zinc-800 bg-zinc-950/70 p-3 text-xs"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
-                        <span className="font-medium text-slate-700">
+                        <span className="font-medium text-zinc-200">
                           Partition {rec.partition} · Offset {rec.offset}
                         </span>
-                        <span className="truncate text-slate-400" title={rec.objectKey}>
+                        <span className="truncate text-zinc-500" title={rec.objectKey}>
                           {rec.objectKey}
                         </span>
                       </div>
-                      <div className="flex flex-wrap items-center gap-2 text-slate-500">
+                      <div className="flex flex-wrap items-center gap-2 text-zinc-400">
                         <span>prevHash</span>
                         <CopyableId value={rec.prevHash} label="prevHash" head={8} tail={6} />
                         <span>SHA-256</span>

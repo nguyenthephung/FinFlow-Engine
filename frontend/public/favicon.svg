@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#09090B"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" stroke="#27272A" stroke-width="1.5"/>
+  <!-- Isometric Back Plane (Async Plane) -->
+  <path d="M32 11L50 21.5L32 32L14 21.5L32 11Z" fill="#10B981" fill-opacity="0.18" stroke="#34D399" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Isometric Mid Flow Connector -->
+  <path d="M14 32L32 42.5L50 32" stroke="#10B981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Isometric Base Ledger Plane (Sync Plane) -->
+  <path d="M14 42.5L32 53L50 42.5" stroke="#E4E4E7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Central Core Node -->
+  <circle cx="32" cy="21.5" r="3.2" fill="#34D399"/>
+</svg>

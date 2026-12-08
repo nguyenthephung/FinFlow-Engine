@@ -96,22 +96,22 @@ export function RecoveryOpsPanel({ onInspectXRay }: RecoveryOpsPanelProps) {
   };
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-4">
+    <section className="rounded-xl border border-zinc-800/90 bg-[#111115]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 px-5 py-3.5">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-300">
             <Wrench className="h-4 w-4" strokeWidth={1.75} />
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-slate-900">Recovery & Manual Operations</h2>
-            <p className="text-xs text-slate-500">
+            <h2 className="text-sm font-semibold text-zinc-100">Recovery & Manual Operations</h2>
+            <p className="text-xs text-zinc-400">
               Trigger Reconciler recovery, relay Outbox events, or resolve escalated transfers
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <label htmlFor="ops-operator-id" className="text-xs font-medium text-slate-500">
+          <label htmlFor="ops-operator-id" className="text-xs font-medium text-zinc-400">
             Operator ID
           </label>
           <input
@@ -119,22 +119,22 @@ export function RecoveryOpsPanel({ onInspectXRay }: RecoveryOpsPanelProps) {
             type="text"
             value={operatorId}
             onChange={(e) => setOperatorId(e.target.value)}
-            className="h-9 w-32 rounded-lg border border-slate-200 bg-white px-3 font-mono text-xs text-slate-800"
+            className="h-9 w-32 rounded-lg border border-zinc-800 bg-zinc-950 px-3 font-mono text-xs text-zinc-100"
           />
         </div>
       </div>
 
-      <div className="space-y-6 p-6">
+      <div className="space-y-6 p-5">
         {problem && <ProblemBanner problem={problem} onDismiss={() => setProblem(null)} />}
 
         {/* Trigger Controls Row */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {/* Reconciler Run-Once */}
-          <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+          <div className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-950/60 p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div className="text-sm font-semibold text-slate-900">Pending Transfer Reconciler</div>
-                <div className="text-xs text-slate-500">
+                <div className="text-sm font-semibold text-zinc-100">Pending Transfer Reconciler</div>
+                <div className="text-xs text-zinc-400">
                   Inquires Core ledger for PENDING_VERIFY transfers
                 </div>
               </div>
@@ -142,46 +142,46 @@ export function RecoveryOpsPanel({ onInspectXRay }: RecoveryOpsPanelProps) {
                 type="button"
                 disabled={runningReconciler}
                 onClick={() => void handleRunReconciler()}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-medium text-white shadow-sm transition-colors duration-150 hover:bg-blue-700 active:scale-[0.99] disabled:opacity-50"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-500 px-4 text-xs font-semibold text-zinc-950 transition-colors duration-150 hover:bg-emerald-400 active:scale-[0.99] disabled:opacity-50"
               >
-                <Play className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <Play className="h-3.5 w-3.5" strokeWidth={2} />
                 <span>{runningReconciler ? 'Running...' : 'Trigger Reconciler Run-Once'}</span>
               </button>
             </div>
 
             {reconcilerSummary && (
               <div className="grid grid-cols-3 gap-2 pt-1 font-mono text-xs tabular-nums sm:grid-cols-6">
-                <div className="rounded-lg border border-slate-200 bg-white px-2.5 py-2">
-                  <div className="text-[11px] text-slate-400">claimed</div>
-                  <div className="font-semibold text-slate-900">{reconcilerSummary.claimed}</div>
+                <div className="rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-2">
+                  <div className="text-[11px] text-zinc-500">claimed</div>
+                  <div className="font-semibold text-zinc-100">{reconcilerSummary.claimed}</div>
                 </div>
-                <div className="rounded-lg border border-slate-200 bg-white px-2.5 py-2">
-                  <div className="text-[11px] text-slate-400">success</div>
-                  <div className="font-semibold text-[#059669]">
+                <div className="rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-2">
+                  <div className="text-[11px] text-zinc-500">success</div>
+                  <div className="font-semibold text-emerald-400">
                     {reconcilerSummary.resolvedSuccess}
                   </div>
                 </div>
-                <div className="rounded-lg border border-slate-200 bg-white px-2.5 py-2">
-                  <div className="text-[11px] text-slate-400">failed</div>
-                  <div className="font-semibold text-[#DC2626]">
+                <div className="rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-2">
+                  <div className="text-[11px] text-zinc-500">failed</div>
+                  <div className="font-semibold text-red-400">
                     {reconcilerSummary.resolvedFailed}
                   </div>
                 </div>
-                <div className="rounded-lg border border-slate-200 bg-white px-2.5 py-2">
-                  <div className="text-[11px] text-slate-400">resched</div>
-                  <div className="font-semibold text-[#D97706]">
+                <div className="rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-2">
+                  <div className="text-[11px] text-zinc-500">resched</div>
+                  <div className="font-semibold text-amber-400">
                     {reconcilerSummary.rescheduled}
                   </div>
                 </div>
-                <div className="rounded-lg border border-slate-200 bg-white px-2.5 py-2">
-                  <div className="text-[11px] text-slate-400">manual</div>
-                  <div className="font-semibold text-violet-700">
+                <div className="rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-2">
+                  <div className="text-[11px] text-zinc-500">manual</div>
+                  <div className="font-semibold text-violet-300">
                     {reconcilerSummary.escalatedManualReview}
                   </div>
                 </div>
-                <div className="rounded-lg border border-slate-200 bg-white px-2.5 py-2">
-                  <div className="text-[11px] text-slate-400">skipped</div>
-                  <div className="font-semibold text-slate-500">
+                <div className="rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-2">
+                  <div className="text-[11px] text-zinc-500">skipped</div>
+                  <div className="font-semibold text-zinc-400">
                     {reconcilerSummary.skippedConcurrent}
                   </div>
                 </div>
@@ -190,11 +190,11 @@ export function RecoveryOpsPanel({ onInspectXRay }: RecoveryOpsPanelProps) {
           </div>
 
           {/* Outbox Relay Once */}
-          <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+          <div className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-950/60 p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div className="text-sm font-semibold text-slate-900">Transactional Outbox Relay</div>
-                <div className="text-xs text-slate-500">
+                <div className="text-sm font-semibold text-zinc-100">Transactional Outbox Relay</div>
+                <div className="text-xs text-zinc-400">
                   Publishes queued transfer & audit events to Kafka
                 </div>
               </div>
@@ -202,28 +202,28 @@ export function RecoveryOpsPanel({ onInspectXRay }: RecoveryOpsPanelProps) {
                 type="button"
                 disabled={runningOutbox}
                 onClick={() => void handleRelayOutbox()}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 text-xs font-medium text-slate-700 shadow-2xs transition-colors duration-150 hover:bg-slate-50 active:scale-[0.99] disabled:opacity-50"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-4 text-xs font-medium text-zinc-200 transition-colors duration-150 hover:border-zinc-700 hover:bg-zinc-800 active:scale-[0.99] disabled:opacity-50"
               >
-                <Send className="h-3.5 w-3.5 text-slate-500" strokeWidth={1.75} />
+                <Send className="h-3.5 w-3.5 text-sky-400" strokeWidth={1.75} />
                 <span>{runningOutbox ? 'Relaying...' : 'Relay Outbox Once'}</span>
               </button>
             </div>
 
             {outboxSummary && (
               <div className="grid grid-cols-3 gap-2 pt-1 font-mono text-xs tabular-nums">
-                <div className="rounded-lg border border-slate-200 bg-white px-3 py-2">
-                  <div className="text-[11px] text-slate-400">claimed</div>
-                  <div className="font-semibold text-slate-900">{outboxSummary.claimed}</div>
+                <div className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2">
+                  <div className="text-[11px] text-zinc-500">claimed</div>
+                  <div className="font-semibold text-zinc-100">{outboxSummary.claimed}</div>
                 </div>
-                <div className="rounded-lg border border-slate-200 bg-white px-3 py-2">
-                  <div className="text-[11px] text-slate-400">sent</div>
-                  <div className="font-semibold text-[#059669]">{outboxSummary.sent}</div>
+                <div className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2">
+                  <div className="text-[11px] text-zinc-500">sent</div>
+                  <div className="font-semibold text-emerald-400">{outboxSummary.sent}</div>
                 </div>
-                <div className="rounded-lg border border-slate-200 bg-white px-3 py-2">
-                  <div className="text-[11px] text-slate-400">failed</div>
+                <div className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2">
+                  <div className="text-[11px] text-zinc-500">failed</div>
                   <div
                     className={`font-semibold ${
-                      outboxSummary.failed > 0 ? 'text-[#DC2626]' : 'text-slate-500'
+                      outboxSummary.failed > 0 ? 'text-red-400' : 'text-zinc-400'
                     }`}
                   >
                     {outboxSummary.failed}
@@ -235,13 +235,13 @@ export function RecoveryOpsPanel({ onInspectXRay }: RecoveryOpsPanelProps) {
         </div>
 
         {/* Manual Review Escalation Queue */}
-        <div className="overflow-hidden rounded-xl border border-slate-200">
-          <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-5 py-3">
+        <div className="overflow-hidden rounded-xl border border-zinc-800">
+          <div className="flex items-center justify-between border-b border-zinc-800/80 bg-zinc-950/60 px-5 py-3">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-slate-800">
+              <span className="text-xs font-semibold text-zinc-200">
                 Manual Review Escalation Queue
               </span>
-              <span className="rounded-full bg-white px-2 py-0.5 font-mono text-[11px] tabular-nums text-slate-500 ring-1 ring-slate-200">
+              <span className="rounded border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-[11px] tabular-nums text-zinc-400">
                 {manualItems.length} item(s)
               </span>
             </div>
@@ -249,7 +249,7 @@ export function RecoveryOpsPanel({ onInspectXRay }: RecoveryOpsPanelProps) {
               type="button"
               onClick={() => void loadManualReview()}
               disabled={loadingManual}
-              className="inline-flex h-7 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+              className="inline-flex h-7 items-center gap-1.5 rounded border border-zinc-800 bg-zinc-900 px-2.5 text-xs font-medium text-zinc-300 hover:border-zinc-700 hover:text-zinc-100"
             >
               <RefreshCw
                 className={`h-3 w-3 ${loadingManual ? 'animate-spin' : ''}`}
@@ -262,7 +262,7 @@ export function RecoveryOpsPanel({ onInspectXRay }: RecoveryOpsPanelProps) {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-100 text-slate-500">
+                <tr className="border-b border-zinc-800/80 text-zinc-400">
                   <th className="px-5 py-2.5 font-medium">Transfer</th>
                   <th className="px-4 py-2.5 font-medium">Route</th>
                   <th className="px-4 py-2.5 text-right font-medium">Amount</th>
@@ -271,16 +271,16 @@ export function RecoveryOpsPanel({ onInspectXRay }: RecoveryOpsPanelProps) {
                   <th className="px-5 py-2.5 font-medium">Operator Resolution</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-zinc-800/70">
                 {manualItems.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-6 py-8 text-center">
                       <div className="mx-auto flex max-w-xs flex-col items-center gap-1.5">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#ECFDF5] text-[#059669]">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-full border border-emerald-500/25 bg-emerald-500/10 text-emerald-400">
                           <CheckCircle2 className="h-4 w-4" strokeWidth={1.75} />
                         </div>
-                        <p className="text-sm font-medium text-slate-700">Queue is clear</p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-sm font-medium text-zinc-200">Queue is clear</p>
+                        <p className="text-xs text-zinc-500">
                           No transfers currently require manual operator intervention.
                         </p>
                       </div>
@@ -288,7 +288,7 @@ export function RecoveryOpsPanel({ onInspectXRay }: RecoveryOpsPanelProps) {
                   </tr>
                 ) : (
                   manualItems.map((item) => (
-                    <tr key={item.transferId} className="hover:bg-slate-50/70">
+                    <tr key={item.transferId} className="hover:bg-zinc-900/60">
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-2">
                           <StatusBadge status={item.status} />
@@ -296,23 +296,23 @@ export function RecoveryOpsPanel({ onInspectXRay }: RecoveryOpsPanelProps) {
                           <button
                             type="button"
                             onClick={() => onInspectXRay(item.transferId)}
-                            className="inline-flex items-center gap-0.5 font-medium text-[#2563EB] hover:underline"
+                            className="inline-flex items-center gap-0.5 font-medium text-emerald-400 hover:underline"
                           >
                             <span>X-Ray</span>
                             <ArrowRight className="h-3 w-3" strokeWidth={1.75} />
                           </button>
                         </div>
                       </td>
-                      <td className="px-4 py-3 font-mono text-slate-700">
+                      <td className="px-4 py-3 font-mono text-zinc-300">
                         {maskAccount(item.fromAccount)} → {maskAccount(item.toAccount)}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono font-semibold tabular-nums text-slate-900">
+                      <td className="px-4 py-3 text-right font-mono font-semibold tabular-nums text-zinc-100">
                         {formatVnd(item.amount)}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono tabular-nums text-slate-500">
+                      <td className="px-4 py-3 text-right font-mono tabular-nums text-zinc-400">
                         {item.checkAttempts}
                       </td>
-                      <td className="px-4 py-3 font-mono tabular-nums text-slate-500">
+                      <td className="px-4 py-3 font-mono tabular-nums text-zinc-400">
                         {formatDateTime(item.updatedAt)}
                       </td>
                       <td className="px-5 py-3">
@@ -324,7 +324,7 @@ export function RecoveryOpsPanel({ onInspectXRay }: RecoveryOpsPanelProps) {
                             onChange={(e) =>
                               setResolveTxnMap((m) => ({ ...m, [item.transferId]: e.target.value }))
                             }
-                            className="h-8 w-40 rounded-lg border border-slate-200 bg-white px-2.5 font-mono text-xs text-slate-800"
+                            className="h-8 w-40 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 font-mono text-xs text-zinc-100"
                           />
                           <input
                             type="text"
@@ -336,19 +336,19 @@ export function RecoveryOpsPanel({ onInspectXRay }: RecoveryOpsPanelProps) {
                                 [item.transferId]: e.target.value,
                               }))
                             }
-                            className="h-8 w-40 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-800"
+                            className="h-8 w-40 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 text-xs text-zinc-100"
                           />
                           <button
                             type="button"
                             onClick={() => void handleResolveManual(item.transferId, 'SUCCESS')}
-                            className="h-8 rounded-md border border-emerald-200 bg-[#ECFDF5] px-2.5 text-xs font-medium text-[#059669] hover:bg-emerald-100/80"
+                            className="h-8 rounded border border-emerald-500/35 bg-emerald-500/12 px-2.5 text-xs font-medium text-emerald-300 hover:bg-emerald-500/20"
                           >
                             Resolve SUCCESS
                           </button>
                           <button
                             type="button"
                             onClick={() => void handleResolveManual(item.transferId, 'FAILED')}
-                            className="h-8 rounded-md border border-red-200 bg-[#FEF2F2] px-2.5 text-xs font-medium text-[#DC2626] hover:bg-red-100/80"
+                            className="h-8 rounded border border-red-500/35 bg-red-500/12 px-2.5 text-xs font-medium text-red-300 hover:bg-red-500/20"
                           >
                             Resolve FAILED
                           </button>

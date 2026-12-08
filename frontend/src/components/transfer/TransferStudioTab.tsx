@@ -1,10 +1,10 @@
 import { ClipboardCheck, Landmark, Radio, Wallet } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { listCoreAccounts } from '../../lib/api/coreApi';
+import type { ApprovalFormPreset, TransferFormPreset } from '../../lib/demoScenarios';
 import { sumAmountsVnd } from '../../lib/format';
 import type { SocketConnectionState } from '../../lib/ws/useNotificationSocket';
 import type { CoreAccountResponse, ProblemDetail } from '../../types/api';
-import type { ApprovalFormPreset, TransferFormPreset } from '../../lib/demoScenarios';
 import { CoreAccountsStrip } from './CoreAccountsStrip';
 import { LiveInboxPanel } from './LiveInboxPanel';
 import { MakerCheckerPanel } from './MakerCheckerPanel';
@@ -14,7 +14,7 @@ interface TransferStudioTabProps {
   actorId: string;
   transferPreset?: TransferFormPreset | null;
   approvalPreset?: ApprovalFormPreset | null;
-  onTransferCreated: (transferId: string) => void;
+  onTransferCreated: (transferId?: string) => void;
   onInspectXRay: (transferId: string) => void;
 }
 
@@ -52,9 +52,7 @@ export function TransferStudioTab({
 
   const handleTransferComplete = (transferId?: string) => {
     void loadAccounts();
-    if (transferId) {
-      onTransferCreated(transferId);
-    }
+    onTransferCreated(transferId);
   };
 
   const totalBalanceVnd =
@@ -64,87 +62,91 @@ export function TransferStudioTab({
 
   return (
     <div className="space-y-6">
-      {/* 4 Commercial KPI Cards */}
+      {/* 4 Telemetry KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-zinc-800/90 bg-[#111115] p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Total System Balance</span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-[#2563EB]">
-              <Wallet className="h-4 w-4" strokeWidth={1.75} />
+            <span className="text-xs font-medium text-zinc-400">Total System Liquidity</span>
+            <div className="flex h-7 w-7 items-center justify-center rounded-md border border-emerald-500/25 bg-emerald-500/10 text-emerald-400">
+              <Wallet className="h-3.5 w-3.5" strokeWidth={1.75} />
             </div>
           </div>
-          <div className="mt-3 font-mono text-xl font-semibold tracking-tight tabular-nums text-slate-900">
+          <div className="mt-2.5 font-mono text-xl font-semibold tracking-tight tabular-nums text-zinc-100">
             {totalBalanceVnd}
           </div>
-          <p className="mt-1 text-xs text-slate-500">Exact sum across all core ledger accounts</p>
+          <p className="mt-1 text-[11px] text-zinc-500">Conservation of money across Core ESB</p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-zinc-800/90 bg-[#111115] p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Active Accounts</span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#ECFDF5] text-[#059669]">
-              <Landmark className="h-4 w-4" strokeWidth={1.75} />
+            <span className="text-xs font-medium text-zinc-400">Active Ledger Vaults</span>
+            <div className="flex h-7 w-7 items-center justify-center rounded-md border border-zinc-800 bg-zinc-900 text-zinc-300">
+              <Landmark className="h-3.5 w-3.5" strokeWidth={1.75} />
             </div>
           </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="font-mono text-2xl font-semibold tabular-nums text-slate-900">
+          <div className="mt-2.5 flex items-baseline gap-2">
+            <span className="font-mono text-2xl font-semibold tabular-nums text-zinc-100">
               {activeAccountsCount}
             </span>
-            <span className="font-mono text-sm tabular-nums text-slate-400">
+            <span className="font-mono text-xs tabular-nums text-zinc-500">
               / {accounts.length} total
             </span>
           </div>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-[11px] text-zinc-500">
             {frozenAccountsCount > 0
-              ? `${frozenAccountsCount} account currently frozen`
+              ? `${frozenAccountsCount} account frozen`
               : 'All ledger accounts operational'}
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-zinc-800/90 bg-[#111115] p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Pending Approvals (&gt; 50M)</span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FFFBEB] text-[#D97706]">
-              <ClipboardCheck className="h-4 w-4" strokeWidth={1.75} />
+            <span className="text-xs font-medium text-zinc-400">Pending Approvals (&gt; 50M)</span>
+            <div className="flex h-7 w-7 items-center justify-center rounded-md border border-amber-500/25 bg-amber-500/10 text-amber-400">
+              <ClipboardCheck className="h-3.5 w-3.5" strokeWidth={1.75} />
             </div>
           </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="font-mono text-2xl font-semibold tabular-nums text-slate-900">
+          <div className="mt-2.5 flex items-baseline gap-2">
+            <span className="font-mono text-2xl font-semibold tabular-nums text-zinc-100">
               {pendingApprovalsCount}
             </span>
-            <span className="text-xs font-medium text-[#D97706]">
+            <span
+              className={`text-xs font-medium ${
+                pendingApprovalsCount > 0 ? 'text-amber-400' : 'text-emerald-400'
+              }`}
+            >
               {pendingApprovalsCount > 0 ? 'Awaiting Checker' : 'Queue clear'}
             </span>
           </div>
-          <p className="mt-1 text-xs text-slate-500">4-eyes Maker-Checker threshold: 50M VND</p>
+          <p className="mt-1 text-[11px] text-zinc-500">4-eyes Maker-Checker threshold: 50M VND</p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-zinc-800/90 bg-[#111115] p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Real-Time Connection</span>
+            <span className="text-xs font-medium text-zinc-400">STOMP Event Stream</span>
             <div
-              className={`flex h-8 w-8 items-center justify-center rounded-lg ${
+              className={`flex h-7 w-7 items-center justify-center rounded-md border ${
                 streamInfo.socketState === 'CONNECTED'
-                  ? 'bg-[#ECFDF5] text-[#059669]'
+                  ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-400'
                   : streamInfo.socketState === 'RECONNECTING'
-                    ? 'bg-[#FFFBEB] text-[#D97706]'
-                    : 'bg-[#FEF2F2] text-[#DC2626]'
+                    ? 'border-amber-500/25 bg-amber-500/10 text-amber-400'
+                    : 'border-red-500/25 bg-red-500/10 text-red-400'
               }`}
             >
-              <Radio className="h-4 w-4" strokeWidth={1.75} />
+              <Radio className="h-3.5 w-3.5" strokeWidth={1.75} />
             </div>
           </div>
-          <div className="mt-3 flex items-center gap-2">
+          <div className="mt-2.5 flex items-center gap-2">
             <span
               className={`h-2 w-2 rounded-full ${
                 streamInfo.socketState === 'CONNECTED'
-                  ? 'bg-emerald-500'
+                  ? 'bg-emerald-400'
                   : streamInfo.socketState === 'RECONNECTING'
-                    ? 'bg-amber-500'
-                    : 'bg-red-500'
+                    ? 'bg-amber-400'
+                    : 'bg-red-400'
               }`}
             />
-            <span className="text-xl font-semibold text-slate-900">
+            <span className="text-xl font-semibold text-zinc-100">
               {streamInfo.socketState === 'CONNECTED'
                 ? 'Connected'
                 : streamInfo.socketState === 'RECONNECTING'
@@ -152,8 +154,8 @@ export function TransferStudioTab({
                   : 'Disconnected'}
             </span>
           </div>
-          <p className="mt-1 text-xs text-slate-500">
-            WebSocket STOMP · <span className="font-mono tabular-nums">{streamInfo.unreadCount}</span> unread
+          <p className="mt-1 text-[11px] text-zinc-500">
+            WebSocket WSS · <span className="font-mono tabular-nums">{streamInfo.unreadCount}</span> unread
           </p>
         </div>
       </div>

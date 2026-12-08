@@ -1,9 +1,9 @@
 import { Flame, RotateCcw, Sliders } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { getChaosConfig, updateChaosConfig } from '../../lib/api/coreApi';
+import type { ChaosFormPreset } from '../../lib/demoScenarios';
 import { formatDateTime } from '../../lib/format';
 import type { ChaosConfigResponse, ChaosMode, ProblemDetail } from '../../types/api';
-import type { ChaosFormPreset } from '../../lib/demoScenarios';
 import { ProblemBanner } from '../shared/ProblemBanner';
 import { StatusBadge } from '../shared/StatusBadge';
 
@@ -21,28 +21,28 @@ const MODE_OPTIONS: ModeOption[] = [
     title: 'Normal Operation',
     description: 'Healthy ACID ledger commit with 0 ms artificial delay.',
     defaultDelayMs: 0,
-    activeStyle: 'border-emerald-300 bg-[#ECFDF5] ring-1 ring-emerald-200',
+    activeStyle: 'border-emerald-500/45 bg-emerald-500/10 ring-1 ring-emerald-500/20',
   },
   {
     mode: 'HIGH_LATENCY',
     title: 'High Latency',
     description: 'Delays before DB commit to verify HikariCP connection pool isolation.',
     defaultDelayMs: 1500,
-    activeStyle: 'border-amber-300 bg-[#FFFBEB] ring-1 ring-amber-200',
+    activeStyle: 'border-amber-500/45 bg-amber-500/10 ring-1 ring-amber-500/20',
   },
   {
     mode: 'TIMEOUT_AFTER_DEBIT',
     title: 'Timeout After Debit',
     description: 'Commits core debit first, then sleeps (>3000 ms forces 202 PENDING_VERIFY).',
     defaultDelayMs: 5000,
-    activeStyle: 'border-amber-300 bg-[#FFFBEB] ring-1 ring-amber-200',
+    activeStyle: 'border-amber-500/45 bg-amber-500/10 ring-1 ring-amber-500/20',
   },
   {
     mode: 'CORE_DOWN',
     title: 'Core Banking Down',
     description: 'Immediate 503 unavailable with zero DB writes; trips Circuit Breaker OPEN.',
     defaultDelayMs: 0,
-    activeStyle: 'border-red-300 bg-[#FEF2F2] ring-1 ring-red-200',
+    activeStyle: 'border-red-500/45 bg-red-500/10 ring-1 ring-red-500/20',
   },
 ];
 
@@ -103,33 +103,33 @@ export function ChaosControlPanel({ scenarioPreset }: ChaosControlPanelProps) {
   };
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-4">
+    <section className="rounded-xl border border-zinc-800/90 bg-[#111115]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 px-5 py-3.5">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FFFBEB] text-[#D97706]">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-amber-500/25 bg-amber-500/10 text-amber-400">
             <Flame className="h-4 w-4" strokeWidth={1.75} />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-semibold text-slate-900">Fault Injection Control</h2>
-              <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-slate-500">
+              <h2 className="text-sm font-semibold text-zinc-100">Fault Injection Control</h2>
+              <span className="rounded border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-[11px] text-zinc-400">
                 POST /chaos/config
               </span>
             </div>
-            <p className="text-xs text-slate-500">Simulate downstream Core ESB latency and outages</p>
+            <p className="text-xs text-zinc-400">Simulate downstream Core ESB latency and outages</p>
           </div>
         </div>
         {current && (
           <div className="flex items-center gap-2">
             <StatusBadge status={current.mode} />
-            <span className="font-mono text-xs tabular-nums text-slate-500">
+            <span className="font-mono text-xs tabular-nums text-zinc-400">
               {current.delayMs} ms
             </span>
           </div>
         )}
       </div>
 
-      <div className="space-y-5 p-6">
+      <div className="space-y-5 p-5">
         {problem && <ProblemBanner problem={problem} onDismiss={() => setProblem(null)} />}
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -143,23 +143,23 @@ export function ChaosControlPanel({ scenarioPreset }: ChaosControlPanelProps) {
                 className={`flex flex-col items-start gap-1.5 rounded-xl border p-4 text-left transition-colors duration-150 ${
                   active
                     ? opt.activeStyle
-                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70'
+                    : 'border-zinc-800 bg-zinc-950/60 hover:border-zinc-700 hover:bg-zinc-900/70'
                 }`}
               >
                 <div className="flex w-full items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-slate-900">{opt.title}</span>
-                  <span className="font-mono text-[11px] text-slate-500">{opt.mode}</span>
+                  <span className="text-sm font-semibold text-zinc-100">{opt.title}</span>
+                  <span className="font-mono text-[11px] text-zinc-400">{opt.mode}</span>
                 </div>
-                <p className="text-xs leading-relaxed text-slate-600">{opt.description}</p>
+                <p className="text-xs leading-relaxed text-zinc-400">{opt.description}</p>
               </button>
             );
           })}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/80 px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-800/90 bg-zinc-950/70 px-4 py-3">
           <div className="flex items-center gap-2.5">
-            <Sliders className="h-4 w-4 text-slate-400" strokeWidth={1.75} />
-            <label htmlFor="chaos-delay-ms" className="text-xs font-medium text-slate-700">
+            <Sliders className="h-4 w-4 text-zinc-400" strokeWidth={1.75} />
+            <label htmlFor="chaos-delay-ms" className="text-xs font-medium text-zinc-300">
               Artificial Delay (ms)
             </label>
             <input
@@ -170,7 +170,7 @@ export function ChaosControlPanel({ scenarioPreset }: ChaosControlPanelProps) {
               step={100}
               value={delayMs}
               onChange={(e) => setDelayMs(Number(e.target.value) || 0)}
-              className="h-9 w-28 rounded-lg border border-slate-200 bg-white px-3 text-right font-mono text-xs font-medium tabular-nums text-slate-900"
+              className="h-9 w-28 rounded-lg border border-zinc-800 bg-zinc-900 px-3 text-right font-mono text-xs font-medium tabular-nums text-zinc-100"
             />
           </div>
 
@@ -180,10 +180,10 @@ export function ChaosControlPanel({ scenarioPreset }: ChaosControlPanelProps) {
                 key={preset}
                 type="button"
                 onClick={() => setDelayMs(preset)}
-                className={`rounded-md border px-2.5 py-1 font-mono text-xs tabular-nums transition-colors duration-150 ${
+                className={`rounded border px-2.5 py-1 font-mono text-xs tabular-nums transition-colors duration-150 ${
                   delayMs === preset
-                    ? 'border-[#2563EB] bg-blue-50 font-medium text-[#2563EB]'
-                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                    ? 'border-emerald-500/40 bg-emerald-500/12 font-medium text-emerald-300'
+                    : 'border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
                 }`}
               >
                 {preset} ms
@@ -198,7 +198,7 @@ export function ChaosControlPanel({ scenarioPreset }: ChaosControlPanelProps) {
               type="button"
               disabled={saving}
               onClick={() => void handleApply(selectedMode, delayMs)}
-              className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#2563EB] px-4 text-sm font-medium text-white shadow-sm transition-colors duration-150 hover:bg-blue-700 active:scale-[0.99] disabled:opacity-50"
+              className="inline-flex h-10 items-center gap-2 rounded-lg bg-emerald-500 px-4 text-sm font-semibold text-zinc-950 transition-colors duration-150 hover:bg-emerald-400 active:scale-[0.99] disabled:opacity-50"
             >
               <span>{saving ? 'Applying...' : `Apply ${selectedMode}`}</span>
             </button>
@@ -207,15 +207,15 @@ export function ChaosControlPanel({ scenarioPreset }: ChaosControlPanelProps) {
               type="button"
               disabled={saving}
               onClick={() => void handleApply('NORMAL', 0)}
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-emerald-200 bg-[#ECFDF5] px-4 text-sm font-medium text-[#059669] transition-colors duration-150 hover:bg-emerald-100/80 active:scale-[0.99] disabled:opacity-50"
+              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-4 text-sm font-medium text-zinc-200 transition-colors duration-150 hover:border-zinc-700 hover:bg-zinc-800 active:scale-[0.99] disabled:opacity-50"
             >
-              <RotateCcw className="h-4 w-4" strokeWidth={1.75} />
+              <RotateCcw className="h-4 w-4 text-emerald-400" strokeWidth={1.75} />
               <span>Reset to Normal</span>
             </button>
           </div>
 
           {current && (
-            <span className="font-mono text-xs tabular-nums text-slate-400">
+            <span className="font-mono text-xs tabular-nums text-zinc-500">
               Updated {formatDateTime(current.updatedAt)}
             </span>
           )}

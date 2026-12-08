@@ -80,8 +80,8 @@ export function ServiceHealthBar({ onChaosClick }: ServiceHealthBarProps) {
           onClick={onChaosClick}
           className={`flex w-full items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs font-medium transition-colors duration-150 ${
             isCoreDown
-              ? 'border-red-200 bg-[#FEF2F2] text-[#DC2626] hover:bg-red-100/70'
-              : 'border-amber-200 bg-[#FFFBEB] text-[#D97706] hover:bg-amber-100/70'
+              ? 'border-red-500/35 bg-red-500/12 text-red-300 hover:bg-red-500/20'
+              : 'border-amber-500/35 bg-amber-500/12 text-amber-300 hover:bg-amber-500/20'
           }`}
           title="Click to open Chaos & Resilience controls"
         >
@@ -98,15 +98,15 @@ export function ServiceHealthBar({ onChaosClick }: ServiceHealthBarProps) {
       )}
 
       <div
-        className="rounded-xl border border-slate-200 bg-slate-50/80 p-3"
+        className="rounded-lg border border-zinc-800/90 bg-zinc-950/70 p-3"
         aria-label="Microservices status"
       >
         <div className="mb-2 flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-zinc-400">
             <Server className="h-3 w-3" strokeWidth={1.75} />
-            Services
+            Cluster Mesh
           </span>
-          <span className="font-mono text-[11px] font-medium tabular-nums text-slate-500">
+          <span className="font-mono text-[11px] font-medium tabular-nums text-emerald-400">
             {upCount}/4 UP
           </span>
         </div>
@@ -116,21 +116,21 @@ export function ServiceHealthBar({ onChaosClick }: ServiceHealthBarProps) {
             const st = health[svc.key] ?? 'CHECKING';
             const dotColor =
               st === 'UP'
-                ? 'bg-emerald-500'
+                ? 'bg-emerald-400'
                 : st === 'DOWN'
-                  ? 'bg-red-500'
-                  : 'bg-slate-400';
+                  ? 'bg-red-400'
+                  : 'bg-zinc-500';
             return (
               <div
                 key={svc.key}
                 title={`${svc.label} (:${svc.port}) — ${st}`}
-                className="flex items-center justify-between rounded-md border border-slate-200/80 bg-white px-2 py-1"
+                className="flex items-center justify-between rounded border border-zinc-800/80 bg-[#141419] px-2 py-1"
               >
-                <span className="inline-flex items-center gap-1.5 truncate text-[11px] font-medium text-slate-700">
+                <span className="inline-flex items-center gap-1.5 truncate text-[11px] font-medium text-zinc-200">
                   <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotColor}`} />
                   <span className="truncate">{svc.label}</span>
                 </span>
-                <span className="font-mono text-[10px] tabular-nums text-slate-400">
+                <span className="font-mono text-[10px] tabular-nums text-zinc-500">
                   {svc.port}
                 </span>
               </div>

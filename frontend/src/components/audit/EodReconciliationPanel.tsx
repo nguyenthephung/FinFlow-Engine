@@ -103,34 +103,34 @@ export function EodReconciliationPanel({ onInspectXRay }: EodReconciliationPanel
   };
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-4">
+    <section className="rounded-xl border border-zinc-800/90 bg-[#111115]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 px-5 py-3.5">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-300">
             <Scale className="h-4 w-4" strokeWidth={1.75} />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-semibold text-slate-900">End-of-Day Reconciliation (T+0)</h2>
-              <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-slate-500">
+              <h2 className="text-sm font-semibold text-zinc-100">End-of-Day Reconciliation (T+0)</h2>
+              <span className="rounded border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-[11px] text-zinc-400">
                 POST /api/v1/reconciliation/eod
               </span>
             </div>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-zinc-400">
               Cross-checks daily Payment ledger records against Core ESB statements
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5">
-            <Calendar className="h-3.5 w-3.5 text-slate-400" strokeWidth={1.75} />
+          <div className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5">
+            <Calendar className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />
             <input
               type="date"
               aria-label="Reconciliation date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="bg-transparent font-mono text-xs tabular-nums text-slate-700 focus:outline-none"
+              className="bg-transparent font-mono text-xs tabular-nums text-zinc-200 focus:outline-none"
             />
           </div>
 
@@ -138,7 +138,7 @@ export function EodReconciliationPanel({ onInspectXRay }: EodReconciliationPanel
             aria-label="Filter exception status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as ReconExceptionStatus | 'ALL')}
-            className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700"
+            className="h-9 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 text-xs font-medium text-zinc-200"
           >
             {STATUS_OPTIONS.map((s) => (
               <option key={s} value={s}>
@@ -151,7 +151,7 @@ export function EodReconciliationPanel({ onInspectXRay }: EodReconciliationPanel
             aria-label="Filter exception type"
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value as ReconExceptionType | 'ALL')}
-            className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700"
+            className="h-9 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 text-xs font-medium text-zinc-200"
           >
             {TYPE_OPTIONS.map((t) => (
               <option key={t} value={t}>
@@ -165,17 +165,17 @@ export function EodReconciliationPanel({ onInspectXRay }: EodReconciliationPanel
             aria-label="Reconciliation operator ID"
             value={operatorId}
             onChange={(e) => setOperatorId(e.target.value)}
-            className="h-9 w-28 rounded-lg border border-slate-200 bg-white px-2.5 font-mono text-xs text-slate-700"
+            className="h-9 w-28 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 font-mono text-xs text-zinc-200"
           />
 
           <button
             type="button"
             onClick={() => void loadExceptions()}
             disabled={loading}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3 text-xs font-medium text-zinc-200 hover:border-zinc-700"
           >
             <RefreshCw
-              className={`h-3.5 w-3.5 text-slate-500 ${loading ? 'animate-spin' : ''}`}
+              className={`h-3.5 w-3.5 text-zinc-400 ${loading ? 'animate-spin' : ''}`}
               strokeWidth={1.75}
             />
             <span>Refresh</span>
@@ -185,61 +185,61 @@ export function EodReconciliationPanel({ onInspectXRay }: EodReconciliationPanel
             type="button"
             onClick={() => void handleRunEod()}
             disabled={runningEod}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-medium text-white shadow-sm transition-colors duration-150 hover:bg-blue-700 active:scale-[0.99] disabled:opacity-50"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-500 px-4 text-xs font-semibold text-zinc-950 transition-colors duration-150 hover:bg-emerald-400 active:scale-[0.99] disabled:opacity-50"
           >
-            <Play className="h-3.5 w-3.5" strokeWidth={1.75} />
-            <span>{runningEod ? 'Running EOD...' : 'Trigger EOD Reconciliation'}</span>
+            <Play className="h-3.5 w-3.5" strokeWidth={2} />
+            <span>{runningEod ? 'Running EOD...' : 'Run EOD Reconciliation'}</span>
           </button>
         </div>
       </div>
 
-      <div className="space-y-4 p-6">
+      <div className="space-y-4 p-5">
         {problem && <ProblemBanner problem={problem} onDismiss={() => setProblem(null)} />}
 
         {/* Last EOD Run Summary Strip */}
         {summary && (
-          <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-4 font-mono text-xs tabular-nums sm:grid-cols-6">
+          <div className="grid grid-cols-2 gap-3 rounded-xl border border-zinc-800 bg-zinc-950/70 p-4 font-mono text-xs tabular-nums sm:grid-cols-6">
             <div>
-              <div className="font-sans text-xs text-slate-500">Recon Date</div>
-              <div className="mt-1 font-semibold text-slate-900">{summary.reconDate}</div>
+              <div className="font-sans text-xs text-zinc-500">Recon Date</div>
+              <div className="mt-1 font-semibold text-zinc-100">{summary.reconDate}</div>
             </div>
             <div>
-              <div className="font-sans text-xs text-slate-500">Payment Checked</div>
-              <div className="mt-1 font-semibold text-slate-900">
+              <div className="font-sans text-xs text-zinc-500">Payment Checked</div>
+              <div className="mt-1 font-semibold text-zinc-100">
                 {summary.paymentTransfersChecked}
               </div>
             </div>
             <div>
-              <div className="font-sans text-xs text-slate-500">Core Checked</div>
-              <div className="mt-1 font-semibold text-slate-900">{summary.coreEntriesChecked}</div>
+              <div className="font-sans text-xs text-zinc-500">Core Checked</div>
+              <div className="mt-1 font-semibold text-zinc-100">{summary.coreEntriesChecked}</div>
             </div>
             <div>
-              <div className="font-sans text-xs text-slate-500">Matched</div>
-              <div className="mt-1 font-semibold text-[#059669]">{summary.matchedCount}</div>
+              <div className="font-sans text-xs text-zinc-500">Matched</div>
+              <div className="mt-1 font-semibold text-emerald-400">{summary.matchedCount}</div>
             </div>
             <div>
-              <div className="font-sans text-xs text-slate-500">Exceptions</div>
+              <div className="font-sans text-xs text-zinc-500">Exceptions</div>
               <div
                 className={`mt-1 font-semibold ${
-                  summary.exceptionsDetected > 0 ? 'text-[#D97706]' : 'text-[#059669]'
+                  summary.exceptionsDetected > 0 ? 'text-amber-400' : 'text-emerald-400'
                 }`}
               >
                 {summary.exceptionsDetected} ({summary.newExceptionsRecorded} new)
               </div>
             </div>
             <div className="text-right">
-              <div className="font-sans text-xs text-slate-500">Executed At</div>
-              <div className="mt-1 text-slate-500">{formatDateTime(summary.executedAt)}</div>
+              <div className="font-sans text-xs text-zinc-500">Executed At</div>
+              <div className="mt-1 text-zinc-400">{formatDateTime(summary.executedAt)}</div>
             </div>
           </div>
         )}
 
         {/* recon_exception Table */}
-        <div className="overflow-hidden rounded-xl border border-slate-200">
+        <div className="overflow-hidden rounded-xl border border-zinc-800">
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/70 text-slate-500">
+                <tr className="border-b border-zinc-800/80 bg-zinc-950/60 text-zinc-400">
                   <th className="px-4 py-3 font-medium">Exception ID</th>
                   <th className="px-4 py-3 font-medium">Date</th>
                   <th className="px-4 py-3 font-medium">Transfer ID</th>
@@ -250,18 +250,18 @@ export function EodReconciliationPanel({ onInspectXRay }: EodReconciliationPanel
                   <th className="px-4 py-3 font-medium">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-zinc-800/70">
                 {exceptions.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="px-6 py-10 text-center">
                       <div className="mx-auto flex max-w-xs flex-col items-center gap-2">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#ECFDF5] text-[#059669]">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full border border-emerald-500/25 bg-emerald-500/10 text-emerald-400">
                           <CheckCircle2 className="h-5 w-5" strokeWidth={1.75} />
                         </div>
-                        <p className="text-sm font-medium text-slate-700">
+                        <p className="text-sm font-medium text-zinc-200">
                           No reconciliation exceptions
                         </p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-zinc-500">
                           All payment records match Core ESB statements for the selected filters.
                         </p>
                       </div>
@@ -271,12 +271,12 @@ export function EodReconciliationPanel({ onInspectXRay }: EodReconciliationPanel
                   exceptions.map((ex) => (
                     <tr
                       key={ex.id}
-                      className="transition-colors duration-150 hover:bg-slate-50/80"
+                      className="transition-colors duration-150 hover:bg-zinc-900/60"
                     >
                       <td className="px-4 py-3">
                         <CopyableId value={ex.id} label="exceptionId" />
                       </td>
-                      <td className="px-4 py-3 font-mono tabular-nums text-slate-600">
+                      <td className="px-4 py-3 font-mono tabular-nums text-zinc-400">
                         {ex.reconDate}
                       </td>
                       <td className="px-4 py-3">
@@ -285,7 +285,7 @@ export function EodReconciliationPanel({ onInspectXRay }: EodReconciliationPanel
                           <button
                             type="button"
                             onClick={() => onInspectXRay(ex.transferId)}
-                            className="inline-flex items-center gap-0.5 font-medium text-[#2563EB] hover:underline"
+                            className="inline-flex items-center gap-0.5 font-medium text-emerald-400 hover:underline"
                           >
                             <span>X-Ray</span>
                             <ArrowRight className="h-3 w-3" strokeWidth={1.75} />
@@ -295,10 +295,10 @@ export function EodReconciliationPanel({ onInspectXRay }: EodReconciliationPanel
                       <td className="px-4 py-3">
                         <StatusBadge status={ex.type} />
                       </td>
-                      <td className="px-4 py-3 text-right font-mono font-medium tabular-nums text-slate-800">
+                      <td className="px-4 py-3 text-right font-mono font-medium tabular-nums text-zinc-200">
                         {formatVnd(ex.ourAmount)}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono font-medium tabular-nums text-slate-800">
+                      <td className="px-4 py-3 text-right font-mono font-medium tabular-nums text-zinc-200">
                         {formatVnd(ex.coreAmount)}
                       </td>
                       <td className="px-4 py-3">
@@ -306,7 +306,7 @@ export function EodReconciliationPanel({ onInspectXRay }: EodReconciliationPanel
                       </td>
                       <td className="px-4 py-3">
                         {ex.status === 'RESOLVED' ? (
-                          <span className="text-slate-500">{ex.resolutionNote ?? 'Resolved'}</span>
+                          <span className="text-zinc-500">{ex.resolutionNote ?? 'Resolved'}</span>
                         ) : (
                           <div className="flex flex-wrap items-center gap-1.5">
                             <input
@@ -316,13 +316,13 @@ export function EodReconciliationPanel({ onInspectXRay }: EodReconciliationPanel
                               onChange={(e) =>
                                 setNoteMap((m) => ({ ...m, [ex.id]: e.target.value }))
                               }
-                              className="h-8 w-36 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-800"
+                              className="h-8 w-36 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 text-xs text-zinc-100"
                             />
                             {ex.status === 'OPEN' && (
                               <button
                                 type="button"
                                 onClick={() => void handleTransition(ex.id, 'INVESTIGATING')}
-                                className="h-8 rounded-md border border-amber-200 bg-[#FFFBEB] px-2.5 text-xs font-medium text-[#D97706] hover:bg-amber-100/80"
+                                className="h-8 rounded border border-amber-500/35 bg-amber-500/12 px-2.5 text-xs font-medium text-amber-300 hover:bg-amber-500/20"
                               >
                                 Investigate
                               </button>
@@ -330,7 +330,7 @@ export function EodReconciliationPanel({ onInspectXRay }: EodReconciliationPanel
                             <button
                               type="button"
                               onClick={() => void handleTransition(ex.id, 'RESOLVED')}
-                              className="h-8 rounded-md border border-emerald-200 bg-[#ECFDF5] px-2.5 text-xs font-medium text-[#059669] hover:bg-emerald-100/80"
+                              className="h-8 rounded border border-emerald-500/35 bg-emerald-500/12 px-2.5 text-xs font-medium text-emerald-300 hover:bg-emerald-500/20"
                             >
                               Resolve
                             </button>

@@ -377,3 +377,18 @@ produced, what the human reviewed/changed, and how it was verified. This log is 
 - **Verification:**
   - `cd frontend && npm run lint && npm run typecheck && npm run build` → **0 errors**.
   - `docker compose -f docker-compose.prod.yml --env-file .env.example config --quiet` (default & `--profile observability`) → **VALID**.
+
+
+---
+
+### 2026-12-08 — Frontend Full Redesign — Obsidian Spatial Dark + WebGL 3D Live Topology + Custom 3D Brand Favicon
+- **Agent / model:** Google Antigravity (Gemini)
+- **Prompt / goal:** Fix Caddy CORS preflight/Origin issue (`infra/caddy/Caddyfile`), generate and wire a custom FinFlow 3D brand favicon + sidebar emblem, and redesign the entire `frontend/` UI into an Obsidian Spatial Dark experience featuring an interactive Three.js 3D Live Two-Plane Topology and 3D perspective tactile account vault cards while preserving 100% of API/STOMP functionality, `tabular-nums`, and 1-click Copy identifiers.
+- **AI output:**
+  - `infra/caddy/Caddyfile`: fixed `OPTIONS` preflight handling in its own sibling `handle @preflight` block (`204`) and stripped upstream `Origin` (`header_up -Origin`) after Caddy CORS enforcement so Spring MVC `DefaultCorsProcessor` does not reject cross-origin Vercel requests with `403`.
+  - `frontend/public/finflow-icon.png`, `frontend/public/favicon-32x32.png`, `frontend/public/favicon.svg`, `frontend/index.html`: generated custom 3D isometric titanium/emerald Two-Plane emblem and wired browser tab favicons + Apple touch icon + sidebar header mark.
+  - `frontend/src/components/spatial/Architecture3DStage.tsx`: WebGL Three.js real-time 3D Isometric Two-Plane Architecture stage (`Redis Lock`, `payment-service`, `mock-core-esb`, `Kafka KRaft`, `notification-service`, `audit-service`) driven by live `/chaos/config` and `/api/v1/resilience/status` telemetry, featuring animated packet flows, pointer-responsive camera parallax, and a 3D red Circuit Breaker shield that deflects packets fail-fast when `CORE_DOWN` / `OPEN`.
+  - `frontend/src/components/transfer/CoreAccountsStrip.tsx` & all 4 tabs (`App.tsx`, `TransferStudioTab`, `TransferFormPanel`, `LiveInboxPanel`, `MakerCheckerPanel`, `ChaosControlPanel`, `CircuitBreakerPanel`, `RecoveryOpsPanel`, `TransactionXRayTab`, `AuditVerifierPanel`, `EodReconciliationPanel`, and shared primitives): cohesive `#09090b` / `#111115` Obsidian Dark theme with 1px zinc hairlines, strict semantic emerald/amber/red signals, and 3D perspective tilt Vault Cards (`SpatialVaultCard`) with table toggle.
+- **Verification:**
+  - `grep` audit → zero leftover light-mode classes in `frontend/src/`.
+  - `cd frontend && npm run lint && npm run typecheck && npm run build` → **0 errors**.

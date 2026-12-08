@@ -18,12 +18,12 @@ interface StatusSpec {
 }
 
 const TONE_CLASSES: Record<Tone, string> = {
-  emerald: 'bg-[#ECFDF5] text-[#059669] border-emerald-200',
-  amber: 'bg-[#FFFBEB] text-[#D97706] border-amber-200',
-  red: 'bg-[#FEF2F2] text-[#DC2626] border-red-200',
-  slate: 'bg-slate-100 text-slate-700 border-slate-200',
-  sky: 'bg-sky-50 text-sky-700 border-sky-200',
-  violet: 'bg-violet-50 text-violet-700 border-violet-200',
+  emerald: 'bg-emerald-500/12 text-emerald-400 border-emerald-500/30',
+  amber: 'bg-amber-500/12 text-amber-400 border-amber-500/30',
+  red: 'bg-red-500/12 text-red-400 border-red-500/30',
+  slate: 'bg-zinc-800/80 text-zinc-300 border-zinc-700/70',
+  sky: 'bg-sky-500/12 text-sky-400 border-sky-500/30',
+  violet: 'bg-zinc-800/80 text-violet-300 border-violet-500/30',
 };
 
 function resolveStatusSpec(raw: string): StatusSpec {
@@ -129,7 +129,7 @@ export function StatusBadge({
 
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium leading-tight ${TONE_CLASSES[tone]} ${className}`}
+      className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[11px] font-medium leading-tight ${TONE_CLASSES[tone]} ${className}`}
     >
       {icon}
       <span>{label ?? status}</span>

@@ -79,58 +79,58 @@ export function LiveInboxPanel({
   };
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-6 py-4">
+    <section className="rounded-xl border border-zinc-800/90 bg-[#111115]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 px-5 py-3.5">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-sky-400">
             <Bell className="h-4 w-4" strokeWidth={1.75} />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-semibold text-slate-900">Live Notification Inbox</h2>
+              <h2 className="text-sm font-semibold text-zinc-100">Live Notification Inbox</h2>
               {unreadCount > 0 && (
-                <span className="rounded-full bg-blue-50 px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-[#2563EB]">
+                <span className="rounded border border-emerald-500/30 bg-emerald-500/12 px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-emerald-300">
                   {unreadCount} unread
                 </span>
               )}
             </div>
-            <p className="text-xs text-slate-500">
-              Real-time STOMP stream for <span className="font-mono text-slate-700">{userId}</span>
+            <p className="text-xs text-zinc-400">
+              Real-time STOMP stream for <span className="font-mono text-zinc-200">{userId}</span>
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${
+            className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-0.5 font-mono text-[11px] font-medium ${
               socketState === 'CONNECTED'
-                ? 'border-emerald-200 bg-[#ECFDF5] text-[#059669]'
+                ? 'border-emerald-500/30 bg-emerald-500/12 text-emerald-400'
                 : socketState === 'RECONNECTING'
-                  ? 'border-amber-200 bg-[#FFFBEB] text-[#D97706]'
-                  : 'border-red-200 bg-[#FEF2F2] text-[#DC2626]'
+                  ? 'border-amber-500/30 bg-amber-500/12 text-amber-400'
+                  : 'border-red-500/30 bg-red-500/12 text-red-400'
             }`}
           >
             <span
               className={`h-1.5 w-1.5 rounded-full ${
                 socketState === 'CONNECTED'
-                  ? 'bg-emerald-500'
+                  ? 'bg-emerald-400'
                   : socketState === 'RECONNECTING'
-                    ? 'bg-amber-500'
-                    : 'bg-red-500'
+                    ? 'bg-amber-400'
+                    : 'bg-red-400'
               }`}
             />
             {socketState === 'CONNECTED'
-              ? 'Live'
+              ? 'WS LIVE'
               : socketState === 'RECONNECTING'
-                ? 'Reconnecting'
-                : 'Offline'}
+                ? 'RECONNECTING'
+                : 'OFFLINE'}
           </span>
           <button
             type="button"
             onClick={() => void loadInbox()}
             disabled={loading}
             aria-label="Refresh notifications"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors duration-150 hover:bg-slate-50 hover:text-slate-700"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-400 transition-colors duration-150 hover:border-zinc-700 hover:text-zinc-100"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} strokeWidth={1.75} />
           </button>
@@ -138,22 +138,22 @@ export function LiveInboxPanel({
       </div>
 
       {error && (
-        <div className="px-6 pt-4">
+        <div className="px-5 pt-4">
           <ProblemBanner problem={error} />
         </div>
       )}
 
-      <div className="max-h-80 divide-y divide-slate-100 overflow-y-auto">
+      <div className="max-h-80 divide-y divide-zinc-800/70 overflow-y-auto">
         {items.length === 0 ? (
           <div className="px-6 py-10 text-center">
             <div className="mx-auto flex max-w-xs flex-col items-center gap-2">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-zinc-800 bg-zinc-900 text-zinc-500">
                 <Inbox className="h-5 w-5" strokeWidth={1.5} />
               </div>
-              <p className="text-sm font-medium text-slate-700">Inbox is empty</p>
-              <p className="text-xs text-slate-500">
+              <p className="text-sm font-medium text-zinc-300">Inbox is empty</p>
+              <p className="text-xs text-zinc-500">
                 Submit a transfer on the left to watch real-time settlement notifications stream in for{' '}
-                <span className="font-mono text-slate-700">{userId}</span>.
+                <span className="font-mono text-zinc-300">{userId}</span>.
               </p>
             </div>
           </div>
@@ -163,8 +163,8 @@ export function LiveInboxPanel({
             return (
               <div
                 key={item.id}
-                className={`space-y-2 px-6 py-3.5 text-sm transition-colors duration-150 hover:bg-slate-50/90 ${
-                  isUnread ? 'bg-blue-50/35' : ''
+                className={`space-y-2 px-5 py-3.5 text-sm transition-colors duration-150 hover:bg-zinc-900/60 ${
+                  isUnread ? 'bg-emerald-500/[0.04]' : ''
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -180,14 +180,14 @@ export function LiveInboxPanel({
                             : 'amber'
                       }
                     />
-                    <span className="truncate font-medium text-slate-800">{item.title}</span>
+                    <span className="truncate font-medium text-zinc-100">{item.title}</span>
                   </div>
-                  <span className="shrink-0 font-mono text-xs tabular-nums text-slate-400">
+                  <span className="shrink-0 font-mono text-xs tabular-nums text-zinc-500">
                     {formatTimestamp(item.createdAt)}
                   </span>
                 </div>
 
-                <p className="text-xs leading-relaxed text-slate-600">{item.body}</p>
+                <p className="text-xs leading-relaxed text-zinc-400">{item.body}</p>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -200,7 +200,7 @@ export function LiveInboxPanel({
                       <button
                         type="button"
                         onClick={() => onInspectXRay(item.transferId)}
-                        className="inline-flex items-center gap-0.5 text-xs font-medium text-[#2563EB] hover:underline"
+                        className="inline-flex items-center gap-0.5 text-xs font-medium text-emerald-400 hover:underline"
                       >
                         <span>X-Ray</span>
                         <ArrowRight className="h-3 w-3" strokeWidth={1.75} />
@@ -210,7 +210,7 @@ export function LiveInboxPanel({
                       <button
                         type="button"
                         onClick={() => void handleMarkRead(item.id)}
-                        className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-600 transition-colors duration-150 hover:bg-slate-50 hover:text-slate-900"
+                        className="inline-flex items-center gap-1 rounded border border-zinc-800 bg-zinc-900 px-2 py-1 text-xs font-medium text-zinc-300 transition-colors duration-150 hover:border-zinc-700 hover:text-zinc-100"
                       >
                         <Check className="h-3 w-3" strokeWidth={1.75} />
                         <span>Mark read</span>

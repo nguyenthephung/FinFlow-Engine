@@ -75,9 +75,9 @@ export function ProblemBanner({
   const businessGuidance = getBusinessGuidance(httpStatus, problem.code);
   const isConflictOrWarning = httpStatus === 409 || httpStatus === 422;
   const containerClass = isConflictOrWarning
-    ? 'border-amber-200 bg-[#FFFBEB] text-amber-900'
-    : 'border-red-200 bg-[#FEF2F2] text-red-900';
-  const iconColor = isConflictOrWarning ? 'text-[#D97706]' : 'text-[#DC2626]';
+    ? 'border-amber-500/30 bg-amber-950/35 text-amber-200'
+    : 'border-red-500/30 bg-red-950/35 text-red-200';
+  const iconColor = isConflictOrWarning ? 'text-amber-400' : 'text-red-400';
 
   return (
     <div
@@ -93,7 +93,7 @@ export function ProblemBanner({
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             {httpStatus !== undefined && httpStatus > 0 && (
-              <span className="rounded bg-white/80 px-1.5 py-0.5 font-mono text-xs font-medium tabular-nums ring-1 ring-current/15">
+              <span className="rounded border border-white/15 bg-zinc-950/70 px-1.5 py-0.5 font-mono text-xs font-medium tabular-nums">
                 HTTP {httpStatus}
               </span>
             )}
@@ -104,7 +104,7 @@ export function ProblemBanner({
               <span className="font-medium">{problem.title}</span>
             )}
             {retryAfterSeconds !== null && retryAfterSeconds !== undefined && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-white px-2 py-0.5 font-mono text-xs tabular-nums text-[#DC2626]">
+              <span className="inline-flex items-center gap-1 rounded border border-red-500/30 bg-zinc-950/80 px-2 py-0.5 font-mono text-xs tabular-nums text-red-300">
                 <Clock className="h-3 w-3" strokeWidth={1.75} />
                 {countdown > 0 ? `Retry in ${countdown}s` : 'Ready to retry'}
               </span>
@@ -112,8 +112,8 @@ export function ProblemBanner({
           </div>
           {problem.detail && <p className="text-xs leading-relaxed opacity-90 break-words">{problem.detail}</p>}
           {businessGuidance && (
-            <p className="mt-1 flex items-start gap-1.5 rounded-md bg-white/75 px-2.5 py-1.5 text-xs leading-relaxed text-slate-700 ring-1 ring-black/5">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" strokeWidth={1.75} />
+            <p className="mt-1 flex items-start gap-1.5 rounded border border-zinc-800 bg-zinc-950/75 px-2.5 py-1.5 text-xs leading-relaxed text-zinc-300">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-zinc-400" strokeWidth={1.75} />
               <span>{businessGuidance}</span>
             </p>
           )}
@@ -134,7 +134,7 @@ export function ProblemBanner({
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss alert"
-          className="rounded-md p-1 opacity-60 transition-colors duration-150 hover:bg-black/5 hover:opacity-100"
+          className="rounded p-1 opacity-60 transition-colors duration-150 hover:bg-white/10 hover:opacity-100"
         >
           <X className="h-4 w-4" strokeWidth={1.75} />
         </button>

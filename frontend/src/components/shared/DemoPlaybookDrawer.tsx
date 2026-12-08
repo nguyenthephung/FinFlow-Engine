@@ -47,7 +47,7 @@ export function DemoPlaybookDrawer({
         type="button"
         aria-label="Close Demo Playbook"
         onClick={onClose}
-        className="fixed inset-0 bg-slate-900/30 transition-opacity duration-150"
+        className="fixed inset-0 bg-black/65 backdrop-blur-xs transition-opacity duration-150"
       />
 
       {/* Drawer Panel */}
@@ -55,18 +55,18 @@ export function DemoPlaybookDrawer({
         role="dialog"
         aria-modal="true"
         aria-label="Guided Demo Playbook"
-        className="relative z-10 flex h-full w-full max-w-lg flex-col border-l border-slate-200 bg-white shadow-xl"
+        className="relative z-10 flex h-full w-full max-w-lg flex-col border-l border-zinc-800 bg-[#111115]"
       >
-        <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-6 py-4">
+        <div className="flex items-center justify-between gap-3 border-b border-zinc-800 px-6 py-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-[#2563EB]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-500/25 bg-emerald-500/10 text-emerald-400">
               <BookOpen className="h-4 w-4" strokeWidth={1.75} />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">
+              <h2 className="text-sm font-semibold text-zinc-100">
                 Guided Demo Playbook ({DEMO_SCENARIOS.length} Scenarios)
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-zinc-400">
                 Pre-fills sample data and navigates to the right screen — you trigger every action
               </p>
             </div>
@@ -76,14 +76,14 @@ export function DemoPlaybookDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close playbook drawer"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors duration-150 hover:bg-slate-50 hover:text-slate-900"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-400 transition-colors duration-150 hover:border-zinc-700 hover:text-zinc-100"
           >
             <X className="h-4 w-4" strokeWidth={1.75} />
           </button>
         </div>
 
         {/* Category Filter Strip */}
-        <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-200 bg-white px-6 py-2.5">
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-zinc-800 bg-[#111115] px-6 py-2.5">
           {PLAYBOOK_CATEGORIES.map((cat) => {
             const count =
               cat.key === 'all'
@@ -95,10 +95,10 @@ export function DemoPlaybookDrawer({
                 key={cat.key}
                 type="button"
                 onClick={() => setSelectedCategory(cat.key)}
-                className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors duration-150 ${
+                className={`inline-flex items-center gap-1 rounded border px-2.5 py-1 text-xs font-medium transition-colors duration-150 ${
                   active
-                    ? 'border-[#2563EB] bg-blue-50 text-[#2563EB]'
-                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                    ? 'border-emerald-500/40 bg-emerald-500/12 text-emerald-300'
+                    : 'border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-zinc-700 hover:text-zinc-100'
                 }`}
               >
                 <span>{cat.label}</span>
@@ -108,7 +108,7 @@ export function DemoPlaybookDrawer({
           })}
         </div>
 
-        <div className="flex-1 space-y-4 overflow-y-auto bg-[#F8FAFC] p-6">
+        <div className="flex-1 space-y-4 overflow-y-auto bg-[#09090b] p-6">
           {visibleScenarios.map((scenario) => {
             const Icon = scenario.icon;
             const isActive = activeScenarioId === scenario.id;
@@ -116,37 +116,37 @@ export function DemoPlaybookDrawer({
             return (
               <article
                 key={scenario.id}
-                className={`rounded-xl border bg-white p-4 shadow-2xs transition-colors duration-150 ${
-                  isActive ? 'border-[#2563EB] ring-1 ring-blue-100' : 'border-slate-200'
+                className={`rounded-xl border bg-[#111115] p-4 transition-colors duration-150 ${
+                  isActive ? 'border-emerald-500/50 ring-1 ring-emerald-500/20' : 'border-zinc-800/90'
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-2.5">
-                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-300">
                       <Icon className="h-4 w-4" strokeWidth={1.75} />
                     </div>
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[11px] font-semibold text-[#2563EB]">
+                        <span className="font-mono text-[11px] font-semibold text-emerald-400">
                           SCENARIO {scenario.number}
                         </span>
-                        <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600">
+                        <span className="rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 font-mono text-[11px] text-zinc-400">
                           {scenario.businessRule}
                         </span>
                       </div>
-                      <h3 className="mt-1 text-sm font-semibold text-slate-900">
+                      <h3 className="mt-1 text-sm font-semibold text-zinc-100">
                         {scenario.title}
                       </h3>
                     </div>
                   </div>
                 </div>
 
-                <p className="mt-2 text-xs leading-relaxed text-slate-600">{scenario.summary}</p>
+                <p className="mt-2 text-xs leading-relaxed text-zinc-400">{scenario.summary}</p>
 
-                <ol className="mt-3 space-y-1.5 border-t border-slate-100 pt-3 text-xs text-slate-700">
+                <ol className="mt-3 space-y-1.5 border-t border-zinc-800/80 pt-3 text-xs text-zinc-300">
                   {scenario.steps.map((step, index) => (
                     <li key={index} className="flex items-start gap-2">
-                      <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-slate-100 font-mono text-[10px] font-semibold tabular-nums text-slate-600">
+                      <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-zinc-700 bg-zinc-900 font-mono text-[10px] font-semibold tabular-nums text-zinc-300">
                         {index + 1}
                       </span>
                       <span className="leading-relaxed">{step}</span>
@@ -154,9 +154,9 @@ export function DemoPlaybookDrawer({
                   ))}
                 </ol>
 
-                <div className="mt-3 flex items-start gap-2 rounded-lg border border-emerald-200 bg-[#ECFDF5] px-3 py-2 text-xs text-emerald-900">
+                <div className="mt-3 flex items-start gap-2 rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">
                   <CheckCircle2
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#059669]"
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400"
                     strokeWidth={1.75}
                   />
                   <span>
@@ -168,10 +168,10 @@ export function DemoPlaybookDrawer({
                   <button
                     type="button"
                     onClick={() => onSelectScenario(scenario)}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#2563EB] px-3.5 text-xs font-medium text-white shadow-2xs transition-colors duration-150 hover:bg-blue-700 active:scale-[0.99]"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 text-xs font-semibold text-zinc-950 transition-colors duration-150 hover:bg-emerald-400 active:scale-[0.99]"
                   >
                     <span>{isActive ? 'Reload Scenario' : 'Load Scenario'}</span>
-                    <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
                   </button>
                 </div>
               </article>

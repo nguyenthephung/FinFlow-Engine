@@ -9,6 +9,7 @@ import {
   submitApproval,
   updateApproval,
 } from '../../lib/api/paymentApi';
+import type { ApprovalFormPreset } from '../../lib/demoScenarios';
 import { formatVnd, maskAccount } from '../../lib/format';
 import type {
   ApprovalResponse,
@@ -17,7 +18,6 @@ import type {
   ProblemDetail,
 } from '../../types/api';
 import { CopyableId } from '../shared/CopyableId';
-import type { ApprovalFormPreset } from '../../lib/demoScenarios';
 import { ProblemBanner } from '../shared/ProblemBanner';
 import { StatusBadge } from '../shared/StatusBadge';
 
@@ -53,7 +53,6 @@ export function MakerCheckerPanel({
   const [problem, setProblem] = useState<ProblemDetail | null>(null);
   const [problemStatus, setProblemStatus] = useState<number | undefined>(undefined);
 
-  // Create draft form toggle
   const [showCreate, setShowCreate] = useState(false);
   const [draftFrom, setDraftFrom] = useState('1000000001');
   const [draftTo, setDraftTo] = useState('1000000002');
@@ -61,7 +60,6 @@ export function MakerCheckerPanel({
   const [draftDesc, setDraftDesc] = useState('High-value treasury settlement');
   const [submitImmediately, setSubmitImmediately] = useState(true);
 
-  // Inline decision reason / edit state
   const [decisionReason, setDecisionReason] = useState('Verified supporting invoice');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editAmount, setEditAmount] = useState('');
@@ -209,17 +207,17 @@ export function MakerCheckerPanel({
         ];
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-6 py-4">
+    <section className="rounded-xl border border-zinc-800/90 bg-[#111115]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 px-5 py-3.5">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-amber-500/25 bg-amber-500/10 text-amber-400">
             <ShieldCheck className="h-4 w-4" strokeWidth={1.75} />
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-slate-900">Approval Queue (&gt; 50M VND)</h2>
-            <p className="text-xs text-slate-500">
+            <h2 className="text-sm font-semibold text-zinc-100">Approval Queue (&gt; 50M VND)</h2>
+            <p className="text-xs text-zinc-400">
               Dual-control Maker-Checker · Acting as{' '}
-              <span className="font-mono font-medium text-slate-700">{actorId}</span>
+              <span className="font-mono font-medium text-zinc-200">{actorId}</span>
             </p>
           </div>
         </div>
@@ -228,7 +226,7 @@ export function MakerCheckerPanel({
           <button
             type="button"
             onClick={() => setShowCreate((v) => !v)}
-            className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#2563EB] px-3 text-xs font-medium text-white shadow-2xs transition-colors duration-150 hover:bg-blue-700"
+            className="inline-flex h-8 items-center gap-1 rounded-lg bg-emerald-500 px-3 text-xs font-semibold text-zinc-950 transition-colors duration-150 hover:bg-emerald-400"
           >
             <Plus className="h-3.5 w-3.5" strokeWidth={2} />
             <span>New Request</span>
@@ -238,7 +236,7 @@ export function MakerCheckerPanel({
             onClick={() => void loadApprovals()}
             disabled={loading}
             aria-label="Refresh approval queue"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors duration-150 hover:bg-slate-50 hover:text-slate-700"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-400 transition-colors duration-150 hover:border-zinc-700 hover:text-zinc-100"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} strokeWidth={1.75} />
           </button>
@@ -246,14 +244,14 @@ export function MakerCheckerPanel({
       </div>
 
       {/* Filter & Decision Reason Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-slate-50/60 px-6 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 bg-zinc-950/50 px-5 py-2.5">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-medium text-slate-500">Filter</span>
+          <span className="text-xs font-medium text-zinc-400">Filter</span>
           <select
             aria-label="Filter approvals by status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as ApprovalStatus | 'ALL')}
-            className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700"
+            className="h-8 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 text-xs font-medium text-zinc-200"
           >
             {STATUS_FILTERS.map((st) => (
               <option key={st} value={st}>
@@ -263,20 +261,20 @@ export function MakerCheckerPanel({
           </select>
         </div>
 
-        <div className="flex flex-1 items-center gap-2 min-w-[180px]">
-          <span className="shrink-0 text-xs text-slate-500">Note</span>
+        <div className="flex min-w-[180px] flex-1 items-center gap-2">
+          <span className="shrink-0 text-xs text-zinc-400">Note</span>
           <input
             type="text"
             value={decisionReason}
             onChange={(e) => setDecisionReason(e.target.value)}
             placeholder="Approval or rejection reason"
-            className="h-8 flex-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-800"
+            className="h-8 flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 text-xs text-zinc-100"
           />
         </div>
       </div>
 
       {problem && (
-        <div className="px-6 pt-4">
+        <div className="px-5 pt-4">
           <ProblemBanner
             problem={problem}
             status={problemStatus}
@@ -289,16 +287,16 @@ export function MakerCheckerPanel({
       {showCreate && (
         <form
           onSubmit={(e) => void handleCreateDraft(e)}
-          className="space-y-3 border-b border-slate-200 bg-slate-50/80 px-6 py-4 text-xs"
+          className="space-y-3 border-b border-zinc-800 bg-zinc-950/70 px-5 py-4 text-xs"
         >
-          <div className="text-xs font-semibold text-slate-800">
+          <div className="text-xs font-semibold text-zinc-200">
             Create High-Value Transfer Request (&gt; 50,000,000 VND)
           </div>
           <div className="grid grid-cols-2 gap-3">
             <select
               value={draftFrom}
               onChange={(e) => setDraftFrom(e.target.value)}
-              className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 font-mono text-xs text-slate-800"
+              className="h-9 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 font-mono text-xs text-zinc-200"
             >
               {accountOptions.map((a) => (
                 <option key={a.accountNo} value={a.accountNo}>
@@ -309,7 +307,7 @@ export function MakerCheckerPanel({
             <select
               value={draftTo}
               onChange={(e) => setDraftTo(e.target.value)}
-              className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 font-mono text-xs text-slate-800"
+              className="h-9 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 font-mono text-xs text-zinc-200"
             >
               {accountOptions.map((a) => (
                 <option key={a.accountNo} value={a.accountNo}>
@@ -324,23 +322,23 @@ export function MakerCheckerPanel({
               value={draftAmount}
               onChange={(e) => setDraftAmount(e.target.value)}
               placeholder="75000000.00"
-              className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-right font-mono text-xs font-medium tabular-nums text-slate-900"
+              className="h-9 rounded-lg border border-zinc-800 bg-zinc-900 px-3 text-right font-mono text-xs font-medium tabular-nums text-zinc-100"
             />
             <input
               type="text"
               value={draftDesc}
               onChange={(e) => setDraftDesc(e.target.value)}
               placeholder="Description"
-              className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-900"
+              className="h-9 rounded-lg border border-zinc-800 bg-zinc-900 px-3 text-xs text-zinc-100"
             />
           </div>
           <div className="flex items-center justify-between pt-1">
-            <label className="inline-flex items-center gap-2 text-xs text-slate-600">
+            <label className="inline-flex items-center gap-2 text-xs text-zinc-400">
               <input
                 type="checkbox"
                 checked={submitImmediately}
                 onChange={(e) => setSubmitImmediately(e.target.checked)}
-                className="rounded border-slate-300 text-[#2563EB]"
+                className="rounded border-zinc-700 bg-zinc-900 accent-emerald-500"
               />
               <span>Submit immediately for Checker review</span>
             </label>
@@ -348,13 +346,13 @@ export function MakerCheckerPanel({
               <button
                 type="button"
                 onClick={() => setShowCreate(false)}
-                className="h-8 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                className="h-8 rounded-lg border border-zinc-800 bg-zinc-900 px-3 text-xs font-medium text-zinc-300 hover:bg-zinc-800"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="h-8 rounded-lg bg-[#2563EB] px-3.5 text-xs font-medium text-white hover:bg-blue-700"
+                className="h-8 rounded-lg bg-emerald-500 px-3.5 text-xs font-semibold text-zinc-950 hover:bg-emerald-400"
               >
                 Create Request
               </button>
@@ -364,16 +362,16 @@ export function MakerCheckerPanel({
       )}
 
       {/* Approvals list */}
-      <div className="max-h-96 divide-y divide-slate-100 overflow-y-auto">
+      <div className="max-h-96 divide-y divide-zinc-800/70 overflow-y-auto">
         {items.length === 0 ? (
           <div className="px-6 py-10 text-center">
             <div className="mx-auto flex max-w-xs flex-col items-center gap-2">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-zinc-800 bg-zinc-900 text-zinc-500">
                 <ClipboardCheck className="h-5 w-5" strokeWidth={1.5} />
               </div>
-              <p className="text-sm font-medium text-slate-700">No approval requests</p>
-              <p className="text-xs text-slate-500">
-                Click <span className="font-medium text-slate-700">New Request</span> to create a transfer exceeding 50,000,000 VND.
+              <p className="text-sm font-medium text-zinc-300">No approval requests</p>
+              <p className="text-xs text-zinc-500">
+                Click <span className="font-medium text-zinc-300">New Request</span> to create a transfer exceeding 50,000,000 VND.
               </p>
             </div>
           </div>
@@ -386,35 +384,35 @@ export function MakerCheckerPanel({
             return (
               <div
                 key={item.approvalId}
-                className="space-y-2 px-6 py-3.5 text-sm transition-colors duration-150 hover:bg-slate-50/70"
+                className="space-y-2 px-5 py-3.5 text-sm transition-colors duration-150 hover:bg-zinc-900/60"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <StatusBadge status={item.status} />
                     <CopyableId value={item.approvalId} label="approvalId" />
                   </div>
-                  <span className="font-mono text-sm font-semibold tabular-nums text-slate-900">
+                  <span className="font-mono text-sm font-semibold tabular-nums text-zinc-100">
                     {formatVnd(item.amount)}
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                  <span className="font-mono text-slate-700">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500">
+                  <span className="font-mono text-zinc-300">
                     {maskAccount(item.fromAccount)} → {maskAccount(item.toAccount)}
                   </span>
                   <span>
-                    Maker <span className="font-mono text-slate-700">{item.makerId}</span>
+                    Maker <span className="font-mono text-zinc-300">{item.makerId}</span>
                     {item.checkerId ? (
                       <>
                         {' '}
-                        · Checker <span className="font-mono text-slate-700">{item.checkerId}</span>
+                        · Checker <span className="font-mono text-zinc-300">{item.checkerId}</span>
                       </>
                     ) : null}
                   </span>
                 </div>
 
                 {item.decisionReason && (
-                  <p className="text-xs text-slate-500">Note: {item.decisionReason}</p>
+                  <p className="text-xs text-zinc-400">Note: {item.decisionReason}</p>
                 )}
 
                 {isEditing ? (
@@ -423,25 +421,25 @@ export function MakerCheckerPanel({
                       type="text"
                       value={editAmount}
                       onChange={(e) => setEditAmount(e.target.value)}
-                      className="h-8 w-32 rounded-lg border border-slate-200 bg-white px-2.5 text-right font-mono text-xs tabular-nums text-slate-900"
+                      className="h-8 w-32 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 text-right font-mono text-xs tabular-nums text-zinc-100"
                     />
                     <input
                       type="text"
                       value={editDesc}
                       onChange={(e) => setEditDesc(e.target.value)}
-                      className="h-8 flex-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-900"
+                      className="h-8 flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 text-xs text-zinc-100"
                     />
                     <button
                       type="button"
                       onClick={() => void handleSaveEdit(item)}
-                      className="h-8 rounded-lg bg-[#2563EB] px-3 text-xs font-medium text-white"
+                      className="h-8 rounded-lg bg-emerald-500 px-3 text-xs font-semibold text-zinc-950"
                     >
                       Save
                     </button>
                     <button
                       type="button"
                       onClick={() => setEditingId(null)}
-                      className="h-8 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-600"
+                      className="h-8 rounded-lg border border-zinc-800 bg-zinc-900 px-3 text-xs text-zinc-300"
                     >
                       Cancel
                     </button>
@@ -454,7 +452,7 @@ export function MakerCheckerPanel({
                           <button
                             type="button"
                             onClick={() => void handleSubmitDraft(item.approvalId)}
-                            className="h-7 rounded-md bg-[#2563EB] px-2.5 text-xs font-medium text-white hover:bg-blue-700"
+                            className="h-7 rounded bg-emerald-500 px-2.5 text-xs font-semibold text-zinc-950 hover:bg-emerald-400"
                           >
                             Submit
                           </button>
@@ -465,7 +463,7 @@ export function MakerCheckerPanel({
                               setEditAmount(String(item.amount));
                               setEditDesc(item.description ?? '');
                             }}
-                            className="h-7 rounded-md border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                            className="h-7 rounded border border-zinc-800 bg-zinc-900 px-2.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800"
                           >
                             Edit
                           </button>
@@ -477,21 +475,21 @@ export function MakerCheckerPanel({
                           <button
                             type="button"
                             onClick={() => void handleApprove(item.approvalId)}
-                            className="h-7 rounded-md border border-emerald-200 bg-[#ECFDF5] px-2.5 text-xs font-medium text-[#059669] hover:bg-emerald-100/80"
+                            className="h-7 rounded border border-emerald-500/35 bg-emerald-500/12 px-2.5 text-xs font-medium text-emerald-300 hover:bg-emerald-500/20"
                           >
                             Approve
                           </button>
                           <button
                             type="button"
                             onClick={() => void handleReturn(item.approvalId)}
-                            className="h-7 rounded-md border border-amber-200 bg-[#FFFBEB] px-2.5 text-xs font-medium text-[#D97706] hover:bg-amber-100/80"
+                            className="h-7 rounded border border-amber-500/35 bg-amber-500/12 px-2.5 text-xs font-medium text-amber-300 hover:bg-amber-500/20"
                           >
                             Return
                           </button>
                           <button
                             type="button"
                             onClick={() => void handleReject(item.approvalId)}
-                            className="h-7 rounded-md border border-red-200 bg-[#FEF2F2] px-2.5 text-xs font-medium text-[#DC2626] hover:bg-red-100/80"
+                            className="h-7 rounded border border-red-500/35 bg-red-500/12 px-2.5 text-xs font-medium text-red-300 hover:bg-red-500/20"
                           >
                             Reject
                           </button>
@@ -505,7 +503,7 @@ export function MakerCheckerPanel({
                         <button
                           type="button"
                           onClick={() => onInspectXRay(item.transferId!)}
-                          className="inline-flex items-center gap-0.5 text-xs font-medium text-[#2563EB] hover:underline"
+                          className="inline-flex items-center gap-0.5 text-xs font-medium text-emerald-400 hover:underline"
                         >
                           <span>X-Ray</span>
                           <ArrowRight className="h-3 w-3" strokeWidth={1.75} />
