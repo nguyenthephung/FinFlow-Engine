@@ -348,3 +348,32 @@ produced, what the human reviewed/changed, and how it was verified. This log is 
 - **Human decisions & corrections:** Kept UI and `README.md` consistently in English and `docs/DEMO_GUIDE.md` in Vietnamese; ensured playbook scenarios only navigate & pre-fill so the user triggers every action manually.
 - **Verification:** `cd frontend && npm run typecheck && npm run lint && npm run build` → 0 TypeScript errors, 0 ESLint errors/warnings, production build succeeded in 981 ms.
 - **Lessons / follow-ups:** Keeping `DEMO_SCENARIOS` constants in `lib/demoScenarios.ts` separates data from React components and keeps `react-refresh/only-export-components` clean.
+
+
+---
+
+### 2026-12-07 — Cloud Deployment Packaging — Oracle Cloud (OCI) Always Free ARM64
+- **Agent / model:** Google Antigravity (Gemini)
+- **Prompt / goal:** Prepare full-stack production containerization (`Dockerfile`s, Nginx reverse proxy, `docker-compose.prod.yml`) and a step-by-step deployment guide for Oracle Cloud (OCI) Always Free (`VM.Standard.A1.Flex` ARM64, HTTP `:80` via Public IP).
+- **AI output:**
+  - `services/Dockerfile` & `services/.dockerignore`: multi-stage ARM64/AMD64 Temurin JDK/JRE 21 Dockerfile parameterized by `SERVICE_MODULE` (`mock-core-esb`, `payment-service`, `notification-service`, `audit-service`) with non-root user `finflow`.
+  - `frontend/Dockerfile`, `frontend/nginx.conf`, `frontend/.dockerignore`: multi-stage Node 20 → Nginx 1.27 Alpine reverse proxy mirroring all `vite.config.ts` REST, STOMP WebSocket (`/ws`), and Actuator (`/ops/*/actuator`) routes on `:80`.
+  - `infra/prometheus/prometheus.prod.yml`: container-network Prometheus scrape targets for all 4 Spring Boot services.
+  - `docker-compose.prod.yml` & `Makefile` (`prod-up`, `prod-down`, `prod-ps`, `prod-logs`): full-stack production compose exposing only `:80` publicly and binding Ops UIs (Grafana, Prometheus, Kafka UI, MinIO Console) to `127.0.0.1` for SSH-tunnel access.
+  - `docs/DEPLOY_OCI.md` & `README.md` link: complete OCI Always Free guide covering Ampere A1 VM sizing, VCN Security List + Ubuntu `iptables`, Docker setup, randomized `.env` generation, and SSH tunneling.
+- **Verification:** `docker compose -f docker-compose.prod.yml --env-file .env.example config --quiet` → **VALID**.
+
+
+---
+
+### 2026-12-07 — Cloud Deployment Upgrade — Split Frontend (Cloudflare Pages/Vercel) + Caddy Auto-HTTPS + `-Xmx384m` + Observability Profile
+- **Agent / model:** Google Antigravity (Gemini)
+- **Prompt / goal:** Upgrade production deployment to split `frontend/` onto Cloudflare Pages/Vercel (via `VITE_API_BASE_URL`) and run all 4 Java 21 services + infra behind Caddy (automatic Let's Encrypt HTTPS + CORS) on OCI Always Free, with `-Xmx384m` per JVM and optional `--profile observability` for Prometheus/Grafana/Kafka UI.
+- **AI output:**
+  - `frontend/src/lib/api/baseUrl.ts` + updates to `http.ts`, `ServiceHealthBar.tsx`, `useNotificationSocket.ts`, `frontend/.env.example`: resolve REST and STOMP `wss://` URLs via `VITE_API_BASE_URL` (falling back to relative paths / Vite proxy in local dev).
+  - `infra/caddy/Caddyfile`: auto-HTTPS for `{$API_DOMAIN::80}`, CORS + `OPTIONS` preflight + `Access-Control-Expose-Headers` (`X-Trace-Id`, `traceparent`, `X-Idempotent-Replayed`, `Retry-After`), WebSocket `/ws*`, and all 4 service/actuator routes.
+  - `docker-compose.prod.yml` & `Makefile`: replaced public Nginx frontend with `caddy:2.9-alpine` (`80`/`443`), enforced `JAVA_OPTS="-Xms128m -Xmx384m ..."` + `mem_limit: 576m` on all 4 Spring Boot services, gated `prometheus`/`grafana`/`kafka-ui` under `profiles: ["observability"]` (`make prod-up` vs `make prod-up-obs`).
+  - `docs/DEPLOY_OCI.md` & `README.md`: rewritten step-by-step guide covering OCI Ampere A1 VM, DuckDNS / custom domain, ports `80` & `443`, Caddy HTTPS backend deploy, and Cloudflare Pages / Vercel frontend deploy.
+- **Verification:**
+  - `cd frontend && npm run lint && npm run typecheck && npm run build` → **0 errors**.
+  - `docker compose -f docker-compose.prod.yml --env-file .env.example config --quiet` (default & `--profile observability`) → **VALID**.

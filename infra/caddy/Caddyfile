@@ -1,0 +1,75 @@
+# FinFlow Engine — Caddy Reverse Proxy with Automatic Let's Encrypt HTTPS & CORS
+#
+# Environment variables (from .env):
+#   API_DOMAIN      e.g. finflow.duckdns.org (falls back to :80 if unset)
+#   FRONTEND_ORIGIN e.g. https://finflow.pages.dev or https://finflow.vercel.app (default: *)
+
+{$API_DOMAIN::80} {
+	encode gzip zstd
+
+	# Quick health endpoint for uptime checks
+	handle /health {
+		respond "ok" 200
+	}
+
+	# STOMP WebSocket — Caddy upgrades ws/wss automatically; no HTTP CORS override needed
+	handle /ws* {
+		reverse_proxy notification-service:8083
+	}
+
+	# All REST & Actuator routes (with CORS for Cloudflare Pages / Vercel frontend)
+	handle {
+		header {
+			Access-Control-Allow-Origin "{$FRONTEND_ORIGIN:*}"
+			Access-Control-Allow-Methods "GET, POST, PUT, PATCH, DELETE, OPTIONS"
+			Access-Control-Allow-Headers "Content-Type, Accept, Authorization, Idempotency-Key, X-User-Id, X-Actor-Id, traceparent"
+			Access-Control-Expose-Headers "X-Trace-Id, traceparent, X-Idempotent-Replayed, Retry-After"
+			Access-Control-Max-Age "3600"
+			Vary "Origin"
+		}
+
+		@preflight method OPTIONS
+		respond @preflight 204
+
+		# ---------------- payment-service (:8081) ----------------
+		@payment path /api/v1/transfers* /api/v1/approvals* /api/v1/reconciler* /api/v1/outbox* /api/v1/reconciliation* /api/v1/resilience*
+		handle @payment {
+			reverse_proxy payment-service:8081
+		}
+
+		# ---------------- mock-core-esb (:8082) ----------------
+		@core path /core* /chaos*
+		handle @core {
+			reverse_proxy mock-core-esb:8082
+		}
+
+		# ---------------- notification-service (:8083) ----------------
+		@notification path /api/v1/inbox* /api/v1/notifications*
+		handle @notification {
+			reverse_proxy notification-service:8083
+		}
+
+		# ---------------- audit-service (:8084) ----------------
+		@audit path /api/v1/audit*
+		handle @audit {
+			reverse_proxy audit-service:8084
+		}
+
+		# ---------------- Actuator health & metrics proxies ----------------
+		handle_path /ops/payment/* {
+			reverse_proxy payment-service:8081
+		}
+		handle_path /ops/core/* {
+			reverse_proxy mock-core-esb:8082
+		}
+		handle_path /ops/notification/* {
+			reverse_proxy notification-service:8083
+		}
+		handle_path /ops/audit/* {
+			reverse_proxy audit-service:8084
+		}
+
+		# Default fallback
+		respond "FinFlow Engine API Gateway" 404
+	}
+}

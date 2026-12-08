@@ -1,6 +1,7 @@
 # FinFlow Engine — Developer & Live Demo Runbook. Run `make help`.
 SHELL := /bin/bash
 COMPOSE := docker compose -f infra/docker-compose.yml --env-file .env
+PROD_COMPOSE := docker compose -f docker-compose.prod.yml --env-file .env
 
 # Hardened JDK 21 auto-resolution (not shadowed by an older shell JAVA_HOME on macOS)
 JDK21_HOME ?= $(shell /usr/libexec/java_home -v 21 2>/dev/null || echo "$$JAVA_HOME")
@@ -19,6 +20,7 @@ K6 := k6
 	run-mock-core run-core run-payment run-notification run-audit \
 	run-frontend fe-install fe-dev fe-build fe-lint fe-typecheck \
 	demo-up demo-down demo-logs health \
+	prod-up prod-up-obs prod-down prod-ps prod-logs \
 	load-happy load-idem load-chaos load-all load-test
 
 help: ## Show this help
@@ -183,3 +185,22 @@ load-all: load-happy load-idem load-chaos ## Run all 3 k6 load & resilience suit
 	@echo "All 3 k6 suites completed."
 
 load-test: load-all ## Alias for load-all (run full k6 suite)
+
+# ---- Production / OCI Always Free Backend + Caddy HTTPS ----
+
+prod-up: env ## Build & start lean backend stack (4 services -Xmx384m + Caddy HTTPS + infra)
+	$(PROD_COMPOSE) up -d --build
+	@$(PROD_COMPOSE) ps
+
+prod-up-obs: env ## Build & start backend stack + Observability (Prometheus, Grafana, Kafka UI)
+	$(PROD_COMPOSE) --profile observability up -d --build
+	@$(PROD_COMPOSE) --profile observability ps
+
+prod-down: ## Stop production stack (keep volumes)
+	$(PROD_COMPOSE) --profile observability down
+
+prod-ps: ## Show status of production stack
+	$(PROD_COMPOSE) --profile observability ps -a
+
+prod-logs: ## Tail logs of production stack
+	$(PROD_COMPOSE) --profile observability logs -f --tail=100

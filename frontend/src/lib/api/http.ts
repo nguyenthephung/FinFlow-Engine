@@ -1,5 +1,6 @@
 import type { ApiResult, ProblemDetail } from '../../types/api';
 import { generateTraceContext } from '../trace';
+import { resolveApiUrl } from './baseUrl';
 
 export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -26,7 +27,7 @@ export async function apiRequest<T>(
   const startedAt = performance.now();
 
   try {
-    const response = await fetch(url, {
+    const response = await fetch(resolveApiUrl(url), {
       method: options.method ?? 'GET',
       headers,
       body: options.body !== undefined ? JSON.stringify(options.body) : undefined,

@@ -1,5 +1,6 @@
 import { AlertTriangle, Server } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
+import { resolveApiUrl } from '../../lib/api/baseUrl';
 import { getChaosConfig } from '../../lib/api/coreApi';
 import type { ChaosConfigResponse } from '../../types/api';
 
@@ -35,7 +36,7 @@ export function ServiceHealthBar({ onChaosClick }: ServiceHealthBarProps) {
   const poll = useCallback(async () => {
     const healthChecks = SERVICES.map(async (svc) => {
       try {
-        const res = await fetch(svc.healthPath, { method: 'GET' });
+        const res = await fetch(resolveApiUrl(svc.healthPath), { method: 'GET' });
         if (!res.ok) return [svc.key, 'DOWN'] as const;
         const body = (await res.json()) as { status?: string };
         return [svc.key, body.status === 'UP' ? 'UP' : 'DOWN'] as const;

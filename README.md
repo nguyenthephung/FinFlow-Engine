@@ -155,3 +155,4 @@ Every architectural rule in [`.agent/rules/01-architecture-principles.md`](.agen
   - [`phase-3-spec.md`](docs/specs/phase-3-spec.md) — Transactional Outbox relay, Kafka consumers, WORM Audit, EOD Reconciliation
   - [`phase-4-spec.md`](docs/specs/phase-4-spec.md) — Treasury Operations Console UI, k6 suite & Live Demo Runbook
 - **Architecture Decision Records:** [`docs/adr/`](docs/adr/) · [`docs/SYSTEM_DESIGN.md`](docs/SYSTEM_DESIGN.md)
+- **Cloud Deployment (OCI Always Free + CF Pages/Vercel):** [`docs/DEPLOY_OCI.md`](docs/DEPLOY_OCI.md) — Frontend on Cloudflare Pages/Vercel + Backend/Infra on OCI ARM64 behind Caddy Auto-HTTPS (`-Xmx384m`, optional `--profile observability`)

@@ -1,0 +1,23 @@
+global:
+  scrape_interval: 10s
+  evaluation_interval: 15s
+  external_labels:
+    project: finflow-engine
+    env: oci-prod
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: finflow-services
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["payment-service:8081"]
+        labels: { service: payment-service }
+      - targets: ["mock-core-esb:8082"]
+        labels: { service: mock-core-esb }
+      - targets: ["notification-service:8083"]
+        labels: { service: notification-service }
+      - targets: ["audit-service:8084"]
+        labels: { service: audit-service }

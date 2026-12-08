@@ -1,6 +1,7 @@
 import { Client, type IMessage } from '@stomp/stompjs';
 import { useEffect, useRef, useState } from 'react';
 import type { InboxItemResponse } from '../../types/api';
+import { resolveWsUrl } from '../api/baseUrl';
 
 export type SocketConnectionState = 'CONNECTED' | 'RECONNECTING' | 'DISCONNECTED';
 
@@ -38,8 +39,7 @@ export function useNotificationSocket({
     hasConnectedOnceRef.current = false;
     setState('RECONNECTING');
 
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const brokerURL = `${protocol}//${window.location.host}/ws`;
+    const brokerURL = resolveWsUrl('/ws');
 
     const client = new Client({
       brokerURL,
