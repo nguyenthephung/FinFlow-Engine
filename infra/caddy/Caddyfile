@@ -1,8 +1,14 @@
 # FinFlow Engine — Caddy Reverse Proxy with Automatic Let's Encrypt HTTPS & CORS
 #
 # Environment variables (from .env):
-#   API_DOMAIN      e.g. finflow.duckdns.org (falls back to :80 if unset)
-#   FRONTEND_ORIGIN e.g. https://finflow.pages.dev or https://finflow.vercel.app (default: *)
+#   API_DOMAIN      e.g. finflow.eastasia.cloudapp.azure.com (falls back to :80 if unset)
+#   FRONTEND_ORIGIN e.g. https://fin-flow-engine.vercel.app (default: *)
+
+(backend_proxy) {
+	reverse_proxy {args[0]} {
+		header_up -Origin
+	}
+}
 
 {$API_DOMAIN::80} {
 	encode gzip zstd
@@ -12,12 +18,12 @@
 		respond "ok" 200
 	}
 
-	# STOMP WebSocket — Caddy upgrades ws/wss automatically; no HTTP CORS override needed
+	# STOMP WebSocket — Caddy upgrades ws/wss automatically
 	handle /ws* {
 		reverse_proxy notification-service:8083
 	}
 
-	# All REST & Actuator routes (with CORS for Cloudflare Pages / Vercel frontend)
+	# All REST & Actuator routes (CORS enforced at Caddy API Gateway)
 	handle {
 		header {
 			Access-Control-Allow-Origin "{$FRONTEND_ORIGIN:*}"
@@ -28,45 +34,48 @@
 			Vary "Origin"
 		}
 
+		# Must be a `handle` block so it takes precedence over sibling `handle` route blocks
 		@preflight method OPTIONS
-		respond @preflight 204
+		handle @preflight {
+			respond "" 204
+		}
 
 		# ---------------- payment-service (:8081) ----------------
 		@payment path /api/v1/transfers* /api/v1/approvals* /api/v1/reconciler* /api/v1/outbox* /api/v1/reconciliation* /api/v1/resilience*
 		handle @payment {
-			reverse_proxy payment-service:8081
+			import backend_proxy payment-service:8081
 		}
 
 		# ---------------- mock-core-esb (:8082) ----------------
 		@core path /core* /chaos*
 		handle @core {
-			reverse_proxy mock-core-esb:8082
+			import backend_proxy mock-core-esb:8082
 		}
 
 		# ---------------- notification-service (:8083) ----------------
 		@notification path /api/v1/inbox* /api/v1/notifications*
 		handle @notification {
-			reverse_proxy notification-service:8083
+			import backend_proxy notification-service:8083
 		}
 
 		# ---------------- audit-service (:8084) ----------------
 		@audit path /api/v1/audit*
 		handle @audit {
-			reverse_proxy audit-service:8084
+			import backend_proxy audit-service:8084
 		}
 
 		# ---------------- Actuator health & metrics proxies ----------------
 		handle_path /ops/payment/* {
-			reverse_proxy payment-service:8081
+			import backend_proxy payment-service:8081
 		}
 		handle_path /ops/core/* {
-			reverse_proxy mock-core-esb:8082
+			import backend_proxy mock-core-esb:8082
 		}
 		handle_path /ops/notification/* {
-			reverse_proxy notification-service:8083
+			import backend_proxy notification-service:8083
 		}
 		handle_path /ops/audit/* {
-			reverse_proxy audit-service:8084
+			import backend_proxy audit-service:8084
 		}
 
 		# Default fallback
