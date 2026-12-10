@@ -97,12 +97,12 @@ export function RecoveryOpsPanel({ onInspectXRay }: RecoveryOpsPanelProps) {
 
   return (
     <section className="rounded-xl border border-zinc-800/90 bg-[#111115]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 px-5 py-3.5">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-300">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 px-4 py-3.5 sm:px-5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-300">
             <Wrench className="h-4 w-4" strokeWidth={1.75} />
           </div>
-          <div>
+          <div className="min-w-0">
             <h2 className="text-sm font-semibold text-zinc-100">Recovery & Manual Operations</h2>
             <p className="text-xs text-zinc-400">
               Trigger Reconciler recovery, relay Outbox events, or resolve escalated transfers
@@ -124,7 +124,7 @@ export function RecoveryOpsPanel({ onInspectXRay }: RecoveryOpsPanelProps) {
         </div>
       </div>
 
-      <div className="space-y-6 p-5">
+      <div className="space-y-5 p-4 sm:space-y-6 sm:p-5">
         {problem && <ProblemBanner problem={problem} onDismiss={() => setProblem(null)} />}
 
         {/* Trigger Controls Row */}
@@ -142,7 +142,7 @@ export function RecoveryOpsPanel({ onInspectXRay }: RecoveryOpsPanelProps) {
                 type="button"
                 disabled={runningReconciler}
                 onClick={() => void handleRunReconciler()}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-500 px-4 text-xs font-semibold text-zinc-950 transition-colors duration-150 hover:bg-emerald-400 active:scale-[0.99] disabled:opacity-50"
+                className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-500 px-4 text-xs font-semibold text-zinc-950 transition-colors duration-150 hover:bg-emerald-400 active:scale-[0.99] disabled:opacity-50 sm:w-auto"
               >
                 <Play className="h-3.5 w-3.5" strokeWidth={2} />
                 <span>{runningReconciler ? 'Running...' : 'Trigger Reconciler Run-Once'}</span>
@@ -150,7 +150,7 @@ export function RecoveryOpsPanel({ onInspectXRay }: RecoveryOpsPanelProps) {
             </div>
 
             {reconcilerSummary && (
-              <div className="grid grid-cols-3 gap-2 pt-1 font-mono text-xs tabular-nums sm:grid-cols-6">
+              <div className="grid grid-cols-2 gap-2 pt-1 font-mono text-xs tabular-nums sm:grid-cols-3 md:grid-cols-6">
                 <div className="rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-2">
                   <div className="text-[11px] text-zinc-500">claimed</div>
                   <div className="font-semibold text-zinc-100">{reconcilerSummary.claimed}</div>
@@ -202,7 +202,7 @@ export function RecoveryOpsPanel({ onInspectXRay }: RecoveryOpsPanelProps) {
                 type="button"
                 disabled={runningOutbox}
                 onClick={() => void handleRelayOutbox()}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-4 text-xs font-medium text-zinc-200 transition-colors duration-150 hover:border-zinc-700 hover:bg-zinc-800 active:scale-[0.99] disabled:opacity-50"
+                className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-4 text-xs font-medium text-zinc-200 transition-colors duration-150 hover:border-zinc-700 hover:bg-zinc-800 active:scale-[0.99] disabled:opacity-50 sm:w-auto"
               >
                 <Send className="h-3.5 w-3.5 text-sky-400" strokeWidth={1.75} />
                 <span>{runningOutbox ? 'Relaying...' : 'Relay Outbox Once'}</span>
@@ -236,7 +236,7 @@ export function RecoveryOpsPanel({ onInspectXRay }: RecoveryOpsPanelProps) {
 
         {/* Manual Review Escalation Queue */}
         <div className="overflow-hidden rounded-xl border border-zinc-800">
-          <div className="flex items-center justify-between border-b border-zinc-800/80 bg-zinc-950/60 px-5 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 bg-zinc-950/60 px-4 py-3 sm:px-5">
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold text-zinc-200">
                 Manual Review Escalation Queue
@@ -260,15 +260,15 @@ export function RecoveryOpsPanel({ onInspectXRay }: RecoveryOpsPanelProps) {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-xs">
+            <table className="w-full border-collapse text-left text-xs whitespace-nowrap">
               <thead>
                 <tr className="border-b border-zinc-800/80 text-zinc-400">
-                  <th className="px-5 py-2.5 font-medium">Transfer</th>
+                  <th className="px-4 py-2.5 font-medium sm:px-5">Transfer</th>
                   <th className="px-4 py-2.5 font-medium">Route</th>
                   <th className="px-4 py-2.5 text-right font-medium">Amount</th>
                   <th className="px-4 py-2.5 text-right font-medium">Attempts</th>
                   <th className="px-4 py-2.5 font-medium">Updated</th>
-                  <th className="px-5 py-2.5 font-medium">Operator Resolution</th>
+                  <th className="px-4 py-2.5 font-medium sm:px-5">Operator Resolution</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-800/70">

@@ -198,13 +198,13 @@ export function TransferFormPanel({
 
   return (
     <section className="rounded-xl border border-zinc-800/90 bg-[#111115]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 px-5 py-3.5">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-500/25 bg-emerald-500/10 text-emerald-400">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 px-4 py-3.5 sm:px-5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-emerald-500/25 bg-emerald-500/10 text-emerald-400">
             <ArrowRightLeft className="h-4 w-4" strokeWidth={1.75} />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-sm font-semibold text-zinc-100">Execute Internal Transfer</h2>
               <span className="rounded border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-[11px] text-zinc-400">
                 POST /api/v1/transfers
@@ -220,7 +220,7 @@ export function TransferFormPanel({
         </span>
       </div>
 
-      <form onSubmit={(e) => void handleSubmitTransfer(e)} className="space-y-4 p-5">
+      <form onSubmit={(e) => void handleSubmitTransfer(e)} className="space-y-4 p-4 sm:p-5">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <label htmlFor="from-account" className="block text-xs font-medium text-zinc-300">
@@ -261,7 +261,7 @@ export function TransferFormPanel({
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-1">
               <label htmlFor="transfer-amount" className="text-xs font-medium text-zinc-300">
                 Transfer Amount (VND)
               </label>
@@ -302,15 +302,15 @@ export function TransferFormPanel({
         </div>
 
         {/* Idempotency-Key control bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-800/90 bg-zinc-950/70 px-4 py-2.5">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="text-xs font-medium text-zinc-400">Idempotency-Key</span>
+        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-zinc-800/90 bg-zinc-950/70 px-3.5 py-2.5 sm:gap-3 sm:px-4">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+            <span className="shrink-0 text-xs font-medium text-zinc-400">Idempotency-Key</span>
             <CopyableId value={idempotencyKey} label="Idempotency-Key" full />
           </div>
           <button
             type="button"
             onClick={handleRegenerateKey}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3 text-xs font-medium text-zinc-200 transition-colors duration-150 hover:border-zinc-700 hover:bg-zinc-800 active:scale-[0.99]"
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3 text-xs font-medium text-zinc-200 transition-colors duration-150 hover:border-zinc-700 hover:bg-zinc-800 active:scale-[0.99]"
           >
             <RefreshCw className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />
             <span>New Key</span>
@@ -318,11 +318,11 @@ export function TransferFormPanel({
         </div>
 
         {/* Primary & Secondary Actions */}
-        <div className="flex flex-wrap items-center gap-3 pt-1">
+        <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
           <button
             type="submit"
             disabled={submitting || storming}
-            className="inline-flex h-10 items-center gap-2 rounded-lg bg-emerald-500 px-5 text-sm font-semibold text-zinc-950 transition-colors duration-150 hover:bg-emerald-400 active:scale-[0.99] disabled:opacity-50"
+            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-emerald-500 px-5 text-sm font-semibold text-zinc-950 transition-colors duration-150 hover:bg-emerald-400 active:scale-[0.99] disabled:opacity-50 sm:w-auto"
           >
             <Send className="h-4 w-4" strokeWidth={2} />
             <span>{submitting ? 'Submitting...' : 'Submit Transfer'}</span>
@@ -333,7 +333,7 @@ export function TransferFormPanel({
             onClick={() => void handleFire5xDuplicate()}
             disabled={submitting || storming}
             title="Sends 5 concurrent requests with the exact same Idempotency-Key to prove zero duplicate debit"
-            className="inline-flex h-10 items-center gap-2 rounded-lg border border-amber-500/35 bg-amber-500/12 px-4 text-sm font-medium text-amber-300 transition-colors duration-150 hover:bg-amber-500/20 active:scale-[0.99] disabled:opacity-50"
+            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-amber-500/35 bg-amber-500/12 px-4 text-sm font-medium text-amber-300 transition-colors duration-150 hover:bg-amber-500/20 active:scale-[0.99] disabled:opacity-50 sm:w-auto"
           >
             <Zap className="h-4 w-4" strokeWidth={1.75} />
             <span>{storming ? 'Firing 5x Parallel...' : 'Fire 5x Duplicate Requests'}</span>
@@ -343,7 +343,7 @@ export function TransferFormPanel({
 
       {/* Single submit response banner */}
       {lastResult && (
-        <div className="border-t border-zinc-800/80 px-5 py-4">
+        <div className="border-t border-zinc-800/80 px-4 py-4 sm:px-5">
           {lastResult.ok && lastResult.data ? (
             <div
               className={`rounded-xl border px-4 py-3.5 text-sm ${
@@ -427,14 +427,14 @@ export function TransferFormPanel({
       {/* 5x Duplicate Storm Results Table */}
       {stormRows.length > 0 && (
         <div className="border-t border-zinc-800/80">
-          <div className="flex flex-wrap items-center justify-between gap-2 bg-zinc-950/70 px-5 py-3 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-zinc-950/70 px-4 py-3 text-xs sm:px-5">
             <span className="font-semibold text-zinc-200">Duplicate Storm Verification (5 Parallel)</span>
             <span className="font-mono tabular-nums text-zinc-400">
               {primaryCount} primary · {replayCount} replay · {conflictCount} in-progress (409)
             </span>
           </div>
           {stormBalanceDelta && (
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-800/80 bg-emerald-950/20 px-5 py-2.5 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-800/80 bg-emerald-950/20 px-4 py-2.5 text-xs sm:px-5">
               <div className="flex flex-wrap items-center gap-2 font-mono tabular-nums text-zinc-300">
                 <span className="font-sans font-medium text-zinc-400">
                   Source {maskAccount(stormBalanceDelta.accountNo)}:
@@ -464,24 +464,24 @@ export function TransferFormPanel({
             </div>
           )}
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-xs">
+            <table className="w-full border-collapse text-left text-xs whitespace-nowrap">
               <thead>
                 <tr className="border-y border-zinc-800/80 text-zinc-400">
-                  <th className="px-5 py-2.5 font-medium">Req</th>
-                  <th className="px-4 py-2.5 font-medium">HTTP</th>
-                  <th className="px-4 py-2.5 font-medium">Replayed</th>
-                  <th className="px-4 py-2.5 font-medium">Outcome</th>
-                  <th className="px-4 py-2.5 font-medium">Transfer ID</th>
-                  <th className="px-5 py-2.5 text-right font-medium">Latency</th>
+                  <th className="px-4 py-2.5 font-medium sm:px-5">Req</th>
+                  <th className="px-3 py-2.5 font-medium sm:px-4">HTTP</th>
+                  <th className="px-3 py-2.5 font-medium sm:px-4">Replayed</th>
+                  <th className="px-3 py-2.5 font-medium sm:px-4">Outcome</th>
+                  <th className="px-3 py-2.5 font-medium sm:px-4">Transfer ID</th>
+                  <th className="px-4 py-2.5 text-right font-medium sm:px-5">Latency</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-800/70">
                 {stormRows.map((row) => (
                   <tr key={row.reqIndex} className="transition-colors duration-150 hover:bg-zinc-900/60">
-                    <td className="px-5 py-2.5 font-mono tabular-nums text-zinc-400">
+                    <td className="px-4 py-2.5 font-mono tabular-nums text-zinc-400 sm:px-5">
                       #{row.reqIndex}
                     </td>
-                    <td className="px-4 py-2.5 font-mono font-semibold tabular-nums">
+                    <td className="px-3 py-2.5 font-mono font-semibold tabular-nums sm:px-4">
                       <span
                         className={
                           row.httpStatus === 200
@@ -494,16 +494,16 @@ export function TransferFormPanel({
                         {row.httpStatus || 'ERR'}
                       </span>
                     </td>
-                    <td className="px-4 py-2.5 font-mono text-zinc-300">
+                    <td className="px-3 py-2.5 font-mono text-zinc-300 sm:px-4">
                       {row.replayed ? 'true' : 'false'}
                     </td>
-                    <td className="px-4 py-2.5">
+                    <td className="px-3 py-2.5 sm:px-4">
                       <StatusBadge
                         status={row.transferStatus}
                         forceTone={row.httpStatus === 409 ? 'amber' : undefined}
                       />
                     </td>
-                    <td className="px-4 py-2.5">
+                    <td className="px-3 py-2.5 sm:px-4">
                       {row.transferId ? (
                         <div className="inline-flex items-center gap-2">
                           <CopyableId value={row.transferId} label="transferId" />
@@ -519,7 +519,7 @@ export function TransferFormPanel({
                         <span className="font-mono text-zinc-500">{row.errorCode ?? '—'}</span>
                       )}
                     </td>
-                    <td className="px-5 py-2.5 text-right font-mono tabular-nums text-zinc-300">
+                    <td className="px-4 py-2.5 text-right font-mono tabular-nums text-zinc-300 sm:px-5">
                       {formatMs(row.durationMs)}
                     </td>
                   </tr>

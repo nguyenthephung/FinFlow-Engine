@@ -61,9 +61,9 @@ export function TransferStudioTab({
   const frozenAccountsCount = accounts.filter((a) => a.status === 'FROZEN').length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* 4 Telemetry KPI Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         <div className="rounded-xl border border-zinc-800/90 bg-[#111115] p-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-zinc-400">Total System Liquidity</span>

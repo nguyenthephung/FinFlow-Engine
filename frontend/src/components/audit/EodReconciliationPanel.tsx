@@ -104,13 +104,13 @@ export function EodReconciliationPanel({ onInspectXRay }: EodReconciliationPanel
 
   return (
     <section className="rounded-xl border border-zinc-800/90 bg-[#111115]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 px-5 py-3.5">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-300">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 px-4 py-3.5 sm:px-5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-300">
             <Scale className="h-4 w-4" strokeWidth={1.75} />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-sm font-semibold text-zinc-100">End-of-Day Reconciliation (T+0)</h2>
               <span className="rounded border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-[11px] text-zinc-400">
                 POST /api/v1/reconciliation/eod
@@ -122,9 +122,9 @@ export function EodReconciliationPanel({ onInspectXRay }: EodReconciliationPanel
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <div className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5">
-            <Calendar className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />
+            <Calendar className="h-3.5 w-3.5 shrink-0 text-zinc-400" strokeWidth={1.75} />
             <input
               type="date"
               aria-label="Reconciliation date"
@@ -138,7 +138,7 @@ export function EodReconciliationPanel({ onInspectXRay }: EodReconciliationPanel
             aria-label="Filter exception status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as ReconExceptionStatus | 'ALL')}
-            className="h-9 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 text-xs font-medium text-zinc-200"
+            className="h-9 flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 text-xs font-medium text-zinc-200 sm:flex-none"
           >
             {STATUS_OPTIONS.map((s) => (
               <option key={s} value={s}>
@@ -151,7 +151,7 @@ export function EodReconciliationPanel({ onInspectXRay }: EodReconciliationPanel
             aria-label="Filter exception type"
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value as ReconExceptionType | 'ALL')}
-            className="h-9 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 text-xs font-medium text-zinc-200"
+            className="h-9 flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 text-xs font-medium text-zinc-200 sm:flex-none"
           >
             {TYPE_OPTIONS.map((t) => (
               <option key={t} value={t}>
@@ -172,7 +172,7 @@ export function EodReconciliationPanel({ onInspectXRay }: EodReconciliationPanel
             type="button"
             onClick={() => void loadExceptions()}
             disabled={loading}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3 text-xs font-medium text-zinc-200 hover:border-zinc-700"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3 text-xs font-medium text-zinc-200 hover:border-zinc-700"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 text-zinc-400 ${loading ? 'animate-spin' : ''}`}
@@ -185,7 +185,7 @@ export function EodReconciliationPanel({ onInspectXRay }: EodReconciliationPanel
             type="button"
             onClick={() => void handleRunEod()}
             disabled={runningEod}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-500 px-4 text-xs font-semibold text-zinc-950 transition-colors duration-150 hover:bg-emerald-400 active:scale-[0.99] disabled:opacity-50"
+            className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-500 px-4 text-xs font-semibold text-zinc-950 transition-colors duration-150 hover:bg-emerald-400 active:scale-[0.99] disabled:opacity-50 sm:w-auto"
           >
             <Play className="h-3.5 w-3.5" strokeWidth={2} />
             <span>{runningEod ? 'Running EOD...' : 'Run EOD Reconciliation'}</span>
@@ -193,12 +193,12 @@ export function EodReconciliationPanel({ onInspectXRay }: EodReconciliationPanel
         </div>
       </div>
 
-      <div className="space-y-4 p-5">
+      <div className="space-y-4 p-4 sm:p-5">
         {problem && <ProblemBanner problem={problem} onDismiss={() => setProblem(null)} />}
 
         {/* Last EOD Run Summary Strip */}
         {summary && (
-          <div className="grid grid-cols-2 gap-3 rounded-xl border border-zinc-800 bg-zinc-950/70 p-4 font-mono text-xs tabular-nums sm:grid-cols-6">
+          <div className="grid grid-cols-2 gap-3 rounded-xl border border-zinc-800 bg-zinc-950/70 p-4 font-mono text-xs tabular-nums sm:grid-cols-3 lg:grid-cols-6">
             <div>
               <div className="font-sans text-xs text-zinc-500">Recon Date</div>
               <div className="mt-1 font-semibold text-zinc-100">{summary.reconDate}</div>
@@ -227,7 +227,7 @@ export function EodReconciliationPanel({ onInspectXRay }: EodReconciliationPanel
                 {summary.exceptionsDetected} ({summary.newExceptionsRecorded} new)
               </div>
             </div>
-            <div className="text-right">
+            <div className="text-left lg:text-right">
               <div className="font-sans text-xs text-zinc-500">Executed At</div>
               <div className="mt-1 text-zinc-400">{formatDateTime(summary.executedAt)}</div>
             </div>
@@ -237,7 +237,7 @@ export function EodReconciliationPanel({ onInspectXRay }: EodReconciliationPanel
         {/* recon_exception Table */}
         <div className="overflow-hidden rounded-xl border border-zinc-800">
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-xs">
+            <table className="w-full border-collapse text-left text-xs whitespace-nowrap">
               <thead>
                 <tr className="border-b border-zinc-800/80 bg-zinc-950/60 text-zinc-400">
                   <th className="px-4 py-3 font-medium">Exception ID</th>

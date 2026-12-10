@@ -153,9 +153,14 @@ export function Architecture3DStage({
     const scene = new THREE.Scene();
 
     const camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 100);
-    const baseCamPos = new THREE.Vector3(0.1, 6.2, 8.9);
     const lookTarget = new THREE.Vector3(-0.2, 0.35, -0.35);
-    camera.position.copy(baseCamPos);
+    const baseCamOffset = new THREE.Vector3(0.3, 5.85, 9.25);
+    const getAspectScale = (w: number, h: number) => {
+      const aspect = w / Math.max(1, h);
+      return Math.max(1, Math.min(2.35, 2.5 / Math.max(0.9, aspect)));
+    };
+    const initialScale = getAspectScale(width, height);
+    camera.position.copy(lookTarget).addScaledVector(baseCamOffset, initialScale);
     camera.lookAt(lookTarget);
 
     // Architectural studio lighting
@@ -349,7 +354,7 @@ export function Architecture3DStage({
     const resizeObserver = new ResizeObserver((entries) => {
       const entry = entries[0];
       if (!entry) return;
-      const w = Math.max(320, Math.floor(entry.contentRect.width));
+      const w = Math.max(220, Math.floor(entry.contentRect.width));
       const h = Math.max(180, Math.floor(entry.contentRect.height));
       currentW = w;
       currentH = h;
@@ -373,9 +378,14 @@ export function Architecture3DStage({
         burstBoostRef.current = Math.max(0, burstBoostRef.current - dt * 0.65);
       }
 
-      // Camera parallax interpolation
-      camera.position.x += (baseCamPos.x + targetOffsetX - camera.position.x) * 0.06;
-      camera.position.y += (baseCamPos.y + targetOffsetY - camera.position.y) * 0.06;
+      // Camera parallax interpolation + responsive framing for narrow viewports
+      const camScale = getAspectScale(currentW, currentH);
+      const desiredX = lookTarget.x + baseCamOffset.x * camScale + targetOffsetX;
+      const desiredY = lookTarget.y + baseCamOffset.y * camScale + targetOffsetY;
+      const desiredZ = lookTarget.z + baseCamOffset.z * camScale;
+      camera.position.x += (desiredX - camera.position.x) * 0.06;
+      camera.position.y += (desiredY - camera.position.y) * 0.06;
+      camera.position.z += (desiredZ - camera.position.z) * 0.08;
       camera.lookAt(lookTarget);
 
       const mode = chaosRef.current;
@@ -464,13 +474,13 @@ export function Architecture3DStage({
   return (
     <section className="overflow-hidden rounded-xl border border-zinc-800/90 bg-[#111115]">
       {/* Header Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 px-5 py-3">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-7 w-7 items-center justify-center rounded-md border border-emerald-500/25 bg-emerald-500/10 text-emerald-400">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-zinc-800/80 px-4 py-3 sm:gap-3 sm:px-5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-emerald-500/25 bg-emerald-500/10 text-emerald-400">
             <Box className="h-3.5 w-3.5" strokeWidth={1.75} />
           </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <h2 className="text-xs font-semibold tracking-tight text-zinc-100">
                 3D Live Two-Plane Topology
               </h2>
@@ -481,7 +491,7 @@ export function Architecture3DStage({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={onOpenChaos}
@@ -536,74 +546,76 @@ export function Architecture3DStage({
 
       {/* Interactive 3D Viewport */}
       {!collapsed && (
-        <div className="relative h-60 w-full select-none bg-[#0b0b0e] sm:h-64">
+        <div className="relative w-full select-none bg-[#0b0b0e]">
           {webglReady ? (
             <>
-              <div
-                ref={containerRef}
-                className="h-full w-full cursor-grab active:cursor-grabbing"
-                aria-label="Interactive 3D microservice topology"
-              />
+              <div className="relative h-52 w-full sm:h-64">
+                <div
+                  ref={containerRef}
+                  className="h-full w-full touch-pan-y cursor-grab active:cursor-grabbing"
+                  aria-label="Interactive 3D microservice topology"
+                />
 
-              {/* Crisp Projected Node HUD Tags */}
-              <div className="pointer-events-none absolute inset-0 overflow-hidden">
-                {labels.map((lbl) => {
-                  if (!lbl.visible) return null;
-                  const isCore = lbl.id === 'core';
-                  const borderTone =
-                    isCore && isBlocked
-                      ? 'border-red-500/45 bg-red-950/75 text-red-200'
-                      : isCore && chaosMode !== 'NORMAL'
-                        ? 'border-amber-500/40 bg-amber-950/75 text-amber-200'
-                        : lbl.plane === 'SYNC'
-                          ? 'border-emerald-500/30 bg-zinc-950/85 text-zinc-100'
-                          : 'border-sky-500/30 bg-zinc-950/85 text-zinc-100';
+                {/* Crisp Projected Node HUD Tags */}
+                <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                  {labels.map((lbl) => {
+                    if (!lbl.visible) return null;
+                    const isCore = lbl.id === 'core';
+                    const borderTone =
+                      isCore && isBlocked
+                        ? 'border-red-500/45 bg-red-950/75 text-red-200'
+                        : isCore && chaosMode !== 'NORMAL'
+                          ? 'border-amber-500/40 bg-amber-950/75 text-amber-200'
+                          : lbl.plane === 'SYNC'
+                            ? 'border-emerald-500/30 bg-zinc-950/85 text-zinc-100'
+                            : 'border-sky-500/30 bg-zinc-950/85 text-zinc-100';
 
-                  return (
-                    <div
-                      key={lbl.id}
-                      style={{
-                        transform: `translate3d(${lbl.x}px, ${lbl.y}px, 0) translate(-50%, -100%)`,
-                      }}
-                      className={`absolute left-0 top-0 rounded border px-2 py-0.5 backdrop-blur-xs ${borderTone}`}
-                    >
-                      <div className="whitespace-nowrap font-mono text-[10px] font-semibold leading-tight">
-                        {lbl.label}
+                    return (
+                      <div
+                        key={lbl.id}
+                        style={{
+                          transform: `translate3d(${lbl.x}px, ${lbl.y}px, 0) translate(-50%, -100%)`,
+                        }}
+                        className={`absolute left-0 top-0 rounded border px-1.5 py-0.5 backdrop-blur-xs sm:px-2 ${borderTone}`}
+                      >
+                        <div className="whitespace-nowrap font-mono text-[9px] font-semibold leading-tight sm:text-[10px]">
+                          {lbl.label}
+                        </div>
+                        <div className="hidden whitespace-nowrap font-mono text-[9px] leading-tight text-zinc-400 sm:block">
+                          {lbl.sublabel}
+                        </div>
                       </div>
-                      <div className="whitespace-nowrap font-mono text-[9px] leading-tight text-zinc-400">
-                        {lbl.sublabel}
-                      </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
 
-              {/* Bottom Plane Legend Overlay */}
-              <div className="pointer-events-none absolute inset-x-4 bottom-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400">
-                <div className="flex flex-wrap items-center gap-3 rounded-md border border-zinc-800/80 bg-zinc-950/80 px-2.5 py-1">
+              {/* Bottom Plane Legend: static footer on mobile, overlay on md+ */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800/80 bg-zinc-950/90 px-4 py-2 text-[11px] text-zinc-400 md:pointer-events-none md:absolute md:inset-x-4 md:bottom-2.5 md:border-0 md:bg-transparent md:p-0">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 md:rounded-md md:border md:border-zinc-800/80 md:bg-zinc-950/80 md:px-2.5 md:py-1">
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" />
                     <span>Sync Money Plane (TX1 → ESB → TX2)</span>
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-sky-400" />
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-sky-400" />
                     <span>Async Event Plane (Outbox → Kafka → WORM)</span>
                   </span>
                   {isBlocked && (
                     <span className="inline-flex items-center gap-1.5 font-medium text-red-400">
-                      <span className="h-2 w-2 rounded-full bg-red-500" />
+                      <span className="h-2 w-2 shrink-0 rounded-full bg-red-500" />
                       <span>Circuit Breaker Shield Active (Fail-Fast 503)</span>
                     </span>
                   )}
                 </div>
-                <span className="hidden rounded-md border border-zinc-800/80 bg-zinc-950/80 px-2 py-1 font-mono text-[10px] text-zinc-500 sm:inline-flex sm:items-center sm:gap-1">
+                <span className="hidden rounded-md border border-zinc-800/80 bg-zinc-950/80 px-2 py-1 font-mono text-[10px] text-zinc-500 md:inline-flex md:items-center md:gap-1">
                   <Cpu className="h-3 w-3" strokeWidth={1.5} />
                   Move pointer to orbit perspective
                 </span>
               </div>
             </>
           ) : (
-            <div className="flex h-full items-center justify-center text-xs text-zinc-500">
+            <div className="flex h-52 items-center justify-center px-4 text-center text-xs text-zinc-500 sm:h-64">
               3D WebGL topology unavailable in this browser context.
             </div>
           )}

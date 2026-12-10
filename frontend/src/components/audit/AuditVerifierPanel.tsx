@@ -62,13 +62,13 @@ export function AuditVerifierPanel() {
 
   return (
     <section className="rounded-xl border border-zinc-800/90 bg-[#111115]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 px-5 py-3.5">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-500/25 bg-emerald-500/10 text-emerald-400">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 px-4 py-3.5 sm:px-5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-emerald-500/25 bg-emerald-500/10 text-emerald-400">
             <ShieldCheck className="h-4 w-4" strokeWidth={1.75} />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-sm font-semibold text-zinc-100">
                 Audit Trail Integrity (WORM Hash Chain)
               </h2>
@@ -82,12 +82,12 @@ export function AuditVerifierPanel() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <select
             aria-label="Audit topic"
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
-            className="h-9 rounded-lg border border-zinc-800 bg-zinc-950 px-3 font-mono text-xs text-zinc-200"
+            className="h-9 flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3 font-mono text-xs text-zinc-200 sm:flex-none"
           >
             <option value="audit.events">audit.events</option>
           </select>
@@ -98,14 +98,14 @@ export function AuditVerifierPanel() {
             placeholder="All partitions"
             value={partitionRaw}
             onChange={(e) => setPartitionRaw(e.target.value)}
-            className="h-9 w-32 rounded-lg border border-zinc-800 bg-zinc-950 px-3 font-mono text-xs tabular-nums text-zinc-100 placeholder:font-sans placeholder:text-zinc-500"
+            className="h-9 w-28 flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3 font-mono text-xs tabular-nums text-zinc-100 placeholder:font-sans placeholder:text-zinc-500 sm:w-32 sm:flex-none"
           />
 
           <button
             type="button"
             onClick={() => void loadChain()}
             disabled={loadingChain}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3 text-xs font-medium text-zinc-200 hover:border-zinc-700"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3 text-xs font-medium text-zinc-200 hover:border-zinc-700"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 text-zinc-400 ${loadingChain ? 'animate-spin' : ''}`}
@@ -118,7 +118,7 @@ export function AuditVerifierPanel() {
             type="button"
             onClick={() => void handleRunVerify()}
             disabled={verifying}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-500 px-4 text-xs font-semibold text-zinc-950 transition-colors duration-150 hover:bg-emerald-400 active:scale-[0.99] disabled:opacity-50"
+            className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-500 px-4 text-xs font-semibold text-zinc-950 transition-colors duration-150 hover:bg-emerald-400 active:scale-[0.99] disabled:opacity-50 sm:w-auto"
           >
             <ShieldCheck className="h-4 w-4" strokeWidth={2} />
             <span>{verifying ? 'Verifying Chain...' : 'Verify Hash Chain'}</span>
@@ -126,7 +126,7 @@ export function AuditVerifierPanel() {
         </div>
       </div>
 
-      <div className="space-y-4 p-5">
+      <div className="space-y-4 p-4 sm:p-5">
         {problem && <ProblemBanner problem={problem} onDismiss={() => setProblem(null)} />}
 
         {/* Integrity Verdict Banner */}
@@ -139,11 +139,11 @@ export function AuditVerifierPanel() {
             }`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2.5">
                 {verifyResult.status === 'VALID' ? (
-                  <CheckCircle2 className="h-5 w-5 text-emerald-400" strokeWidth={1.75} />
+                  <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" strokeWidth={1.75} />
                 ) : (
-                  <ShieldAlert className="h-5 w-5 text-red-400" strokeWidth={1.75} />
+                  <ShieldAlert className="h-5 w-5 shrink-0 text-red-400" strokeWidth={1.75} />
                 )}
                 <span
                   className={`text-sm font-semibold ${
@@ -248,7 +248,7 @@ export function AuditVerifierPanel() {
         {/* Hash Chain Records Table */}
         <div className="overflow-hidden rounded-xl border border-zinc-800">
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-xs">
+            <table className="w-full border-collapse text-left text-xs whitespace-nowrap">
               <thead>
                 <tr className="border-b border-zinc-800/80 bg-zinc-950/60 text-zinc-400">
                   <th className="px-4 py-3 font-medium">Part / Offset</th>

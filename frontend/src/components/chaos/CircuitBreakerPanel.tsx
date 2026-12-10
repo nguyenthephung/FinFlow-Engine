@@ -48,13 +48,13 @@ export function CircuitBreakerPanel() {
 
   return (
     <section className="rounded-xl border border-zinc-800/90 bg-[#111115]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 px-5 py-3.5">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-500/25 bg-emerald-500/10 text-emerald-400">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 px-4 py-3.5 sm:px-5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-emerald-500/25 bg-emerald-500/10 text-emerald-400">
             <Shield className="h-4 w-4" strokeWidth={1.75} />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-sm font-semibold text-zinc-100">Circuit Breaker & Bulkhead</h2>
               <span className="rounded border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-[11px] text-zinc-400">
                 coreTransfer
@@ -88,7 +88,7 @@ export function CircuitBreakerPanel() {
         </div>
       </div>
 
-      <div className="space-y-5 p-5">
+      <div className="space-y-4 p-4 sm:space-y-5 sm:p-5">
         {error && <ProblemBanner problem={error} />}
 
         {/* Circuit Breaker State Banner */}
@@ -163,7 +163,7 @@ export function CircuitBreakerPanel() {
 
         {/* Bulkhead Permits Bar */}
         <div className="space-y-2 rounded-xl border border-zinc-800 bg-zinc-950/70 px-4 py-3.5">
-          <div className="flex items-center justify-between text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
             <span className="font-medium text-zinc-300">Bulkhead Concurrency Permits</span>
             <span className="font-mono font-semibold tabular-nums text-zinc-100">
               {bh ? `${bh.availableConcurrentCalls} / ${bh.maxAllowedConcurrentCalls}` : '—'} available
@@ -181,7 +181,7 @@ export function CircuitBreakerPanel() {
               style={{ width: `${usedPct}%` }}
             />
           </div>
-          <div className="flex items-center justify-between font-mono text-xs tabular-nums text-zinc-500">
+          <div className="flex flex-wrap items-center justify-between gap-1 font-mono text-xs tabular-nums text-zinc-500">
             <span>In-flight calls: {usedPermits}</span>
             <span>Sampled {status ? formatTimestamp(status.timestamp) : '—'}</span>
           </div>

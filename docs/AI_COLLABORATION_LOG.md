@@ -392,3 +392,17 @@ produced, what the human reviewed/changed, and how it was verified. This log is 
 - **Verification:**
   - `grep` audit → zero leftover light-mode classes in `frontend/src/`.
   - `cd frontend && npm run lint && npm run typecheck && npm run build` → **0 errors**.
+
+
+---
+
+### 2026-12-10 — Frontend Responsive & Mobile Polish
+- **Agent / model:** Google Antigravity (Gemini)
+- **Prompt / goal:** Audit and update `frontend/` to handle mobile and responsive viewports cleanly across the app shell, 3D WebGL stage, and all 4 console tabs.
+- **AI output:**
+  - `frontend/src/App.tsx`: Converted the fixed `244px` left sidebar to desktop-only (`lg:flex` / `lg:pl-[244px]`), added a mobile/tablet slide-over navigation drawer (`< lg`) with `ServiceHealthBar`, added a sticky mobile bottom 4-tab bar (`lg:hidden`), made the sticky top header responsive (`flex-col` on `< lg` with compact Playbook trigger, wrapping role switcher & actor ID), and guarded root horizontal overflow (`overflow-x-clip`).
+  - `frontend/src/components/spatial/Architecture3DStage.tsx`: Added aspect-ratio-aware camera framing (`getAspectScale`), reduced minimum resize width to `220px`, added `touch-pan-y` for mobile page scrolling, hid sublabels on `< sm` to avoid HUD overlap, and rendered the plane legend as a clean static footer bar below the canvas on `< md`.
+  - `frontend/src/components/shared/CopyableId.tsx` & `DemoPlaybookDrawer.tsx`: Prevented long full UUIDs (`Idempotency-Key`) from overflowing narrow screens (`max-w-full min-w-0 truncate`) and adjusted drawer padding/button widths on mobile.
+  - Updated all feature panels (`TransferStudioTab`, `TransferFormPanel`, `CoreAccountsStrip`, `LiveInboxPanel`, `MakerCheckerPanel`, `ChaosResilienceTab`, `ChaosControlPanel`, `CircuitBreakerPanel`, `RecoveryOpsPanel`, `TransactionXRayTab`, `AuditEodTab`, `AuditVerifierPanel`, `EodReconciliationPanel`) for mobile spacing, `flex-wrap`, 1-col mobile form/summary grids, full-width mobile CTAs, and `whitespace-nowrap` horizontal scroll tables.
+- **Human decisions & corrections:** Preserved the desktop Obsidian Spatial Dark 244px sidebar layout (`lg:`+) while making `< 1024px` viewports fully usable.
+- **Verification:** `cd frontend && npm run typecheck && npm run lint && npm run build` → **0 errors** (Vite production build succeeded in 1.50s).

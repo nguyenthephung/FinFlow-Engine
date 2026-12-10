@@ -14,6 +14,7 @@ import {
 const balanceConservationCheck = new Rate('balance_conservation_check');
 
 export const options = {
+  summaryTrendStats: ['avg', 'med', 'p(95)', 'p(99)', 'max'],
   scenarios: {
     happy_path: {
       executor: 'ramping-vus',

@@ -208,12 +208,12 @@ export function MakerCheckerPanel({
 
   return (
     <section className="rounded-xl border border-zinc-800/90 bg-[#111115]">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 px-5 py-3.5">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-amber-500/25 bg-amber-500/10 text-amber-400">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 px-4 py-3.5 sm:px-5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-amber-500/25 bg-amber-500/10 text-amber-400">
             <ShieldCheck className="h-4 w-4" strokeWidth={1.75} />
           </div>
-          <div>
+          <div className="min-w-0">
             <h2 className="text-sm font-semibold text-zinc-100">Approval Queue (&gt; 50M VND)</h2>
             <p className="text-xs text-zinc-400">
               Dual-control Maker-Checker · Acting as{' '}
@@ -244,14 +244,14 @@ export function MakerCheckerPanel({
       </div>
 
       {/* Filter & Decision Reason Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 bg-zinc-950/50 px-5 py-2.5">
+      <div className="flex flex-col gap-2.5 border-b border-zinc-800/80 bg-zinc-950/50 px-4 py-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:px-5">
         <div className="flex items-center gap-2">
           <span className="text-xs font-medium text-zinc-400">Filter</span>
           <select
             aria-label="Filter approvals by status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as ApprovalStatus | 'ALL')}
-            className="h-8 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 text-xs font-medium text-zinc-200"
+            className="h-8 flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 text-xs font-medium text-zinc-200 sm:flex-none"
           >
             {STATUS_FILTERS.map((st) => (
               <option key={st} value={st}>
@@ -261,14 +261,14 @@ export function MakerCheckerPanel({
           </select>
         </div>
 
-        <div className="flex min-w-[180px] flex-1 items-center gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-2 sm:min-w-[180px]">
           <span className="shrink-0 text-xs text-zinc-400">Note</span>
           <input
             type="text"
             value={decisionReason}
             onChange={(e) => setDecisionReason(e.target.value)}
             placeholder="Approval or rejection reason"
-            className="h-8 flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 text-xs text-zinc-100"
+            className="h-8 min-w-0 flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 text-xs text-zinc-100"
           />
         </div>
       </div>
@@ -287,16 +287,16 @@ export function MakerCheckerPanel({
       {showCreate && (
         <form
           onSubmit={(e) => void handleCreateDraft(e)}
-          className="space-y-3 border-b border-zinc-800 bg-zinc-950/70 px-5 py-4 text-xs"
+          className="space-y-3 border-b border-zinc-800 bg-zinc-950/70 px-4 py-4 text-xs sm:px-5"
         >
           <div className="text-xs font-semibold text-zinc-200">
             Create High-Value Transfer Request (&gt; 50,000,000 VND)
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <select
               value={draftFrom}
               onChange={(e) => setDraftFrom(e.target.value)}
-              className="h-9 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 font-mono text-xs text-zinc-200"
+              className="h-9 w-full rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 font-mono text-xs text-zinc-200"
             >
               {accountOptions.map((a) => (
                 <option key={a.accountNo} value={a.accountNo}>
@@ -307,7 +307,7 @@ export function MakerCheckerPanel({
             <select
               value={draftTo}
               onChange={(e) => setDraftTo(e.target.value)}
-              className="h-9 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 font-mono text-xs text-zinc-200"
+              className="h-9 w-full rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 font-mono text-xs text-zinc-200"
             >
               {accountOptions.map((a) => (
                 <option key={a.accountNo} value={a.accountNo}>
@@ -316,23 +316,23 @@ export function MakerCheckerPanel({
               ))}
             </select>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <input
               type="text"
               value={draftAmount}
               onChange={(e) => setDraftAmount(e.target.value)}
               placeholder="75000000.00"
-              className="h-9 rounded-lg border border-zinc-800 bg-zinc-900 px-3 text-right font-mono text-xs font-medium tabular-nums text-zinc-100"
+              className="h-9 w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 text-right font-mono text-xs font-medium tabular-nums text-zinc-100"
             />
             <input
               type="text"
               value={draftDesc}
               onChange={(e) => setDraftDesc(e.target.value)}
               placeholder="Description"
-              className="h-9 rounded-lg border border-zinc-800 bg-zinc-900 px-3 text-xs text-zinc-100"
+              className="h-9 w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 text-xs text-zinc-100"
             />
           </div>
-          <div className="flex items-center justify-between pt-1">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
             <label className="inline-flex items-center gap-2 text-xs text-zinc-400">
               <input
                 type="checkbox"
@@ -384,10 +384,10 @@ export function MakerCheckerPanel({
             return (
               <div
                 key={item.approvalId}
-                className="space-y-2 px-5 py-3.5 text-sm transition-colors duration-150 hover:bg-zinc-900/60"
+                className="space-y-2 px-4 py-3.5 text-sm transition-colors duration-150 hover:bg-zinc-900/60 sm:px-5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge status={item.status} />
                     <CopyableId value={item.approvalId} label="approvalId" />
                   </div>
@@ -421,13 +421,13 @@ export function MakerCheckerPanel({
                       type="text"
                       value={editAmount}
                       onChange={(e) => setEditAmount(e.target.value)}
-                      className="h-8 w-32 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 text-right font-mono text-xs tabular-nums text-zinc-100"
+                      className="h-8 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 text-right font-mono text-xs tabular-nums text-zinc-100 sm:w-32"
                     />
                     <input
                       type="text"
                       value={editDesc}
                       onChange={(e) => setEditDesc(e.target.value)}
-                      className="h-8 flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 text-xs text-zinc-100"
+                      className="h-8 min-w-[140px] flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 text-xs text-zinc-100"
                     />
                     <button
                       type="button"

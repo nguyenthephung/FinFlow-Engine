@@ -26,6 +26,7 @@ const zeroDuplicateDebitCheck = new Rate('zero_duplicate_debit_check');
 http.setResponseCallback(http.expectedStatuses(200, 409));
 
 export const options = {
+  summaryTrendStats: ['avg', 'med', 'p(95)', 'p(99)', 'max'],
   scenarios: {
     idempotency_storm: {
       executor: 'per-vu-iterations',

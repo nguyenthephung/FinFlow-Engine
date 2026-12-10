@@ -91,11 +91,11 @@ export function TransactionXRayTab({
   const extraSessionIds = sessionTransferIds.filter((id) => !recentIds.has(id));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Lookup Bar */}
-      <section className="rounded-xl border border-zinc-800/90 bg-[#111115] p-5">
-        <form onSubmit={handleSubmit} className="flex flex-wrap items-center gap-3">
-          <div className="relative min-w-[280px] flex-1">
+      <section className="rounded-xl border border-zinc-800/90 bg-[#111115] p-4 sm:p-5">
+        <form onSubmit={handleSubmit} className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <div className="relative w-full min-w-0 sm:min-w-[260px] sm:flex-1">
             <Search
               className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500"
               strokeWidth={1.75}
@@ -112,7 +112,7 @@ export function TransactionXRayTab({
           <button
             type="submit"
             disabled={loading || !queryId.trim()}
-            className="inline-flex h-10 items-center gap-2 rounded-lg bg-emerald-500 px-4 text-sm font-semibold text-zinc-950 transition-colors duration-150 hover:bg-emerald-400 active:scale-[0.99] disabled:opacity-50"
+            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-emerald-500 px-4 text-sm font-semibold text-zinc-950 transition-colors duration-150 hover:bg-emerald-400 active:scale-[0.99] disabled:opacity-50 sm:w-auto"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} strokeWidth={2} />
             <span>{loading ? 'Inspecting...' : 'Inspect Transfer'}</span>
@@ -121,7 +121,7 @@ export function TransactionXRayTab({
           <button
             type="button"
             onClick={() => setAutoRefresh((v) => !v)}
-            className={`inline-flex h-10 items-center gap-1.5 rounded-lg border px-3.5 text-xs font-medium transition-colors duration-150 ${
+            className={`inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border px-3.5 text-xs font-medium transition-colors duration-150 sm:flex-none ${
               autoRefresh
                 ? 'border-emerald-500/35 bg-emerald-500/12 text-emerald-400'
                 : 'border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-700'
@@ -134,7 +134,7 @@ export function TransactionXRayTab({
           <button
             type="button"
             onClick={() => void loadRecent()}
-            className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3.5 text-xs font-medium text-zinc-300 hover:border-zinc-700"
+            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3.5 text-xs font-medium text-zinc-300 hover:border-zinc-700 sm:flex-none"
           >
             <span>Refresh Recent</span>
           </button>
@@ -217,8 +217,8 @@ export function TransactionXRayTab({
             <ProblemBanner problem={xray.payment.problem} status={xray.payment.status} />
           ) : (
             transfer && (
-              <section className="rounded-xl border border-zinc-800/90 bg-[#111115] p-5">
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+              <section className="rounded-xl border border-zinc-800/90 bg-[#111115] p-4 sm:p-5">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
                   <div>
                     <div className="text-xs text-zinc-400">Status</div>
                     <div className="mt-1.5">
@@ -255,7 +255,7 @@ export function TransactionXRayTab({
                       {maskAccount(transfer.fromAccount)} → {maskAccount(transfer.toAccount)}
                     </div>
                   </div>
-                  <div className="text-right">
+                  <div className="text-left lg:text-right">
                     <div className="text-xs text-zinc-400">Total Elapsed</div>
                     <div className="mt-1.5 font-mono text-base font-semibold tabular-nums text-emerald-400">
                       {formatMs(elapsedMs)}
@@ -272,10 +272,10 @@ export function TransactionXRayTab({
           {/* 6-Stage Timeline Grid */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {/* Stage 1: TX1 */}
-            <section className="rounded-xl border border-zinc-800/90 bg-[#111115] p-5">
-              <div className="flex items-center justify-between border-b border-zinc-800/80 pb-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-emerald-400">
+            <section className="rounded-xl border border-zinc-800/90 bg-[#111115] p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 pb-3">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-emerald-400">
                     <Database className="h-4 w-4" strokeWidth={1.75} />
                   </div>
                   <h3 className="text-sm font-semibold text-zinc-100">
@@ -288,7 +288,7 @@ export function TransactionXRayTab({
                   <StatusBadge status="UNKNOWN" forceTone="slate" />
                 )}
               </div>
-              <dl className="mt-4 grid grid-cols-2 gap-4 text-xs">
+              <dl className="mt-4 grid grid-cols-1 gap-3 text-xs sm:grid-cols-2 sm:gap-4">
                 <div>
                   <dt className="text-zinc-500">Created At</dt>
                   <dd className="mt-1 font-mono tabular-nums text-zinc-200">
@@ -317,10 +317,10 @@ export function TransactionXRayTab({
             </section>
 
             {/* Stage 2: ESB Call */}
-            <section className="rounded-xl border border-zinc-800/90 bg-[#111115] p-5">
-              <div className="flex items-center justify-between border-b border-zinc-800/80 pb-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-emerald-400">
+            <section className="rounded-xl border border-zinc-800/90 bg-[#111115] p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 pb-3">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-emerald-400">
                     <Server className="h-4 w-4" strokeWidth={1.75} />
                   </div>
                   <h3 className="text-sm font-semibold text-zinc-100">
@@ -336,7 +336,7 @@ export function TransactionXRayTab({
                 )}
               </div>
               {coreEntry ? (
-                <dl className="mt-4 grid grid-cols-2 gap-4 text-xs">
+                <dl className="mt-4 grid grid-cols-1 gap-3 text-xs sm:grid-cols-2 sm:gap-4">
                   <div>
                     <dt className="text-zinc-500">Core Txn ID</dt>
                     <dd className="mt-1">
@@ -372,10 +372,10 @@ export function TransactionXRayTab({
             </section>
 
             {/* Stage 3: TX2 / Reconciler */}
-            <section className="rounded-xl border border-zinc-800/90 bg-[#111115] p-5">
-              <div className="flex items-center justify-between border-b border-zinc-800/80 pb-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-emerald-400">
+            <section className="rounded-xl border border-zinc-800/90 bg-[#111115] p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 pb-3">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-emerald-400">
                     <GitBranch className="h-4 w-4" strokeWidth={1.75} />
                   </div>
                   <h3 className="text-sm font-semibold text-zinc-100">
@@ -384,7 +384,7 @@ export function TransactionXRayTab({
                 </div>
                 {transfer && <StatusBadge status={transfer.status} />}
               </div>
-              <dl className="mt-4 grid grid-cols-2 gap-4 text-xs">
+              <dl className="mt-4 grid grid-cols-1 gap-3 text-xs sm:grid-cols-2 sm:gap-4">
                 <div>
                   <dt className="text-zinc-500">Reconciler Attempts</dt>
                   <dd className="mt-1 font-mono font-medium tabular-nums text-zinc-200">
@@ -411,10 +411,10 @@ export function TransactionXRayTab({
             </section>
 
             {/* Stage 4: Outbox Relay */}
-            <section className="rounded-xl border border-zinc-800/90 bg-[#111115] p-5">
-              <div className="flex items-center justify-between border-b border-zinc-800/80 pb-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-sky-400">
+            <section className="rounded-xl border border-zinc-800/90 bg-[#111115] p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 pb-3">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-sky-400">
                     <FileCheck2 className="h-4 w-4" strokeWidth={1.75} />
                   </div>
                   <h3 className="text-sm font-semibold text-zinc-100">
@@ -426,7 +426,7 @@ export function TransactionXRayTab({
                 </span>
               </div>
               <div className="mt-3 overflow-x-auto">
-                <table className="w-full border-collapse text-left text-xs">
+                <table className="w-full border-collapse text-left text-xs whitespace-nowrap">
                   <thead>
                     <tr className="border-b border-zinc-800/80 text-zinc-400">
                       <th className="py-2 pr-2 font-medium">Event ID</th>
@@ -462,10 +462,10 @@ export function TransactionXRayTab({
             </section>
 
             {/* Stage 5: Notification Delivery */}
-            <section className="rounded-xl border border-zinc-800/90 bg-[#111115] p-5">
-              <div className="flex items-center justify-between border-b border-zinc-800/80 pb-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-sky-400">
+            <section className="rounded-xl border border-zinc-800/90 bg-[#111115] p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 pb-3">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-sky-400">
                     <Mail className="h-4 w-4" strokeWidth={1.75} />
                   </div>
                   <h3 className="text-sm font-semibold text-zinc-100">
@@ -485,7 +485,7 @@ export function TransactionXRayTab({
                 ) : (
                   xray.notifications.map((group) => (
                     <div key={group.eventId} className="space-y-1.5">
-                      <div className="flex items-center gap-2 text-xs text-zinc-400">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
                         <span className="font-mono font-medium text-zinc-200">
                           {group.eventType}
                         </span>
@@ -493,7 +493,8 @@ export function TransactionXRayTab({
                       </div>
                       {group.error && <p className="text-xs text-red-400">{group.error}</p>}
                       {group.logs.length > 0 && (
-                        <table className="w-full border-collapse text-left text-xs">
+                        <div className="overflow-x-auto">
+                          <table className="w-full border-collapse text-left text-xs whitespace-nowrap">
                           <tbody className="divide-y divide-zinc-800/70">
                             {group.logs.map((log, idx) => (
                               <tr key={`${log.eventId}-${log.channel}-${idx}`}>
@@ -512,7 +513,8 @@ export function TransactionXRayTab({
                               </tr>
                             ))}
                           </tbody>
-                        </table>
+                          </table>
+                        </div>
                       )}
                     </div>
                   ))
@@ -521,10 +523,10 @@ export function TransactionXRayTab({
             </section>
 
             {/* Stage 6: Audit WORM Hash Chain */}
-            <section className="rounded-xl border border-zinc-800/90 bg-[#111115] p-5">
-              <div className="flex items-center justify-between border-b border-zinc-800/80 pb-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-sky-400">
+            <section className="rounded-xl border border-zinc-800/90 bg-[#111115] p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 pb-3">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-sky-400">
                     <ShieldCheck className="h-4 w-4" strokeWidth={1.75} />
                   </div>
                   <h3 className="text-sm font-semibold text-zinc-100">

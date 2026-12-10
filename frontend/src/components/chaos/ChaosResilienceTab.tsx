@@ -10,7 +10,7 @@ interface ChaosResilienceTabProps {
 
 export function ChaosResilienceTab({ chaosPreset, onInspectXRay }: ChaosResilienceTabProps) {
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+    <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-12">
       <div className="lg:col-span-6">
         <ChaosControlPanel scenarioPreset={chaosPreset} />
       </div>

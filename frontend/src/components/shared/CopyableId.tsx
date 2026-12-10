@@ -39,10 +39,10 @@ export function CopyableId({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded border border-zinc-800 bg-zinc-900/90 px-2 py-0.5 font-mono text-xs text-zinc-200 ${className}`}
+      className={`inline-flex max-w-full min-w-0 items-center gap-1.5 rounded border border-zinc-800 bg-zinc-900/90 px-2 py-0.5 font-mono text-xs text-zinc-200 ${className}`}
       title={value}
     >
-      <span className="select-all">{display}</span>
+      <span className="min-w-0 truncate select-all">{display}</span>
       <button
         type="button"
         onClick={() => void handleCopy()}

@@ -21,6 +21,7 @@ function SpatialVaultCard({ account, reveal }: SpatialVaultCardProps) {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
     const rect = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
@@ -62,12 +63,12 @@ function SpatialVaultCard({ account, reveal }: SpatialVaultCardProps) {
           className="pointer-events-none absolute inset-0 transition-opacity duration-200"
         />
 
-        <div className="relative flex items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-md border border-zinc-700/80 bg-zinc-900 text-zinc-300">
+        <div className="relative flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex min-w-0 items-center gap-2">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-zinc-700/80 bg-zinc-900 text-zinc-300">
               <CreditCard className="h-3.5 w-3.5" strokeWidth={1.75} />
             </div>
-            <span className="font-mono text-xs font-medium tracking-wider text-zinc-300">
+            <span className="truncate font-mono text-xs font-medium tracking-wider text-zinc-300">
               {maskAccount(account.accountNo, reveal)}
             </span>
           </div>
@@ -96,12 +97,12 @@ export function CoreAccountsStrip({
 
   return (
     <section className="rounded-xl border border-zinc-800/90 bg-[#111115]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 px-5 py-3.5">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-emerald-400">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 px-4 py-3.5 sm:px-5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-emerald-400">
             <Landmark className="h-4 w-4" strokeWidth={1.75} />
           </div>
-          <div>
+          <div className="min-w-0">
             <h2 className="text-sm font-semibold text-zinc-100">Core Ledger Vaults</h2>
             <p className="text-xs text-zinc-400">Live ACID double-entry balances from Core ESB</p>
           </div>
@@ -186,20 +187,20 @@ export function CoreAccountsStrip({
           </div>
         </div>
       ) : viewMode === 'cards' ? (
-        <div className="grid grid-cols-1 gap-3.5 p-5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3.5 p-4 sm:grid-cols-2 sm:p-5">
           {accounts.map((acc) => (
             <SpatialVaultCard key={acc.accountNo} account={acc} reveal={revealAccounts} />
           ))}
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-sm">
+          <table className="w-full border-collapse text-left text-sm whitespace-nowrap">
             <thead>
               <tr className="border-b border-zinc-800/80 bg-zinc-950/60 text-xs font-medium text-zinc-400">
-                <th className="px-5 py-3 font-medium">Account Number</th>
+                <th className="px-4 py-3 font-medium sm:px-5">Account Number</th>
                 <th className="px-4 py-3 font-medium">Account Holder</th>
                 <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-5 py-3 text-right font-medium">Available Balance</th>
+                <th className="px-4 py-3 text-right font-medium sm:px-5">Available Balance</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-800/70">
@@ -208,14 +209,14 @@ export function CoreAccountsStrip({
                   key={acc.accountNo}
                   className="transition-colors duration-150 hover:bg-zinc-900/60"
                 >
-                  <td className="px-5 py-3 font-mono text-xs font-medium text-zinc-200">
+                  <td className="px-4 py-3 font-mono text-xs font-medium text-zinc-200 sm:px-5">
                     {maskAccount(acc.accountNo, revealAccounts)}
                   </td>
                   <td className="px-4 py-3 text-sm text-zinc-300">{acc.ownerName}</td>
                   <td className="px-4 py-3">
                     <StatusBadge status={acc.status} />
                   </td>
-                  <td className="px-5 py-3 text-right font-mono text-sm font-semibold tabular-nums text-zinc-100">
+                  <td className="px-4 py-3 text-right font-mono text-sm font-semibold tabular-nums text-zinc-100 sm:px-5">
                     {formatVnd(acc.balance)}
                   </td>
                 </tr>

@@ -34,14 +34,15 @@ jobs:
       - name: Run unit tests and Testcontainers harness
         run: cd services && ./mvnw -B verify
 
-      - name: Upload test reports on failure
-        if: failure()
+      - name: Upload test and JaCoCo coverage reports
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: backend-test-reports
+          name: backend-test-and-jacoco-reports
           path: |
             services/*/target/surefire-reports/
             services/*/target/failsafe-reports/
+            services/*/target/site/jacoco/
           if-no-files-found: ignore
 
   frontend-build:
