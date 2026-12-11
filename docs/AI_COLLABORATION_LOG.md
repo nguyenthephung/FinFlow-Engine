@@ -420,3 +420,18 @@ produced, what the human reviewed/changed, and how it was verified. This log is 
   - `frontend/src/App.tsx`: Full-width Railway workspace shell with top cluster status strip, `finflow-engine / role` breadcrumb header, underline tabs (`Architecture`, `Transfers`, `Chaos`, `X-Ray`, `Audit & EOD`), editorial hero on `Architecture`, floating bottom dock (`md+`), mobile 5-tab bottom bar (`< md`), and bottom-right `Activity` cluster health popover.
   - Restyled all feature panels (`Transfer*`, `Chaos*`, `TransactionXRayTab`, `Audit*`, `DemoPlaybookDrawer`, `CopyableId`, `ServiceHealthBar`) to the unified Railway dark palette and `#7c3aed` primary CTA buttons while preserving strict semantic emerald/amber/red status signals and `tabular-nums`.
 - **Verification:** `cd frontend && npm run typecheck && npm run lint && npm run build` → **0 errors** (`vite build` succeeded in 1.50s).
+
+
+---
+
+### 2026-12-11 — Railway-Inspired Scroll Choreography & Motion Polish
+- **Agent / model:** Google Antigravity (Gemini)
+- **Prompt / goal:** Design and implement Railway.app-inspired scroll-triggered reveals, continuous scroll rail linkage, subtle lighting/depth, and micro-interactions across `frontend/` without breaking layout, responsiveness, or performance.
+- **AI output:**
+  - `frontend/src/index.css`: Added GPU-composited animations (`railwayTabEnter`, `railwayStreamX`, `railwayStreamY`), `.railway-spotlight` radial hover sheen, smooth scroll, and `prefers-reduced-motion: reduce` guards.
+  - `frontend/src/components/motion/ScrollReveal.tsx`: Lightweight `IntersectionObserver` reveal wrapper with configurable stagger delays (`delayMs`) and `cubic-bezier(0.22, 1, 0.36, 1)` motion.
+  - `frontend/src/components/motion/RailwayScrollRail.tsx`: Top `ScrollProgressHairline` (`requestAnimationFrame` + `scaleX`) and desktop vertical `RailwayRailTrack` + `RailwayRailStation` spine with a scroll-driven capsule and illuminated station rings.
+  - `frontend/src/components/motion/SpotlightCard.tsx`: Zero-re-render mouse-tracked spotlight depth card (`e.pointerType === 'mouse'`).
+  - `frontend/src/components/spatial/RailwayTopologyCanvas.tsx`: Added live animated particle conduits along service connectors (adapting speed/color to `NORMAL`, `HIGH_LATENCY`, `CORE_DOWN` / `OPEN` Breaker) and pointer spotlight on service nodes.
+  - `frontend/src/App.tsx` & all 4 feature tabs (`TransferStudioTab`, `ChaosResilienceTab`, `TransactionXRayTab`, `AuditEodTab`): Added rhythmic staggered `ScrollReveal`, `RailwayRailTrack` 3-station Architecture narrative (including a live `payment-service ↔ mock-core-esb` connection card inspired by Railway's Networking showcase), and `.railway-tab-enter` transitions.
+- **Verification:** `cd frontend && npm run typecheck && npm run lint && npm run build` → **0 errors** (`vite build` succeeded in 1.50s); Vite dev server active on `:3000`.

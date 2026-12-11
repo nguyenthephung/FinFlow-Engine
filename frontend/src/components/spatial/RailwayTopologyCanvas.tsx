@@ -18,11 +18,23 @@ import {
   ShieldCheck,
   XCircle,
 } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type PointerEvent } from 'react';
 import { getChaosConfig } from '../../lib/api/coreApi';
 import { getResilienceStatus } from '../../lib/api/paymentApi';
 import type { ChaosMode } from '../../types/api';
 import { Architecture3DStage } from './Architecture3DStage';
+
+function onNodePointerMove(e: PointerEvent<HTMLButtonElement>) {
+  if (e.pointerType !== 'mouse') return;
+  const rect = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--spot-x', `${(e.clientX - rect.left).toFixed(0)}px`);
+  e.currentTarget.style.setProperty('--spot-y', `${(e.clientY - rect.top).toFixed(0)}px`);
+  e.currentTarget.style.setProperty('--spot-opacity', '1');
+}
+
+function onNodePointerLeave(e: PointerEvent<HTMLButtonElement>) {
+  e.currentTarget.style.setProperty('--spot-opacity', '0');
+}
 
 export type ClusterHealthMap = Record<'payment' | 'core' | 'notification' | 'audit', 'UP' | 'DOWN' | 'CHECKING'>;
 
@@ -48,6 +60,14 @@ export function RailwayTopologyCanvas({
   const [chaosDelayMs, setChaosDelayMs] = useState(0);
   const [breakerState, setBreakerState] = useState<string>('CLOSED');
   const [syncing, setSyncing] = useState(false);
+  const [transferFlash, setTransferFlash] = useState(false);
+
+  useEffect(() => {
+    if (pulseNonce <= 0) return;
+    setTransferFlash(true);
+    const t = window.setTimeout(() => setTransferFlash(false), 1200);
+    return () => window.clearTimeout(t);
+  }, [pulseNonce]);
 
   const pollTelemetry = useCallback(async () => {
     const [chaosRes, cbRes] = await Promise.all([getChaosConfig(), getResilienceStatus()]);
@@ -283,7 +303,9 @@ export function RailwayTopologyCanvas({
               <button
                 type="button"
                 onClick={() => onNavigateTab('transfer')}
-                className="group flex flex-col justify-between rounded-lg border border-[#2b283b] bg-[#181622] p-3.5 text-left transition-colors duration-150 hover:border-violet-500/45 hover:bg-[#1d1a2a]"
+                onPointerMove={onNodePointerMove}
+                onPointerLeave={onNodePointerLeave}
+                className="railway-spotlight group flex flex-col justify-between rounded-lg border border-[#2b283b] bg-[#181622] p-3.5 text-left transition-colors duration-150 hover:border-violet-500/45 hover:bg-[#1d1a2a] active:scale-[0.99]"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
@@ -302,9 +324,15 @@ export function RailwayTopologyCanvas({
                 </div>
               </button>
 
-              {/* Connector: Redis <-> Payment */}
-              <div className="flex items-center justify-center lg:px-1">
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#2b283b] bg-[#181622] px-2.5 py-1 font-mono text-[10px] text-zinc-400">
+              {/* Connector: Redis <-> Payment with animated stream dot */}
+              <div className="relative flex items-center justify-center lg:px-1">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-1/2 hidden h-px -translate-y-1/2 overflow-hidden bg-emerald-500/20 lg:block"
+                >
+                  <span className="railway-stream-dot-x block h-1 w-2 -translate-y-[1.5px] rounded-full bg-emerald-400" />
+                </div>
+                <div className="relative inline-flex items-center gap-1.5 rounded-full border border-[#2b283b] bg-[#181622] px-2.5 py-1 font-mono text-[10px] text-zinc-400">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                   <span>RLock</span>
                 </div>
@@ -314,7 +342,13 @@ export function RailwayTopologyCanvas({
               <button
                 type="button"
                 onClick={() => onNavigateTab('transfer')}
-                className="group flex flex-col justify-between rounded-lg border border-[#2b283b] bg-[#181622] p-3.5 text-left transition-colors duration-150 hover:border-violet-500/45 hover:bg-[#1d1a2a]"
+                onPointerMove={onNodePointerMove}
+                onPointerLeave={onNodePointerLeave}
+                className={`railway-spotlight group flex flex-col justify-between rounded-lg border p-3.5 text-left transition-colors duration-150 active:scale-[0.99] ${
+                  transferFlash
+                    ? 'border-emerald-400/70 bg-[#1d2229]'
+                    : 'border-[#2b283b] bg-[#181622] hover:border-violet-500/45 hover:bg-[#1d1a2a]'
+                }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
@@ -333,7 +367,7 @@ export function RailwayTopologyCanvas({
                 </div>
               </button>
 
-              {/* Connector: Payment <-> Core ESB (Railway Screenshot 4 Signature Protocol Pill!) */}
+              {/* Connector: Payment <-> Core ESB (Railway Screenshot 4 Signature Protocol Pill + Flowing Dots!) */}
               <button
                 type="button"
                 onClick={() => onNavigateTab('chaos')}
@@ -341,12 +375,31 @@ export function RailwayTopologyCanvas({
                 className="group relative flex items-center justify-center py-1 lg:px-1"
               >
                 <div
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[10px] font-medium transition-colors duration-150 ${
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-x-0 top-1/2 hidden h-px -translate-y-1/2 overflow-hidden lg:block ${
                     isBlocked
-                      ? 'border-red-500/40 bg-red-500/12 text-red-300'
+                      ? 'bg-red-500/30'
                       : isDegraded
-                        ? 'border-amber-500/40 bg-amber-500/12 text-amber-300'
-                        : 'border-emerald-500/40 bg-emerald-500/12 text-emerald-300'
+                        ? 'bg-amber-500/25'
+                        : 'bg-emerald-500/30'
+                  }`}
+                >
+                  {!isBlocked && (
+                    <span
+                      style={{ animationDuration: isDegraded ? '3.2s' : '1.4s' }}
+                      className={`railway-stream-dot-x block h-1 w-2.5 -translate-y-[1.5px] rounded-full ${
+                        isDegraded ? 'bg-amber-400' : 'bg-emerald-400'
+                      }`}
+                    />
+                  )}
+                </div>
+                <div
+                  className={`relative inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[10px] font-medium transition-colors duration-150 ${
+                    isBlocked
+                      ? 'border-red-500/40 bg-[#23141b] text-red-300'
+                      : isDegraded
+                        ? 'border-amber-500/40 bg-[#221b14] text-amber-300'
+                        : 'border-emerald-500/40 bg-[#12221c] text-emerald-300'
                   }`}
                 >
                   {isBlocked ? (
@@ -370,12 +423,16 @@ export function RailwayTopologyCanvas({
               <button
                 type="button"
                 onClick={() => onNavigateTab('chaos')}
-                className={`group flex flex-col justify-between rounded-lg border p-3.5 text-left transition-colors duration-150 ${
+                onPointerMove={onNodePointerMove}
+                onPointerLeave={onNodePointerLeave}
+                className={`railway-spotlight group flex flex-col justify-between rounded-lg border p-3.5 text-left transition-colors duration-150 active:scale-[0.99] ${
                   isBlocked
                     ? 'border-red-500/40 bg-red-950/20 hover:border-red-500/60'
                     : isDegraded
                       ? 'border-amber-500/40 bg-amber-950/15 hover:border-amber-500/60'
-                      : 'border-[#2b283b] bg-[#181622] hover:border-violet-500/45 hover:bg-[#1d1a2a]'
+                      : transferFlash
+                        ? 'border-emerald-400/70 bg-[#14201c]'
+                        : 'border-[#2b283b] bg-[#181622] hover:border-violet-500/45 hover:bg-[#1d1a2a]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -417,7 +474,9 @@ export function RailwayTopologyCanvas({
               <button
                 type="button"
                 onClick={() => onNavigateTab('xray')}
-                className="group flex flex-col justify-between rounded-lg border border-[#2b283b] bg-[#181622] p-3.5 text-left transition-colors duration-150 hover:border-violet-500/45 hover:bg-[#1d1a2a]"
+                onPointerMove={onNodePointerMove}
+                onPointerLeave={onNodePointerLeave}
+                className="railway-spotlight group flex flex-col justify-between rounded-lg border border-[#2b283b] bg-[#181622] p-3.5 text-left transition-colors duration-150 hover:border-violet-500/45 hover:bg-[#1d1a2a] active:scale-[0.99]"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
@@ -436,9 +495,15 @@ export function RailwayTopologyCanvas({
                 </div>
               </button>
 
-              {/* Connector Pill */}
-              <div className="flex items-center justify-center lg:px-1">
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#2b283b] bg-[#181622] px-2.5 py-1 font-mono text-[10px] text-zinc-400">
+              {/* Connector Pill with animated stream */}
+              <div className="relative flex items-center justify-center lg:px-1">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-1/2 hidden h-px -translate-y-1/2 overflow-hidden bg-violet-500/25 lg:block"
+                >
+                  <span className="railway-stream-dot-x block h-1 w-2 -translate-y-[1.5px] rounded-full bg-violet-400" />
+                </div>
+                <div className="relative inline-flex items-center gap-1.5 rounded-full border border-[#2b283b] bg-[#181622] px-2.5 py-1 font-mono text-[10px] text-zinc-400">
                   <span className="h-1.5 w-1.5 rounded-full bg-violet-400" />
                   <span>Pub/Sub</span>
                 </div>
@@ -448,7 +513,9 @@ export function RailwayTopologyCanvas({
               <button
                 type="button"
                 onClick={() => onNavigateTab('transfer')}
-                className="group flex flex-col justify-between rounded-lg border border-[#2b283b] bg-[#181622] p-3.5 text-left transition-colors duration-150 hover:border-violet-500/45 hover:bg-[#1d1a2a]"
+                onPointerMove={onNodePointerMove}
+                onPointerLeave={onNodePointerLeave}
+                className="railway-spotlight group flex flex-col justify-between rounded-lg border border-[#2b283b] bg-[#181622] p-3.5 text-left transition-colors duration-150 hover:border-violet-500/45 hover:bg-[#1d1a2a] active:scale-[0.99]"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
@@ -471,7 +538,9 @@ export function RailwayTopologyCanvas({
               <button
                 type="button"
                 onClick={() => onNavigateTab('audit')}
-                className="group flex flex-col justify-between rounded-lg border border-[#2b283b] bg-[#181622] p-3.5 text-left transition-colors duration-150 hover:border-violet-500/45 hover:bg-[#1d1a2a]"
+                onPointerMove={onNodePointerMove}
+                onPointerLeave={onNodePointerLeave}
+                className="railway-spotlight group flex flex-col justify-between rounded-lg border border-[#2b283b] bg-[#181622] p-3.5 text-left transition-colors duration-150 hover:border-violet-500/45 hover:bg-[#1d1a2a] active:scale-[0.99]"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">

@@ -21,6 +21,7 @@ import {
   maskAccount,
 } from '../../lib/format';
 import type { AggregatedXRay, TransferResponse } from '../../types/api';
+import { ScrollReveal } from '../motion/ScrollReveal';
 import { CopyableId } from '../shared/CopyableId';
 import { ProblemBanner } from '../shared/ProblemBanner';
 import { StatusBadge } from '../shared/StatusBadge';
@@ -272,7 +273,8 @@ export function TransactionXRayTab({
           {/* 6-Stage Timeline Grid */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {/* Stage 1: TX1 */}
-            <section className="rounded-xl border border-[#2b283b] bg-[#181622] p-4 sm:p-5">
+            <ScrollReveal delayMs={0}>
+            <section className="h-full rounded-xl border border-[#2b283b] bg-[#181622] p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 pb-3">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-emerald-400">
@@ -315,9 +317,11 @@ export function TransactionXRayTab({
                 </div>
               </dl>
             </section>
+            </ScrollReveal>
 
             {/* Stage 2: ESB Call */}
-            <section className="rounded-xl border border-[#2b283b] bg-[#181622] p-4 sm:p-5">
+            <ScrollReveal delayMs={60}>
+            <section className="h-full rounded-xl border border-[#2b283b] bg-[#181622] p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 pb-3">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-emerald-400">
@@ -370,9 +374,11 @@ export function TransactionXRayTab({
                 </p>
               )}
             </section>
+            </ScrollReveal>
 
             {/* Stage 3: TX2 / Reconciler */}
-            <section className="rounded-xl border border-[#2b283b] bg-[#181622] p-4 sm:p-5">
+            <ScrollReveal delayMs={90}>
+            <section className="h-full rounded-xl border border-[#2b283b] bg-[#181622] p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 pb-3">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-emerald-400">
@@ -409,9 +415,11 @@ export function TransactionXRayTab({
                 </div>
               </dl>
             </section>
+            </ScrollReveal>
 
             {/* Stage 4: Outbox Relay */}
-            <section className="rounded-xl border border-[#2b283b] bg-[#181622] p-4 sm:p-5">
+            <ScrollReveal delayMs={120}>
+            <section className="h-full rounded-xl border border-[#2b283b] bg-[#181622] p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 pb-3">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-sky-400">
@@ -460,9 +468,11 @@ export function TransactionXRayTab({
                 </table>
               </div>
             </section>
+            </ScrollReveal>
 
             {/* Stage 5: Notification Delivery */}
-            <section className="rounded-xl border border-[#2b283b] bg-[#181622] p-4 sm:p-5">
+            <ScrollReveal delayMs={150}>
+            <section className="h-full rounded-xl border border-[#2b283b] bg-[#181622] p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 pb-3">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-sky-400">
@@ -521,9 +531,11 @@ export function TransactionXRayTab({
                 )}
               </div>
             </section>
+            </ScrollReveal>
 
             {/* Stage 6: Audit WORM Hash Chain */}
-            <section className="rounded-xl border border-[#2b283b] bg-[#181622] p-4 sm:p-5">
+            <ScrollReveal delayMs={180}>
+            <section className="h-full rounded-xl border border-[#2b283b] bg-[#181622] p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 pb-3">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-sky-400">
@@ -572,6 +584,7 @@ export function TransactionXRayTab({
                 </div>
               )}
             </section>
+            </ScrollReveal>
           </div>
         </>
       )}

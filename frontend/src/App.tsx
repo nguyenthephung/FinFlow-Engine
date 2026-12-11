@@ -3,19 +3,31 @@ import {
   ArrowLeftRight,
   ArrowRight,
   BookOpen,
+  CheckCircle2,
   ChevronDown,
   ChevronUp,
   Command,
+  Database,
   Flame,
   Layers,
+  Lock,
   Plus,
   ScanSearch,
+  Shield,
+  ShieldAlert,
   ShieldCheck,
   UserCircle2,
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { AuditEodTab } from './components/audit/AuditEodTab';
 import { ChaosResilienceTab } from './components/chaos/ChaosResilienceTab';
+import {
+  RailwayRailStation,
+  RailwayRailTrack,
+  ScrollProgressHairline,
+} from './components/motion/RailwayScrollRail';
+import { ScrollReveal } from './components/motion/ScrollReveal';
+import { SpotlightCard } from './components/motion/SpotlightCard';
 import { CommandPaletteModal } from './components/shared/CommandPaletteModal';
 import { DemoPlaybookDrawer } from './components/shared/DemoPlaybookDrawer';
 import { ServiceHealthBar } from './components/shared/ServiceHealthBar';
@@ -296,6 +308,7 @@ export default function App() {
 
       {/* Railway Workspace Top Header */}
       <header className="sticky top-0 z-30 border-b border-[#262335] bg-[#13111c]/95 backdrop-blur-md">
+        <ScrollProgressHairline />
         <div className="mx-auto flex max-w-[1440px] flex-col gap-2.5 px-4 py-2.5 sm:px-6 lg:h-14 lg:flex-row lg:items-center lg:justify-between lg:gap-4 lg:py-0">
           {/* Left: Railway Project / Environment Breadcrumb */}
           <div className="flex min-w-0 items-center justify-between gap-3">
@@ -444,101 +457,378 @@ export default function App() {
 
       {/* Main Content Container */}
       <main className="mx-auto w-full max-w-[1440px] flex-1 space-y-6 px-4 pt-5 pb-24 sm:px-6 sm:pt-7 lg:px-8">
-        {/* Railway Editorial Hero + Full Canvas when on Architecture Tab */}
+        {/* Railway Editorial Hero + Vertical Scroll Spine when on Architecture Tab */}
         {activeTab === 'architecture' && (
-          <div className="space-y-6">
-            <div className="flex flex-col items-center justify-between gap-5 pt-2 text-center md:pt-4">
-              <div className="max-w-2xl space-y-3">
-                <h1 className="font-editorial text-3xl font-medium tracking-tight text-zinc-100 sm:text-5xl">
-                  Two-plane banking, shipped with zero duplicate debit
-                </h1>
-                <p className="text-sm text-zinc-400 sm:text-base">
-                  Execute synchronous ACID transfers, inject Core ESB faults, inspect cross-service traces, and verify immutable SHA-256 audit chains on one canvas.
-                </p>
+          <div key="tab-architecture" className="railway-tab-enter space-y-10 sm:space-y-14">
+            <ScrollReveal offsetY={10}>
+              <div className="flex flex-col items-center justify-between gap-5 pt-2 text-center md:pt-4">
+                <div className="max-w-2xl space-y-3">
+                  <h1 className="font-editorial text-3xl font-medium tracking-tight text-zinc-100 sm:text-5xl">
+                    Two-plane banking, shipped with zero duplicate debit
+                  </h1>
+                  <p className="text-sm text-zinc-400 sm:text-base">
+                    Execute synchronous ACID transfers, inject Core ESB faults, inspect cross-service traces, and verify immutable SHA-256 audit chains on one canvas.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('transfer')}
+                    className="inline-flex h-10 items-center gap-2 rounded-md bg-[#7c3aed] px-5 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#6d28d9] active:scale-[0.99]"
+                  >
+                    <span>Execute Transfer</span>
+                    <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCommandOpen(true)}
+                    className="inline-flex h-10 items-center gap-2 rounded-md border border-[#2b283b] bg-[#181622] px-5 text-sm font-medium text-zinc-200 transition-colors duration-150 hover:border-[#3d3854] hover:bg-[#1f1c2d] active:scale-[0.99]"
+                  >
+                    <span>Quick Actions (⌘K)</span>
+                  </button>
+                </div>
               </div>
+            </ScrollReveal>
 
-              <div className="flex flex-wrap items-center justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('transfer')}
-                  className="inline-flex h-10 items-center gap-2 rounded-md bg-[#7c3aed] px-5 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#6d28d9] active:scale-[0.99]"
-                >
-                  <span>Execute Transfer</span>
-                  <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCommandOpen(true)}
-                  className="inline-flex h-10 items-center gap-2 rounded-md border border-[#2b283b] bg-[#181622] px-5 text-sm font-medium text-zinc-200 transition-colors duration-150 hover:border-[#3d3854] hover:bg-[#1f1c2d]"
-                >
-                  <span>Quick Actions (⌘K)</span>
-                </button>
-              </div>
-            </div>
+            <RailwayRailTrack>
+              {/* Station 1: Build & Execute Topology Canvas */}
+              <RailwayRailStation badge="Build and execute" tone="violet">
+                <ScrollReveal delayMs={60}>
+                  <RailwayTopologyCanvas
+                    pulseNonce={packetPulseNonce}
+                    health={clusterHealth}
+                    onSync={() => void pollCluster()}
+                    onOpenCreate={() => setCommandOpen(true)}
+                    onNavigateTab={(t) => setActiveTab(t)}
+                  />
+                </ScrollReveal>
+              </RailwayRailStation>
 
-            <RailwayTopologyCanvas
-              pulseNonce={packetPulseNonce}
-              health={clusterHealth}
-              onSync={() => void pollCluster()}
-              onOpenCreate={() => setCommandOpen(true)}
-              onNavigateTab={(t) => setActiveTab(t)}
-            />
+              {/* Station 2: Network & Protect (Railway Screenshot 4 inspired live link view) */}
+              <RailwayRailStation badge="Network and protect" tone="emerald">
+                <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+                  <ScrollReveal className="space-y-5 lg:col-span-6">
+                    <div className="space-y-2.5">
+                      <h2 className="font-editorial text-2xl font-medium tracking-tight text-zinc-100 sm:text-4xl">
+                        Instant settlement.
+                        <br />
+                        Zero duplicate debit.
+                      </h2>
+                      <p className="text-sm leading-relaxed text-zinc-400">
+                        Synchronous money movement runs outside database locks with conditional ledger debits, idempotency replay protection, and fail-fast Circuit Breakers.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('chaos')}
+                        className="inline-flex items-center gap-1.5 pt-1 text-xs font-medium text-emerald-400 hover:text-emerald-300"
+                      >
+                        <span>Open Chaos &amp; Resilience</span>
+                        <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      </button>
+                    </div>
 
-            {/* Cluster Mesh Strip visible inline on Architecture view */}
-            <div className="rounded-xl border border-[#2b283b] bg-[#181622]/90 p-4 sm:p-5">
-              <ServiceHealthBar onChaosClick={() => setActiveTab('chaos')} />
-            </div>
+                    <div className="divide-y divide-[#262335] border-t border-[#262335]">
+                      <div className="flex items-start gap-3 py-3.5">
+                        <Lock className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" strokeWidth={1.75} />
+                        <div>
+                          <div className="text-xs font-semibold text-zinc-100">
+                            Split TX1 / HTTP / TX2 boundaries
+                          </div>
+                          <p className="mt-0.5 text-xs text-zinc-400">
+                            Outbound Core ESB calls never hold HikariCP database transactions open under high latency.
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-start gap-3 py-3.5">
+                        <Shield className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" strokeWidth={1.75} />
+                        <div>
+                          <div className="text-xs font-semibold text-zinc-100">
+                            Idempotency enforced at every hop
+                          </div>
+                          <p className="mt-0.5 text-xs text-zinc-400">
+                            Client UUID v4 key, <span className="font-mono text-zinc-300">X-External-Ref</span> unique ledger index, and Kafka eventId deduplication.
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-start gap-3 py-3.5">
+                        <Flame className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" strokeWidth={1.75} />
+                        <div>
+                          <div className="text-xs font-semibold text-zinc-100">
+                            Timeout never means failed
+                          </div>
+                          <p className="mt-0.5 text-xs text-zinc-400">
+                            Unknown timeouts move to <span className="font-mono text-amber-300">PENDING_VERIFY</span> for <span className="font-mono text-zinc-300">SKIP LOCKED</span> reconciliation.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </ScrollReveal>
+
+                  <ScrollReveal delayMs={120} className="lg:col-span-6">
+                    <SpotlightCard
+                      spotColor="rgba(16, 185, 129, 0.12)"
+                      className="rounded-xl border border-[#2b283b] bg-[#151320] p-5 sm:p-7"
+                    >
+                      <div className="mx-auto flex max-w-md flex-col items-stretch">
+                        {/* Upper Service Card */}
+                        <div className="rounded-lg border border-[#2f2b42] bg-[#181622] p-4">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2.5">
+                              <div className="flex h-7 w-7 items-center justify-center rounded-full border border-violet-500/35 bg-violet-500/15 text-violet-300">
+                                <ArrowLeftRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                              </div>
+                              <div>
+                                <div className="text-sm font-semibold text-zinc-100">
+                                  payment-service
+                                </div>
+                                <div className="font-mono text-[11px] text-zinc-400">
+                                  payment-api.finflow.internal
+                                </div>
+                              </div>
+                            </div>
+                            <span className="font-mono text-[11px] text-zinc-500">:8081</span>
+                          </div>
+                          <div className="mt-3 flex items-center gap-1.5 text-xs text-emerald-400">
+                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+                            <span>
+                              {clusterHealth.payment === 'UP'
+                                ? 'Online · TX1/TX2 Ready'
+                                : 'Checking health'}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Vertical Animated Dotted Stream + Live Protocol Pill */}
+                        <div className="relative flex flex-col items-center py-5">
+                          <div
+                            aria-hidden="true"
+                            className={`pointer-events-none absolute inset-y-0 left-1/2 w-px -translate-x-1/2 overflow-hidden ${
+                              isChaosActive && chaosConfig?.mode === 'CORE_DOWN'
+                                ? 'bg-red-500/35'
+                                : isChaosActive
+                                  ? 'bg-amber-500/30'
+                                  : 'bg-emerald-500/35'
+                            }`}
+                          >
+                            {!(isChaosActive && chaosConfig?.mode === 'CORE_DOWN') && (
+                              <span
+                                style={{
+                                  animationDuration: isChaosActive ? '3s' : '1.6s',
+                                }}
+                                className={`railway-stream-dot-y block h-2.5 w-1 -translate-x-[1.5px] rounded-full ${
+                                  isChaosActive ? 'bg-amber-400' : 'bg-emerald-400'
+                                }`}
+                              />
+                            )}
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab('chaos')}
+                            className={`relative z-10 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-[11px] font-medium transition-colors duration-150 ${
+                              isChaosActive && chaosConfig?.mode === 'CORE_DOWN'
+                                ? 'border-red-500/45 bg-[#23141b] text-red-300'
+                                : isChaosActive
+                                  ? 'border-amber-500/45 bg-[#221b14] text-amber-300'
+                                  : 'border-emerald-500/45 bg-[#12221c] text-emerald-300'
+                            }`}
+                          >
+                            {isChaosActive && chaosConfig?.mode === 'CORE_DOWN' ? (
+                              <ShieldAlert className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+                            ) : (
+                              <CheckCircle2 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+                            )}
+                            <span>TCP:8082</span>
+                            <span className="opacity-40">|</span>
+                            <span>ACID</span>
+                            <span className="opacity-40">|</span>
+                            <span className="tabular-nums">
+                              {isChaosActive && chaosConfig
+                                ? `${chaosConfig.mode}${chaosConfig.delayMs > 0 ? ` +${chaosConfig.delayMs}ms` : ''}`
+                                : 'traceparent'}
+                            </span>
+                          </button>
+                        </div>
+
+                        {/* Lower Core Ledger Card */}
+                        <div className="rounded-lg border border-[#2f2b42] bg-[#181622] p-4">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2.5">
+                              <div className="flex h-7 w-7 items-center justify-center rounded-md border border-emerald-500/25 bg-emerald-500/10 text-emerald-400">
+                                <Database className="h-3.5 w-3.5" strokeWidth={1.75} />
+                              </div>
+                              <div>
+                                <div className="text-sm font-semibold text-zinc-100">
+                                  mock-core-esb
+                                </div>
+                                <div className="font-mono text-[11px] text-zinc-400">
+                                  core-ledger.finflow.internal
+                                </div>
+                              </div>
+                            </div>
+                            <span className="font-mono text-[11px] text-zinc-500">:8082</span>
+                          </div>
+                          <div
+                            className={`mt-3 flex items-center gap-1.5 text-xs ${
+                              isChaosActive && chaosConfig?.mode === 'CORE_DOWN'
+                                ? 'text-red-400'
+                                : isChaosActive
+                                  ? 'text-amber-400'
+                                  : 'text-emerald-400'
+                            }`}
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+                            <span>
+                              {isChaosActive && chaosConfig
+                                ? `Fault injected: ${chaosConfig.mode}`
+                                : clusterHealth.core === 'UP'
+                                  ? 'Online · Ascending account lock'
+                                  : 'Checking health'}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </SpotlightCard>
+                  </ScrollReveal>
+                </div>
+              </RailwayRailStation>
+
+              {/* Station 3: Observe & Verify Cluster Mesh + Quick Jump */}
+              <RailwayRailStation badge="Observe and verify" tone="violet">
+                <div className="space-y-4">
+                  <ScrollReveal>
+                    <SpotlightCard className="rounded-xl border border-[#2b283b] bg-[#181622]/95 p-4 sm:p-5">
+                      <ServiceHealthBar onChaosClick={() => setActiveTab('chaos')} />
+                    </SpotlightCard>
+                  </ScrollReveal>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <ScrollReveal delayMs={40}>
+                      <SpotlightCard className="h-full rounded-xl border border-[#2b283b] bg-[#181622] transition-colors duration-150 hover:border-violet-500/45">
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab('xray')}
+                          className="flex h-full w-full flex-col justify-between p-4 text-left"
+                        >
+                          <div className="flex items-center justify-between">
+                            <ScanSearch className="h-4 w-4 text-violet-300" strokeWidth={1.75} />
+                            <ArrowRight className="h-3.5 w-3.5 text-zinc-500" strokeWidth={1.75} />
+                          </div>
+                          <div className="mt-3">
+                            <div className="text-sm font-semibold text-zinc-100">
+                              Transaction X-Ray
+                            </div>
+                            <p className="mt-1 text-xs text-zinc-400">
+                              Trace one ULID across TX1, Core ESB, Outbox, Notification, and WORM.
+                            </p>
+                          </div>
+                        </button>
+                      </SpotlightCard>
+                    </ScrollReveal>
+
+                    <ScrollReveal delayMs={100}>
+                      <SpotlightCard className="h-full rounded-xl border border-[#2b283b] bg-[#181622] transition-colors duration-150 hover:border-violet-500/45">
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab('audit')}
+                          className="flex h-full w-full flex-col justify-between p-4 text-left"
+                        >
+                          <div className="flex items-center justify-between">
+                            <ShieldCheck className="h-4 w-4 text-emerald-400" strokeWidth={1.75} />
+                            <ArrowRight className="h-3.5 w-3.5 text-zinc-500" strokeWidth={1.75} />
+                          </div>
+                          <div className="mt-3">
+                            <div className="text-sm font-semibold text-zinc-100">
+                              SHA-256 WORM &amp; EOD
+                            </div>
+                            <p className="mt-1 text-xs text-zinc-400">
+                              Verify immutable MinIO audit chains and run T+0 settlement recon.
+                            </p>
+                          </div>
+                        </button>
+                      </SpotlightCard>
+                    </ScrollReveal>
+
+                    <ScrollReveal delayMs={160}>
+                      <SpotlightCard className="h-full rounded-xl border border-[#2b283b] bg-[#181622] transition-colors duration-150 hover:border-violet-500/45">
+                        <button
+                          type="button"
+                          onClick={() => setPlaybookOpen(true)}
+                          className="flex h-full w-full flex-col justify-between p-4 text-left"
+                        >
+                          <div className="flex items-center justify-between">
+                            <BookOpen className="h-4 w-4 text-violet-300" strokeWidth={1.75} />
+                            <ArrowRight className="h-3.5 w-3.5 text-zinc-500" strokeWidth={1.75} />
+                          </div>
+                          <div className="mt-3">
+                            <div className="text-sm font-semibold text-zinc-100">
+                              Guided Demo Playbook
+                            </div>
+                            <p className="mt-1 text-xs text-zinc-400">
+                              Load 5 curated banking &amp; chaos scenarios with pre-filled inputs.
+                            </p>
+                          </div>
+                        </button>
+                      </SpotlightCard>
+                    </ScrollReveal>
+                  </div>
+                </div>
+              </RailwayRailStation>
+            </RailwayRailTrack>
           </div>
         )}
 
         {/* Sub-screen Header when inside Operational Tabs */}
         {activeTab !== 'architecture' && (
-          <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#262335] pb-4">
-            <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 rounded-md border border-[#2b283b] bg-[#181622] px-2 py-0.5 font-mono text-[11px] text-violet-300">
-                <span>finflow-engine</span>
-                <span className="text-zinc-600">/</span>
-                <span>{currentTabMeta.label.toLowerCase()}</span>
+          <div key={`tab-${activeTab}`} className="railway-tab-enter space-y-6">
+            <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#262335] pb-4">
+              <div className="space-y-1">
+                <div className="inline-flex items-center gap-1.5 rounded-md border border-[#2b283b] bg-[#181622] px-2 py-0.5 font-mono text-[11px] text-violet-300">
+                  <span>finflow-engine</span>
+                  <span className="text-zinc-600">/</span>
+                  <span>{currentTabMeta.label.toLowerCase()}</span>
+                </div>
+                <h1 className="font-editorial text-2xl font-medium tracking-tight text-zinc-100 sm:text-3xl">
+                  {currentTabMeta.pageTitle}
+                </h1>
+                <p className="text-xs text-zinc-400 sm:text-sm">{currentTabMeta.pageSubtitle}</p>
               </div>
-              <h1 className="font-editorial text-2xl font-medium tracking-tight text-zinc-100 sm:text-3xl">
-                {currentTabMeta.pageTitle}
-              </h1>
-              <p className="text-xs text-zinc-400 sm:text-sm">{currentTabMeta.pageSubtitle}</p>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab('architecture')}
+                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#2b283b] bg-[#181622] px-3 text-xs font-medium text-zinc-300 transition-colors duration-150 hover:border-[#3d3854] hover:text-zinc-100"
+              >
+                <Layers className="h-3.5 w-3.5 text-violet-400" strokeWidth={1.75} />
+                <span>View Canvas</span>
+              </button>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setActiveTab('architecture')}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#2b283b] bg-[#181622] px-3 text-xs font-medium text-zinc-300 transition-colors duration-150 hover:border-[#3d3854] hover:text-zinc-100"
-            >
-              <Layers className="h-3.5 w-3.5 text-violet-400" strokeWidth={1.75} />
-              <span>View Canvas</span>
-            </button>
+            {activeTab === 'transfer' && (
+              <TransferStudioTab
+                actorId={actorId}
+                transferPreset={transferPreset}
+                approvalPreset={approvalPreset}
+                onTransferCreated={handleTransferCreated}
+                onInspectXRay={handleInspectXRay}
+              />
+            )}
+            {activeTab === 'chaos' && (
+              <ChaosResilienceTab
+                chaosPreset={chaosPreset}
+                onInspectXRay={handleInspectXRay}
+              />
+            )}
+            {activeTab === 'xray' && (
+              <TransactionXRayTab
+                initialTransferId={xrayTransferId}
+                sessionTransferIds={sessionTransferIds}
+              />
+            )}
+            {activeTab === 'audit' && <AuditEodTab onInspectXRay={handleInspectXRay} />}
           </div>
         )}
-
-        {activeTab === 'transfer' && (
-          <TransferStudioTab
-            actorId={actorId}
-            transferPreset={transferPreset}
-            approvalPreset={approvalPreset}
-            onTransferCreated={handleTransferCreated}
-            onInspectXRay={handleInspectXRay}
-          />
-        )}
-        {activeTab === 'chaos' && (
-          <ChaosResilienceTab
-            chaosPreset={chaosPreset}
-            onInspectXRay={handleInspectXRay}
-          />
-        )}
-        {activeTab === 'xray' && (
-          <TransactionXRayTab
-            initialTransferId={xrayTransferId}
-            sessionTransferIds={sessionTransferIds}
-          />
-        )}
-        {activeTab === 'audit' && <AuditEodTab onInspectXRay={handleInspectXRay} />}
       </main>
 
       {/* Railway Floating Bottom Dock (md+) */}
