@@ -472,11 +472,11 @@ export function Architecture3DStage({
     chaosMode === 'CORE_DOWN' || breakerState === 'OPEN' || breakerState === 'FORCED_OPEN';
 
   return (
-    <section className="overflow-hidden rounded-xl border border-zinc-800/90 bg-[#111115]">
+    <section className="overflow-hidden rounded-xl border border-[#2b283b] bg-[#181622]">
       {/* Header Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-zinc-800/80 px-4 py-3 sm:gap-3 sm:px-5">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#2b283b] px-4 py-3 sm:gap-3 sm:px-5">
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-emerald-500/25 bg-emerald-500/10 text-emerald-400">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-violet-500/30 bg-violet-500/15 text-violet-300">
             <Box className="h-3.5 w-3.5" strokeWidth={1.75} />
           </div>
           <div className="min-w-0">
@@ -484,7 +484,7 @@ export function Architecture3DStage({
               <h2 className="text-xs font-semibold tracking-tight text-zinc-100">
                 3D Live Two-Plane Topology
               </h2>
-              <span className="rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">
+              <span className="rounded border border-[#2b283b] bg-[#13111c] px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">
                 WebGL Telemetry
               </span>
             </div>
@@ -546,7 +546,7 @@ export function Architecture3DStage({
 
       {/* Interactive 3D Viewport */}
       {!collapsed && (
-        <div className="relative w-full select-none bg-[#0b0b0e]">
+        <div className="relative w-full select-none bg-[#0e0c16]">
           {webglReady ? (
             <>
               <div className="relative h-52 w-full sm:h-64">

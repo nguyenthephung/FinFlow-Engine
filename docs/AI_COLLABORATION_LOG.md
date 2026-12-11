@@ -406,3 +406,17 @@ produced, what the human reviewed/changed, and how it was verified. This log is 
   - Updated all feature panels (`TransferStudioTab`, `TransferFormPanel`, `CoreAccountsStrip`, `LiveInboxPanel`, `MakerCheckerPanel`, `ChaosResilienceTab`, `ChaosControlPanel`, `CircuitBreakerPanel`, `RecoveryOpsPanel`, `TransactionXRayTab`, `AuditEodTab`, `AuditVerifierPanel`, `EodReconciliationPanel`) for mobile spacing, `flex-wrap`, 1-col mobile form/summary grids, full-width mobile CTAs, and `whitespace-nowrap` horizontal scroll tables.
 - **Human decisions & corrections:** Preserved the desktop Obsidian Spatial Dark 244px sidebar layout (`lg:`+) while making `< 1024px` viewports fully usable.
 - **Verification:** `cd frontend && npm run typecheck && npm run lint && npm run build` → **0 errors** (Vite production build succeeded in 1.50s).
+
+
+---
+
+### 2026-12-11 — Railway-Inspired Canvas & Workspace Redesign
+- **Agent / model:** Google Antigravity (Gemini)
+- **Prompt / goal:** Completely redesign `frontend/` to match Railway.com's visual identity (dotted dark canvas, top project/environment bar with underline tabs, interactive architecture canvas with service cards and protocol pills, `⌘K` "What do you need?" command palette, floating bottom dock, and `Activity` cluster popover) while preserving 100% of FinFlow banking functionality and mobile responsiveness.
+- **AI output:**
+  - `frontend/index.html` & `frontend/src/index.css`: Added `Newsreader` editorial display font + Railway `#110f1a` / `#181622` / `#2b283b` surface tokens and `.railway-dot-canvas` / `.railway-sub-dots` backgrounds.
+  - `frontend/src/components/spatial/RailwayTopologyCanvas.tsx`: Interactive Railway-style 2-plane architecture canvas (`Sync Money Plane` and `Async Event Plane` group containers, service node cards with live status lines, inline `[HTTP:8082 | ACID | CLOSED]` / `[Breaker OPEN | 503]` protocol pill, zoom/grid/Sync/Create controls, and `2D Canvas` / `3D` view switcher).
+  - `frontend/src/components/shared/CommandPaletteModal.tsx`: `⌘K` / `+ Create` `"What do you need?"` command palette for instant navigation, role switching, and playbook access.
+  - `frontend/src/App.tsx`: Full-width Railway workspace shell with top cluster status strip, `finflow-engine / role` breadcrumb header, underline tabs (`Architecture`, `Transfers`, `Chaos`, `X-Ray`, `Audit & EOD`), editorial hero on `Architecture`, floating bottom dock (`md+`), mobile 5-tab bottom bar (`< md`), and bottom-right `Activity` cluster health popover.
+  - Restyled all feature panels (`Transfer*`, `Chaos*`, `TransactionXRayTab`, `Audit*`, `DemoPlaybookDrawer`, `CopyableId`, `ServiceHealthBar`) to the unified Railway dark palette and `#7c3aed` primary CTA buttons while preserving strict semantic emerald/amber/red status signals and `tabular-nums`.
+- **Verification:** `cd frontend && npm run typecheck && npm run lint && npm run build` → **0 errors** (`vite build` succeeded in 1.50s).

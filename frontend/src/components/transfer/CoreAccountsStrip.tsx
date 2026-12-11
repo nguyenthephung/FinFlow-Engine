@@ -49,8 +49,8 @@ function SpatialVaultCard({ account, reveal }: SpatialVaultCardProps) {
         }}
         className={`relative overflow-hidden rounded-xl border p-4 ${
           isFrozen
-            ? 'border-red-500/30 bg-[#171215]'
-            : 'border-zinc-800 bg-[#15161c] hover:border-zinc-700'
+            ? 'border-red-500/30 bg-[#1c131b]'
+            : 'border-[#2b283b] bg-[#13111c] hover:border-[#3d3854]'
         }`}
       >
         {/* Dynamic specular light sheen following pointer */}
@@ -96,10 +96,10 @@ export function CoreAccountsStrip({
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
 
   return (
-    <section className="rounded-xl border border-zinc-800/90 bg-[#111115]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 px-4 py-3.5 sm:px-5">
+    <section className="rounded-xl border border-[#2b283b] bg-[#181622]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2b283b] px-4 py-3.5 sm:px-5">
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-emerald-400">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#2b283b] bg-[#13111c] text-violet-300">
             <Landmark className="h-4 w-4" strokeWidth={1.75} />
           </div>
           <div className="min-w-0">
@@ -109,14 +109,14 @@ export function CoreAccountsStrip({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg border border-zinc-800 bg-zinc-950 p-0.5">
+          <div className="inline-flex rounded-lg border border-[#2b283b] bg-[#13111c] p-0.5">
             <button
               type="button"
               onClick={() => setViewMode('cards')}
               aria-label="3D cards view"
               className={`inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium transition-colors duration-150 ${
                 viewMode === 'cards'
-                  ? 'bg-zinc-800 text-zinc-100'
+                  ? 'bg-[#2a273b] text-zinc-100'
                   : 'text-zinc-400 hover:text-zinc-200'
               }`}
             >
@@ -129,7 +129,7 @@ export function CoreAccountsStrip({
               aria-label="Table view"
               className={`inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium transition-colors duration-150 ${
                 viewMode === 'table'
-                  ? 'bg-zinc-800 text-zinc-100'
+                  ? 'bg-[#2a273b] text-zinc-100'
                   : 'text-zinc-400 hover:text-zinc-200'
               }`}
             >
@@ -141,7 +141,7 @@ export function CoreAccountsStrip({
           <button
             type="button"
             onClick={() => setRevealAccounts((v) => !v)}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3 text-xs font-medium text-zinc-300 transition-colors duration-150 hover:border-zinc-700 hover:text-zinc-100"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#2b283b] bg-[#13111c] px-3 text-xs font-medium text-zinc-300 transition-colors duration-150 hover:border-[#3d3854] hover:text-zinc-100"
           >
             {revealAccounts ? (
               <EyeOff className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />
@@ -155,7 +155,7 @@ export function CoreAccountsStrip({
             type="button"
             onClick={onRefresh}
             disabled={loading}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3 text-xs font-medium text-zinc-300 transition-colors duration-150 hover:border-zinc-700 hover:text-zinc-100 disabled:opacity-50"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#2b283b] bg-[#13111c] px-3 text-xs font-medium text-zinc-300 transition-colors duration-150 hover:border-[#3d3854] hover:text-zinc-100 disabled:opacity-50"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 text-zinc-400 ${loading ? 'animate-spin' : ''}`}

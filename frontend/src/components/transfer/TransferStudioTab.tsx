@@ -64,7 +64,7 @@ export function TransferStudioTab({
     <div className="space-y-4 sm:space-y-6">
       {/* 4 Telemetry KPI Cards */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
-        <div className="rounded-xl border border-zinc-800/90 bg-[#111115] p-4">
+        <div className="rounded-xl border border-[#2b283b] bg-[#181622] p-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-zinc-400">Total System Liquidity</span>
             <div className="flex h-7 w-7 items-center justify-center rounded-md border border-emerald-500/25 bg-emerald-500/10 text-emerald-400">
@@ -77,10 +77,10 @@ export function TransferStudioTab({
           <p className="mt-1 text-[11px] text-zinc-500">Conservation of money across Core ESB</p>
         </div>
 
-        <div className="rounded-xl border border-zinc-800/90 bg-[#111115] p-4">
+        <div className="rounded-xl border border-[#2b283b] bg-[#181622] p-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-zinc-400">Active Ledger Vaults</span>
-            <div className="flex h-7 w-7 items-center justify-center rounded-md border border-zinc-800 bg-zinc-900 text-zinc-300">
+            <div className="flex h-7 w-7 items-center justify-center rounded-md border border-[#2b283b] bg-[#13111c] text-violet-300">
               <Landmark className="h-3.5 w-3.5" strokeWidth={1.75} />
             </div>
           </div>
@@ -99,7 +99,7 @@ export function TransferStudioTab({
           </p>
         </div>
 
-        <div className="rounded-xl border border-zinc-800/90 bg-[#111115] p-4">
+        <div className="rounded-xl border border-[#2b283b] bg-[#181622] p-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-zinc-400">Pending Approvals (&gt; 50M)</span>
             <div className="flex h-7 w-7 items-center justify-center rounded-md border border-amber-500/25 bg-amber-500/10 text-amber-400">
@@ -121,7 +121,7 @@ export function TransferStudioTab({
           <p className="mt-1 text-[11px] text-zinc-500">4-eyes Maker-Checker threshold: 50M VND</p>
         </div>
 
-        <div className="rounded-xl border border-zinc-800/90 bg-[#111115] p-4">
+        <div className="rounded-xl border border-[#2b283b] bg-[#181622] p-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-zinc-400">STOMP Event Stream</span>
             <div

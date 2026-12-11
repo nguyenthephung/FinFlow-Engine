@@ -1,21 +1,32 @@
 import {
+  Activity,
   ArrowLeftRight,
+  ArrowRight,
   BookOpen,
+  ChevronDown,
+  ChevronUp,
+  Command,
   Flame,
-  Menu,
+  Layers,
+  Plus,
   ScanSearch,
   ShieldCheck,
   UserCircle2,
-  X,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AuditEodTab } from './components/audit/AuditEodTab';
 import { ChaosResilienceTab } from './components/chaos/ChaosResilienceTab';
+import { CommandPaletteModal } from './components/shared/CommandPaletteModal';
 import { DemoPlaybookDrawer } from './components/shared/DemoPlaybookDrawer';
 import { ServiceHealthBar } from './components/shared/ServiceHealthBar';
-import { Architecture3DStage } from './components/spatial/Architecture3DStage';
+import {
+  RailwayTopologyCanvas,
+  type ClusterHealthMap,
+} from './components/spatial/RailwayTopologyCanvas';
 import { TransferStudioTab } from './components/transfer/TransferStudioTab';
 import { TransactionXRayTab } from './components/xray/TransactionXRayTab';
+import { resolveApiUrl } from './lib/api/baseUrl';
+import { getChaosConfig } from './lib/api/coreApi';
 import {
   DEMO_SCENARIOS,
   type ApprovalFormPreset,
@@ -23,8 +34,9 @@ import {
   type PlaybookScenario,
   type TransferFormPreset,
 } from './lib/demoScenarios';
+import type { ChaosConfigResponse } from './types/api';
 
-type TabKey = 'transfer' | 'chaos' | 'xray' | 'audit';
+type TabKey = 'architecture' | 'transfer' | 'chaos' | 'xray' | 'audit';
 type RoleKey = 'USER' | 'MAKER' | 'CHECKER';
 
 interface TabItem {
@@ -33,13 +45,21 @@ interface TabItem {
   shortLabel: string;
   pageTitle: string;
   pageSubtitle: string;
-  icon: typeof ArrowLeftRight;
+  icon: typeof Layers;
 }
 
 const TABS: TabItem[] = [
   {
+    key: 'architecture',
+    label: 'Architecture',
+    shortLabel: 'Canvas',
+    pageTitle: 'Two-Plane Architecture Canvas',
+    pageSubtitle: 'Live synchronous money plane & asynchronous Kafka/WORM topology',
+    icon: Layers,
+  },
+  {
     key: 'transfer',
-    label: 'Internal Transfers',
+    label: 'Transfers',
     shortLabel: 'Transfers',
     pageTitle: 'Internal Transfers & Approvals',
     pageSubtitle:
@@ -48,7 +68,7 @@ const TABS: TabItem[] = [
   },
   {
     key: 'chaos',
-    label: 'Chaos & Resilience',
+    label: 'Chaos',
     shortLabel: 'Chaos',
     pageTitle: 'Chaos & Resilience Control',
     pageSubtitle:
@@ -57,7 +77,7 @@ const TABS: TabItem[] = [
   },
   {
     key: 'xray',
-    label: 'Transaction X-Ray',
+    label: 'X-Ray',
     shortLabel: 'X-Ray',
     pageTitle: 'Transaction X-Ray',
     pageSubtitle:
@@ -66,7 +86,7 @@ const TABS: TabItem[] = [
   },
   {
     key: 'audit',
-    label: 'Audit & EOD Recon',
+    label: 'Audit & EOD',
     shortLabel: 'Audit',
     pageTitle: 'Audit Trail & EOD Reconciliation',
     pageSubtitle:
@@ -75,22 +95,42 @@ const TABS: TabItem[] = [
   },
 ];
 
-const ROLE_PRESETS: Array<{ key: RoleKey; label: string; defaultId: string }> = [
-  { key: 'USER', label: 'User', defaultId: 'user-001' },
-  { key: 'MAKER', label: 'Maker', defaultId: 'maker-01' },
-  { key: 'CHECKER', label: 'Checker', defaultId: 'checker-01' },
+const ROLE_PRESETS: Array<{ key: RoleKey; label: string; envName: string; defaultId: string }> = [
+  { key: 'USER', label: 'User', envName: 'retail-user', defaultId: 'user-001' },
+  { key: 'MAKER', label: 'Maker', envName: 'maker-ops', defaultId: 'maker-01' },
+  { key: 'CHECKER', label: 'Checker', envName: 'checker-ops', defaultId: 'checker-01' },
+];
+
+const HEALTH_SERVICES: Array<{
+  key: keyof ClusterHealthMap;
+  healthPath: string;
+}> = [
+  { key: 'payment', healthPath: '/ops/payment/actuator/health' },
+  { key: 'core', healthPath: '/ops/core/actuator/health' },
+  { key: 'notification', healthPath: '/ops/notification/actuator/health' },
+  { key: 'audit', healthPath: '/ops/audit/actuator/health' },
 ];
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<TabKey>('transfer');
+  const [activeTab, setActiveTab] = useState<TabKey>('architecture');
   const [activeRole, setActiveRole] = useState<RoleKey>('USER');
   const [actorId, setActorId] = useState('user-001');
   const [xrayTransferId, setXrayTransferId] = useState('');
   const [sessionTransferIds, setSessionTransferIds] = useState<string[]>([]);
   const [packetPulseNonce, setPacketPulseNonce] = useState(0);
 
-  // Guided Demo Playbook & mobile drawer state
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  // Railway top cluster telemetry & Activity popover
+  const [clusterHealth, setClusterHealth] = useState<ClusterHealthMap>({
+    payment: 'CHECKING',
+    core: 'CHECKING',
+    notification: 'CHECKING',
+    audit: 'CHECKING',
+  });
+  const [chaosConfig, setChaosConfig] = useState<ChaosConfigResponse | null>(null);
+  const [activityOpen, setActivityOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+
+  // Guided Demo Playbook state
   const [playbookOpen, setPlaybookOpen] = useState(false);
   const [activeScenarioId, setActiveScenarioId] = useState<string | null>(null);
   const [presetNonce, setPresetNonce] = useState(0);
@@ -98,16 +138,53 @@ export default function App() {
   const [approvalPreset, setApprovalPreset] = useState<ApprovalFormPreset | null>(null);
   const [chaosPreset, setChaosPreset] = useState<ChaosFormPreset | null>(null);
 
+  const pollCluster = useCallback(async () => {
+    const checks = HEALTH_SERVICES.map(async (svc) => {
+      try {
+        const res = await fetch(resolveApiUrl(svc.healthPath), { method: 'GET' });
+        if (!res.ok) return [svc.key, 'DOWN'] as const;
+        const body = (await res.json()) as { status?: string };
+        return [svc.key, body.status === 'UP' ? 'UP' : 'DOWN'] as const;
+      } catch {
+        return [svc.key, 'DOWN'] as const;
+      }
+    });
+
+    const [results, chaosRes] = await Promise.all([Promise.all(checks), getChaosConfig()]);
+    const next: ClusterHealthMap = {
+      payment: 'DOWN',
+      core: 'DOWN',
+      notification: 'DOWN',
+      audit: 'DOWN',
+    };
+    for (const [k, v] of results) {
+      next[k] = v;
+    }
+    setClusterHealth(next);
+    if (chaosRes.ok && chaosRes.data) {
+      setChaosConfig(chaosRes.data);
+    }
+  }, []);
+
   useEffect(() => {
-    if (!mobileNavOpen) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setMobileNavOpen(false);
+    void pollCluster();
+    const id = window.setInterval(() => {
+      void pollCluster();
+    }, 5000);
+    return () => window.clearInterval(id);
+  }, [pollCluster]);
+
+  // Global Cmd+K / Ctrl+K shortcut for Railway Command Palette
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setCommandOpen((prev) => !prev);
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [mobileNavOpen]);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const handleSelectScenario = (scenario: PlaybookScenario) => {
     const nextNonce = presetNonce + 1;
@@ -157,243 +234,317 @@ export default function App() {
     setActiveTab('xray');
   };
 
-  const selectTab = (tab: TabKey) => {
-    setActiveTab(tab);
-    setMobileNavOpen(false);
-  };
-
+  const upCount = Object.values(clusterHealth).filter((s) => s === 'UP').length;
+  const isChaosActive = chaosConfig !== null && chaosConfig.mode !== 'NORMAL';
   const currentTabMeta = TABS.find((t) => t.key === activeTab) ?? TABS[0];
 
-  const renderSidebarContent = (showCloseButton: boolean) => (
-    <>
-      {/* Brand Logo Header with 3D Emblem */}
-      <div className="flex h-16 items-center justify-between gap-3 border-b border-zinc-800/80 px-4">
-        <div className="flex min-w-0 items-center gap-3">
-          <img
-            src="/finflow-icon.png"
-            alt="FinFlow Engine"
-            className="h-9 w-9 shrink-0 rounded-lg border border-zinc-700/70 object-cover"
-          />
-          <div className="min-w-0">
-            <div className="truncate text-sm font-semibold tracking-tight text-zinc-100">
-              FinFlow Engine
-            </div>
-            <div className="truncate font-mono text-[10px] tracking-wide text-emerald-400">
-              TWO-PLANE CORE
-            </div>
-          </div>
-        </div>
-        {showCloseButton && (
-          <button
-            type="button"
-            onClick={() => setMobileNavOpen(false)}
-            aria-label="Close navigation menu"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-400 transition-colors duration-150 hover:border-zinc-700 hover:text-zinc-100"
-          >
-            <X className="h-4 w-4" strokeWidth={1.75} />
-          </button>
-        )}
-      </div>
-
-      {/* Navigation Links */}
-      <nav aria-label="Main navigation" className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-        <div className="px-2.5 pb-1.5 font-mono text-[10px] font-medium uppercase tracking-wider text-zinc-500">
-          Operations
-        </div>
-        {TABS.map((tab) => {
-          const Icon = tab.icon;
-          const active = activeTab === tab.key;
-          return (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => selectTab(tab.key)}
-              aria-current={active ? 'page' : undefined}
-              className={`flex w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors duration-150 ${
-                active
-                  ? 'border-emerald-500/30 bg-emerald-500/12 text-emerald-300'
-                  : 'border-transparent text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100'
-              }`}
-            >
-              <Icon
-                className={`h-4 w-4 shrink-0 ${active ? 'text-emerald-400' : 'text-zinc-500'}`}
-                strokeWidth={1.75}
-              />
-              <span className="truncate">{tab.label}</span>
-            </button>
-          );
-        })}
-      </nav>
-
-      {/* Sidebar Footer: 4-Microservice Health Cluster */}
-      <div className="border-t border-zinc-800/80 p-3.5">
-        <ServiceHealthBar onChaosClick={() => selectTab('chaos')} />
-      </div>
-    </>
-  );
-
   return (
-    <div className="finflow-grid-bg flex min-h-screen overflow-x-clip bg-[#09090b] text-zinc-100">
-      {/* Desktop Fixed Left Sidebar (244px) */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[244px] flex-col border-r border-zinc-800/90 bg-[#0d0d11] lg:flex">
-        {renderSidebarContent(false)}
-      </aside>
-
-      {/* Mobile / Tablet Slide-Over Navigation Drawer */}
-      {mobileNavOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
-          <button
-            type="button"
-            aria-label="Close navigation menu"
-            onClick={() => setMobileNavOpen(false)}
-            className="fixed inset-0 bg-black/65 backdrop-blur-xs transition-opacity duration-150"
-          />
-          <aside
-            role="dialog"
-            aria-modal="true"
-            aria-label="Navigation menu"
-            className="relative z-10 flex h-full w-[272px] max-w-[85vw] flex-col border-r border-zinc-800 bg-[#0d0d11]"
-          >
-            {renderSidebarContent(true)}
-          </aside>
+    <div className="railway-dot-canvas flex min-h-screen flex-col overflow-x-clip bg-[#110f1a] text-zinc-100">
+      {/* Railway Top Announcement / Cluster Status Strip */}
+      <div
+        className={`border-b px-4 py-1.5 text-center text-[11px] sm:px-6 ${
+          isChaosActive
+            ? 'border-amber-500/30 bg-amber-950/35 text-amber-200'
+            : 'border-violet-500/20 bg-[#1a1429] text-violet-200/90'
+        }`}
+      >
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-center gap-x-3 gap-y-1">
+          {isChaosActive && chaosConfig ? (
+            <>
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+                <span>
+                  Chaos fault injected on Core ESB: <strong className="font-mono">{chaosConfig.mode}</strong>
+                  {chaosConfig.delayMs > 0 ? ` (+${chaosConfig.delayMs} ms)` : ''}
+                </span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setActiveTab('chaos')}
+                className="inline-flex items-center gap-1 font-medium text-amber-300 underline-offset-2 hover:underline"
+              >
+                <span>Open Chaos Control</span>
+                <ArrowRight className="h-3 w-3" strokeWidth={1.75} />
+              </button>
+            </>
+          ) : (
+            <>
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    upCount === 4 ? 'bg-emerald-400' : upCount > 0 ? 'bg-amber-400' : 'bg-zinc-500'
+                  }`}
+                />
+                <span>
+                  FinFlow Cluster: <span className="font-mono tabular-nums">{upCount}/4</span> services online · Two-Plane ACID + Outbox + WORM
+                </span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setPlaybookOpen(true)}
+                className="inline-flex items-center gap-1 font-medium text-violet-300 underline-offset-2 hover:text-violet-200 hover:underline"
+              >
+                <span>
+                  {activeScenario ? `Active: Playbook #${activeScenario.number}` : 'Guided Demo Playbook'}
+                </span>
+                <ArrowRight className="h-3 w-3" strokeWidth={1.75} />
+              </button>
+            </>
+          )}
         </div>
-      )}
+      </div>
 
-      {/* Main Content Area */}
-      <div className="flex min-w-0 flex-1 flex-col lg:pl-[244px]">
-        {/* Top Header */}
-        <header className="sticky top-0 z-20 flex flex-col gap-2.5 border-b border-zinc-800/80 bg-[#09090b]/95 px-4 py-2.5 backdrop-blur-md sm:px-6 lg:h-16 lg:flex-row lg:items-center lg:justify-between lg:gap-4 lg:px-7 lg:py-0">
-          <div className="flex min-w-0 items-center justify-between gap-2.5">
+      {/* Railway Workspace Top Header */}
+      <header className="sticky top-0 z-30 border-b border-[#262335] bg-[#13111c]/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-2.5 px-4 py-2.5 sm:px-6 lg:h-14 lg:flex-row lg:items-center lg:justify-between lg:gap-4 lg:py-0">
+          {/* Left: Railway Project / Environment Breadcrumb */}
+          <div className="flex min-w-0 items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2.5">
               <button
                 type="button"
-                onClick={() => setMobileNavOpen(true)}
-                aria-label="Open navigation menu"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-300 transition-colors duration-150 hover:border-zinc-700 hover:text-zinc-100 lg:hidden"
+                onClick={() => setActiveTab('architecture')}
+                className="flex items-center gap-2 rounded-md focus:outline-none"
               >
-                <Menu className="h-4 w-4" strokeWidth={1.75} />
+                <img
+                  src="/finflow-icon.png"
+                  alt="FinFlow Engine"
+                  className="h-7 w-7 shrink-0 rounded-full border border-[#2f2b42] object-cover"
+                />
+                <span className="truncate text-sm font-semibold tracking-tight text-zinc-100">
+                  finflow-engine
+                </span>
               </button>
-              <div className="min-w-0">
-                <h1 className="truncate text-sm font-semibold tracking-tight text-zinc-100 sm:text-base">
-                  {currentTabMeta.pageTitle}
-                </h1>
-                <p className="hidden truncate text-xs text-zinc-400 sm:block">
-                  {currentTabMeta.pageSubtitle}
-                </p>
+
+              <span className="text-zinc-600">/</span>
+
+              {/* Role Switcher integrated like Railway's Environment Selector */}
+              <div
+                role="group"
+                aria-label="Select active role"
+                className="inline-flex items-center rounded-md border border-[#2b283b] bg-[#181622] p-0.5"
+              >
+                {ROLE_PRESETS.map((preset) => {
+                  const selected = activeRole === preset.key;
+                  return (
+                    <button
+                      key={preset.key}
+                      type="button"
+                      onClick={() => handleRoleChange(preset.key)}
+                      className={`rounded px-2 py-0.5 text-[11px] font-medium transition-colors duration-150 ${
+                        selected
+                          ? 'bg-[#7c3aed] text-white'
+                          : 'text-zinc-400 hover:text-zinc-100'
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="hidden items-center gap-1 rounded-md border border-[#2b283b] bg-[#181622] px-2 py-0.5 sm:inline-flex">
+                <UserCircle2 className="h-3.5 w-3.5 shrink-0 text-zinc-400" strokeWidth={1.75} />
+                <input
+                  type="text"
+                  aria-label="Active user or actor ID"
+                  value={actorId}
+                  onChange={(e) => setActorId(e.target.value)}
+                  className="w-20 bg-transparent font-mono text-[11px] font-medium text-zinc-200 focus:outline-none"
+                />
               </div>
             </div>
 
-            {/* Compact Playbook trigger visible on mobile top row */}
-            <button
-              type="button"
-              onClick={() => setPlaybookOpen(true)}
-              aria-label={activeScenario ? `Open Playbook #${activeScenario.number}` : 'Open Demo Playbook'}
-              className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 lg:hidden ${
-                activeScenario
-                  ? 'border-emerald-500/40 bg-emerald-500/12 text-emerald-300 hover:bg-emerald-500/20'
-                  : 'border-zinc-800 bg-zinc-900 text-zinc-200 hover:border-zinc-700 hover:bg-zinc-800'
-              }`}
-            >
-              <BookOpen className="h-3.5 w-3.5" strokeWidth={1.75} />
-              <span>
-                {activeScenario ? `#${activeScenario.number}` : 'Playbook'}
-              </span>
-            </button>
+            {/* Mobile quick actions */}
+            <div className="flex items-center gap-1.5 lg:hidden">
+              <button
+                type="button"
+                onClick={() => setCommandOpen(true)}
+                aria-label="Open command palette"
+                className="inline-flex h-8 items-center gap-1 rounded-md border border-[#2b283b] bg-[#181622] px-2.5 text-xs font-medium text-zinc-200"
+              >
+                <Plus className="h-3.5 w-3.5 text-violet-400" strokeWidth={1.75} />
+                <span className="hidden sm:inline">Create</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setPlaybookOpen(true)}
+                className="inline-flex h-8 items-center gap-1 rounded-md bg-[#7c3aed] px-2.5 text-xs font-medium text-white hover:bg-[#6d28d9]"
+              >
+                <BookOpen className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <span>{activeScenario ? `#${activeScenario.number}` : 'Playbook'}</span>
+              </button>
+            </div>
           </div>
 
-          {/* Right: Demo Playbook (desktop) + Global User Role Selector */}
-          <div className="flex flex-wrap items-center justify-between gap-2 lg:shrink-0 lg:flex-nowrap lg:justify-end lg:gap-2.5">
-            <button
-              type="button"
-              onClick={() => setPlaybookOpen(true)}
-              className={`hidden h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors duration-150 lg:inline-flex ${
-                activeScenario
-                  ? 'border-emerald-500/40 bg-emerald-500/12 text-emerald-300 hover:bg-emerald-500/20'
-                  : 'border-zinc-800 bg-zinc-900 text-zinc-200 hover:border-zinc-700 hover:bg-zinc-800'
-              }`}
-            >
-              <BookOpen className="h-3.5 w-3.5" strokeWidth={1.75} />
-              <span>
-                {activeScenario ? `Playbook #${activeScenario.number}` : 'Demo Playbook'}
-              </span>
-            </button>
-
-            <div
-              role="group"
-              aria-label="Select active role"
-              className="inline-flex rounded-lg border border-zinc-800 bg-zinc-950 p-0.5"
-            >
-              {ROLE_PRESETS.map((preset) => {
-                const selected = activeRole === preset.key;
-                return (
-                  <button
-                    key={preset.key}
-                    type="button"
-                    onClick={() => handleRoleChange(preset.key)}
-                    className={`rounded-md px-2 py-1 text-xs font-medium transition-colors duration-150 sm:px-2.5 ${
-                      selected
-                        ? 'bg-emerald-500 font-semibold text-zinc-950'
-                        : 'text-zinc-400 hover:text-zinc-100'
-                    }`}
-                  >
-                    {preset.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="inline-flex min-w-0 items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1">
-              <UserCircle2 className="h-4 w-4 shrink-0 text-zinc-400" strokeWidth={1.75} />
+          {/* Mobile Actor ID input row */}
+          <div className="flex items-center justify-between gap-2 sm:hidden">
+            <span className="truncate text-xs text-zinc-400">{currentTabMeta.pageTitle}</span>
+            <div className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#2b283b] bg-[#181622] px-2 py-0.5">
+              <UserCircle2 className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />
               <input
                 type="text"
-                aria-label="Active user or actor ID"
+                aria-label="Active user or actor ID on mobile"
                 value={actorId}
                 onChange={(e) => setActorId(e.target.value)}
-                className="w-20 bg-transparent font-mono text-xs font-medium text-zinc-100 focus:outline-none sm:w-24"
+                className="w-20 bg-transparent font-mono text-[11px] font-medium text-zinc-200 focus:outline-none"
               />
             </div>
           </div>
-        </header>
 
-        {/* Page Body */}
-        <main className="mx-auto w-full max-w-[1440px] flex-1 space-y-4 px-4 pt-4 pb-20 sm:space-y-6 sm:px-6 sm:pt-6 lg:px-7 lg:pb-6">
-          {/* Interactive 3D Live Two-Plane Topology Stage on Transfers & Chaos screens */}
-          {(activeTab === 'transfer' || activeTab === 'chaos') && (
-            <Architecture3DStage
+          {/* Desktop Right: Railway Underline Tabs + Command Palette + Playbook */}
+          <div className="hidden items-center gap-5 lg:flex">
+            <nav aria-label="Workspace navigation" className="flex h-14 items-center gap-1">
+              {TABS.map((tab) => {
+                const active = activeTab === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => setActiveTab(tab.key)}
+                    aria-current={active ? 'page' : undefined}
+                    className={`relative flex h-14 items-center px-3 text-xs font-medium transition-colors duration-150 ${
+                      active ? 'text-zinc-100' : 'text-zinc-400 hover:text-zinc-200'
+                    }`}
+                  >
+                    <span>{tab.label}</span>
+                    {active && (
+                      <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-[#8b5cf6]" />
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+
+            <div className="h-4 w-px bg-[#2b283b]" />
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setCommandOpen(true)}
+                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#2b283b] bg-[#181622] px-2.5 text-xs font-medium text-zinc-200 transition-colors duration-150 hover:border-[#3d3854] hover:bg-[#1f1c2d]"
+              >
+                <Command className="h-3 w-3 text-zinc-400" strokeWidth={1.75} />
+                <span>K</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setPlaybookOpen(true)}
+                className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#7c3aed] px-3 text-xs font-medium text-white transition-colors duration-150 hover:bg-[#6d28d9]"
+              >
+                <BookOpen className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <span>
+                  {activeScenario ? `Playbook #${activeScenario.number}` : 'Demo Playbook'}
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content Container */}
+      <main className="mx-auto w-full max-w-[1440px] flex-1 space-y-6 px-4 pt-5 pb-24 sm:px-6 sm:pt-7 lg:px-8">
+        {/* Railway Editorial Hero + Full Canvas when on Architecture Tab */}
+        {activeTab === 'architecture' && (
+          <div className="space-y-6">
+            <div className="flex flex-col items-center justify-between gap-5 pt-2 text-center md:pt-4">
+              <div className="max-w-2xl space-y-3">
+                <h1 className="font-editorial text-3xl font-medium tracking-tight text-zinc-100 sm:text-5xl">
+                  Two-plane banking, shipped with zero duplicate debit
+                </h1>
+                <p className="text-sm text-zinc-400 sm:text-base">
+                  Execute synchronous ACID transfers, inject Core ESB faults, inspect cross-service traces, and verify immutable SHA-256 audit chains on one canvas.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('transfer')}
+                  className="inline-flex h-10 items-center gap-2 rounded-md bg-[#7c3aed] px-5 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#6d28d9] active:scale-[0.99]"
+                >
+                  <span>Execute Transfer</span>
+                  <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCommandOpen(true)}
+                  className="inline-flex h-10 items-center gap-2 rounded-md border border-[#2b283b] bg-[#181622] px-5 text-sm font-medium text-zinc-200 transition-colors duration-150 hover:border-[#3d3854] hover:bg-[#1f1c2d]"
+                >
+                  <span>Quick Actions (⌘K)</span>
+                </button>
+              </div>
+            </div>
+
+            <RailwayTopologyCanvas
               pulseNonce={packetPulseNonce}
-              onOpenChaos={() => setActiveTab('chaos')}
+              health={clusterHealth}
+              onSync={() => void pollCluster()}
+              onOpenCreate={() => setCommandOpen(true)}
+              onNavigateTab={(t) => setActiveTab(t)}
             />
-          )}
 
-          {activeTab === 'transfer' && (
-            <TransferStudioTab
-              actorId={actorId}
-              transferPreset={transferPreset}
-              approvalPreset={approvalPreset}
-              onTransferCreated={handleTransferCreated}
-              onInspectXRay={handleInspectXRay}
-            />
-          )}
-          {activeTab === 'chaos' && (
-            <ChaosResilienceTab
-              chaosPreset={chaosPreset}
-              onInspectXRay={handleInspectXRay}
-            />
-          )}
-          {activeTab === 'xray' && (
-            <TransactionXRayTab
-              initialTransferId={xrayTransferId}
-              sessionTransferIds={sessionTransferIds}
-            />
-          )}
-          {activeTab === 'audit' && <AuditEodTab onInspectXRay={handleInspectXRay} />}
-        </main>
-      </div>
+            {/* Cluster Mesh Strip visible inline on Architecture view */}
+            <div className="rounded-xl border border-[#2b283b] bg-[#181622]/90 p-4 sm:p-5">
+              <ServiceHealthBar onChaosClick={() => setActiveTab('chaos')} />
+            </div>
+          </div>
+        )}
 
-      {/* Mobile / Tablet Bottom Navigation Bar */}
+        {/* Sub-screen Header when inside Operational Tabs */}
+        {activeTab !== 'architecture' && (
+          <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#262335] pb-4">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-1.5 rounded-md border border-[#2b283b] bg-[#181622] px-2 py-0.5 font-mono text-[11px] text-violet-300">
+                <span>finflow-engine</span>
+                <span className="text-zinc-600">/</span>
+                <span>{currentTabMeta.label.toLowerCase()}</span>
+              </div>
+              <h1 className="font-editorial text-2xl font-medium tracking-tight text-zinc-100 sm:text-3xl">
+                {currentTabMeta.pageTitle}
+              </h1>
+              <p className="text-xs text-zinc-400 sm:text-sm">{currentTabMeta.pageSubtitle}</p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('architecture')}
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#2b283b] bg-[#181622] px-3 text-xs font-medium text-zinc-300 transition-colors duration-150 hover:border-[#3d3854] hover:text-zinc-100"
+            >
+              <Layers className="h-3.5 w-3.5 text-violet-400" strokeWidth={1.75} />
+              <span>View Canvas</span>
+            </button>
+          </div>
+        )}
+
+        {activeTab === 'transfer' && (
+          <TransferStudioTab
+            actorId={actorId}
+            transferPreset={transferPreset}
+            approvalPreset={approvalPreset}
+            onTransferCreated={handleTransferCreated}
+            onInspectXRay={handleInspectXRay}
+          />
+        )}
+        {activeTab === 'chaos' && (
+          <ChaosResilienceTab
+            chaosPreset={chaosPreset}
+            onInspectXRay={handleInspectXRay}
+          />
+        )}
+        {activeTab === 'xray' && (
+          <TransactionXRayTab
+            initialTransferId={xrayTransferId}
+            sessionTransferIds={sessionTransferIds}
+          />
+        )}
+        {activeTab === 'audit' && <AuditEodTab onInspectXRay={handleInspectXRay} />}
+      </main>
+
+      {/* Railway Floating Bottom Dock (md+) */}
       <nav
-        aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-zinc-800/90 bg-[#0d0d11]/95 backdrop-blur-md lg:hidden"
+        aria-label="Floating workspace dock"
+        className="fixed bottom-4 left-1/2 z-30 hidden -translate-x-1/2 items-center gap-1 rounded-xl border border-[#2f2b42] bg-[#161421]/95 p-1 shadow-2xl backdrop-blur-md md:flex"
       >
         {TABS.map((tab) => {
           const Icon = tab.icon;
@@ -402,10 +553,69 @@ export default function App() {
             <button
               key={tab.key}
               type="button"
-              onClick={() => selectTab(tab.key)}
+              onClick={() => setActiveTab(tab.key)}
               aria-current={active ? 'page' : undefined}
-              className={`flex flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium transition-colors duration-150 ${
-                active ? 'text-emerald-400' : 'text-zinc-400 hover:text-zinc-200'
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors duration-150 ${
+                active
+                  ? 'border border-violet-500/35 bg-[#7c3aed]/20 text-violet-200'
+                  : 'border border-transparent text-zinc-400 hover:bg-[#211e30] hover:text-zinc-200'
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+              <span>{tab.shortLabel}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Railway Bottom-Right Activity / Cluster Health Popover (lg+) */}
+      <div className="fixed right-5 bottom-4 z-30 hidden lg:block">
+        {activityOpen && (
+          <div className="mb-2 w-72 rounded-xl border border-[#2f2b42] bg-[#181622] p-3.5 shadow-2xl">
+            <ServiceHealthBar onChaosClick={() => setActiveTab('chaos')} />
+          </div>
+        )}
+        <button
+          type="button"
+          onClick={() => setActivityOpen((v) => !v)}
+          className="inline-flex h-9 items-center gap-2.5 rounded-lg border border-[#2f2b42] bg-[#161421]/95 px-3 text-xs font-medium text-zinc-200 shadow-lg backdrop-blur-md transition-colors duration-150 hover:border-[#3d3854]"
+        >
+          <Activity
+            className={`h-3.5 w-3.5 ${
+              isChaosActive
+                ? 'text-amber-400'
+                : upCount === 4
+                  ? 'text-emerald-400'
+                  : 'text-zinc-400'
+            }`}
+            strokeWidth={1.75}
+          />
+          <span>Activity</span>
+          <span className="font-mono text-[11px] tabular-nums text-zinc-400">{upCount}/4 UP</span>
+          {activityOpen ? (
+            <ChevronDown className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />
+          ) : (
+            <ChevronUp className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />
+          )}
+        </button>
+      </div>
+
+      {/* Mobile Bottom 5-Tab Navigation Bar (< md) */}
+      <nav
+        aria-label="Mobile navigation"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-[#262335] bg-[#13111c]/95 backdrop-blur-md md:hidden"
+      >
+        {TABS.map((tab) => {
+          const Icon = tab.icon;
+          const active = activeTab === tab.key;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setActiveTab(tab.key)}
+              aria-current={active ? 'page' : undefined}
+              className={`flex flex-col items-center justify-center gap-1 py-2 text-[10px] font-medium transition-colors duration-150 ${
+                active ? 'text-violet-300' : 'text-zinc-400 hover:text-zinc-200'
               }`}
             >
               <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
@@ -414,6 +624,14 @@ export default function App() {
           );
         })}
       </nav>
+
+      <CommandPaletteModal
+        open={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        onNavigateTab={(t) => setActiveTab(t)}
+        onOpenPlaybook={() => setPlaybookOpen(true)}
+        onSwitchRole={handleRoleChange}
+      />
 
       <DemoPlaybookDrawer
         open={playbookOpen}

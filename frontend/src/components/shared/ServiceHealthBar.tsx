@@ -98,12 +98,12 @@ export function ServiceHealthBar({ onChaosClick }: ServiceHealthBarProps) {
       )}
 
       <div
-        className="rounded-lg border border-zinc-800/90 bg-zinc-950/70 p-3"
+        className="rounded-lg border border-[#2b283b] bg-[#13111c] p-3"
         aria-label="Microservices status"
       >
         <div className="mb-2 flex items-center justify-between">
           <span className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-zinc-400">
-            <Server className="h-3 w-3" strokeWidth={1.75} />
+            <Server className="h-3 w-3 text-violet-400" strokeWidth={1.75} />
             Cluster Mesh
           </span>
           <span className="font-mono text-[11px] font-medium tabular-nums text-emerald-400">
@@ -111,7 +111,7 @@ export function ServiceHealthBar({ onChaosClick }: ServiceHealthBarProps) {
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-1.5">
+        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-2">
           {SERVICES.map((svc) => {
             const st = health[svc.key] ?? 'CHECKING';
             const dotColor =
@@ -124,7 +124,7 @@ export function ServiceHealthBar({ onChaosClick }: ServiceHealthBarProps) {
               <div
                 key={svc.key}
                 title={`${svc.label} (:${svc.port}) — ${st}`}
-                className="flex items-center justify-between rounded border border-zinc-800/80 bg-[#141419] px-2 py-1"
+                className="flex items-center justify-between rounded border border-[#2b283b] bg-[#181622] px-2.5 py-1.5"
               >
                 <span className="inline-flex items-center gap-1.5 truncate text-[11px] font-medium text-zinc-200">
                   <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotColor}`} />

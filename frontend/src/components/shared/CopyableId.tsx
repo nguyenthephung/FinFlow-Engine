@@ -39,7 +39,7 @@ export function CopyableId({
 
   return (
     <span
-      className={`inline-flex max-w-full min-w-0 items-center gap-1.5 rounded border border-zinc-800 bg-zinc-900/90 px-2 py-0.5 font-mono text-xs text-zinc-200 ${className}`}
+      className={`inline-flex max-w-full min-w-0 items-center gap-1.5 rounded border border-[#2b283b] bg-[#13111c] px-2 py-0.5 font-mono text-xs text-zinc-200 ${className}`}
       title={value}
     >
       <span className="min-w-0 truncate select-all">{display}</span>
@@ -48,7 +48,7 @@ export function CopyableId({
         onClick={() => void handleCopy()}
         aria-label={`Copy ${label}`}
         title={`Copy ${label}`}
-        className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded text-zinc-500 transition-colors duration-150 hover:bg-zinc-800 hover:text-zinc-100 active:scale-[0.98]"
+        className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded text-zinc-500 transition-colors duration-150 hover:bg-[#2a273b] hover:text-zinc-100 active:scale-[0.98]"
       >
         {copied ? (
           <Check className="h-3.5 w-3.5 text-emerald-400" strokeWidth={1.75} />

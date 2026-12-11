@@ -197,16 +197,16 @@ export function TransferFormPanel({
         ];
 
   return (
-    <section className="rounded-xl border border-zinc-800/90 bg-[#111115]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 px-4 py-3.5 sm:px-5">
+    <section className="rounded-xl border border-[#2b283b] bg-[#181622]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2b283b] px-4 py-3.5 sm:px-5">
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-emerald-500/25 bg-emerald-500/10 text-emerald-400">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-violet-500/30 bg-violet-500/15 text-violet-300">
             <ArrowRightLeft className="h-4 w-4" strokeWidth={1.75} />
           </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-sm font-semibold text-zinc-100">Execute Internal Transfer</h2>
-              <span className="rounded border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-[11px] text-zinc-400">
+              <span className="rounded border border-[#2b283b] bg-[#13111c] px-2 py-0.5 font-mono text-[11px] text-zinc-400">
                 POST /api/v1/transfers
               </span>
             </div>
@@ -215,7 +215,7 @@ export function TransferFormPanel({
             </p>
           </div>
         </div>
-        <span className="rounded-md border border-zinc-800 bg-zinc-900/90 px-2.5 py-1 text-xs text-zinc-400">
+        <span className="rounded-md border border-[#2b283b] bg-[#13111c] px-2.5 py-1 text-xs text-zinc-400">
           Initiator: <span className="font-mono font-medium text-zinc-200">{userId}</span>
         </span>
       </div>
@@ -230,7 +230,7 @@ export function TransferFormPanel({
               id="from-account"
               value={fromAccount}
               onChange={(e) => setFromAccount(e.target.value)}
-              className="h-10 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 font-mono text-xs text-zinc-100 transition-colors duration-150 hover:border-zinc-700"
+              className="h-10 w-full rounded-lg border border-[#2b283b] bg-[#13111c] px-3 font-mono text-xs text-zinc-100 transition-colors duration-150 hover:border-[#3d3854]"
             >
               {accountOptions.map((acc) => (
                 <option key={acc.accountNo} value={acc.accountNo}>
@@ -248,7 +248,7 @@ export function TransferFormPanel({
               id="to-account"
               value={toAccount}
               onChange={(e) => setToAccount(e.target.value)}
-              className="h-10 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 font-mono text-xs text-zinc-100 transition-colors duration-150 hover:border-zinc-700"
+              className="h-10 w-full rounded-lg border border-[#2b283b] bg-[#13111c] px-3 font-mono text-xs text-zinc-100 transition-colors duration-150 hover:border-[#3d3854]"
             >
               {accountOptions.map((acc) => (
                 <option key={acc.accountNo} value={acc.accountNo}>
@@ -276,7 +276,7 @@ export function TransferFormPanel({
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               placeholder="100000.00"
-              className="h-10 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 text-right font-mono text-sm font-medium tabular-nums text-zinc-100 transition-colors duration-150 hover:border-zinc-700"
+              className="h-10 w-full rounded-lg border border-[#2b283b] bg-[#13111c] px-3.5 text-right font-mono text-sm font-medium tabular-nums text-zinc-100 transition-colors duration-150 hover:border-[#3d3854]"
             />
             {aboveMakerThreshold && (
               <p className="text-xs text-amber-400">
@@ -296,13 +296,13 @@ export function TransferFormPanel({
               onChange={(e) => setDescription(e.target.value)}
               maxLength={255}
               placeholder="Optional reference note"
-              className="h-10 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 text-sm text-zinc-100 transition-colors duration-150 hover:border-zinc-700"
+              className="h-10 w-full rounded-lg border border-[#2b283b] bg-[#13111c] px-3.5 text-sm text-zinc-100 transition-colors duration-150 hover:border-[#3d3854]"
             />
           </div>
         </div>
 
         {/* Idempotency-Key control bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-zinc-800/90 bg-zinc-950/70 px-3.5 py-2.5 sm:gap-3 sm:px-4">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-[#2b283b] bg-[#13111c] px-3.5 py-2.5 sm:gap-3 sm:px-4">
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
             <span className="shrink-0 text-xs font-medium text-zinc-400">Idempotency-Key</span>
             <CopyableId value={idempotencyKey} label="Idempotency-Key" full />
@@ -310,7 +310,7 @@ export function TransferFormPanel({
           <button
             type="button"
             onClick={handleRegenerateKey}
-            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3 text-xs font-medium text-zinc-200 transition-colors duration-150 hover:border-zinc-700 hover:bg-zinc-800 active:scale-[0.99]"
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-[#2b283b] bg-[#181622] px-3 text-xs font-medium text-zinc-200 transition-colors duration-150 hover:border-[#3d3854] hover:bg-[#211e30] active:scale-[0.99]"
           >
             <RefreshCw className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />
             <span>New Key</span>
@@ -322,7 +322,7 @@ export function TransferFormPanel({
           <button
             type="submit"
             disabled={submitting || storming}
-            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-emerald-500 px-5 text-sm font-semibold text-zinc-950 transition-colors duration-150 hover:bg-emerald-400 active:scale-[0.99] disabled:opacity-50 sm:w-auto"
+            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#7c3aed] px-5 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#6d28d9] active:scale-[0.99] disabled:opacity-50 sm:w-auto"
           >
             <Send className="h-4 w-4" strokeWidth={2} />
             <span>{submitting ? 'Submitting...' : 'Submit Transfer'}</span>

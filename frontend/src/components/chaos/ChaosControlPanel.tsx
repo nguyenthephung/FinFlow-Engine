@@ -103,8 +103,8 @@ export function ChaosControlPanel({ scenarioPreset }: ChaosControlPanelProps) {
   };
 
   return (
-    <section className="rounded-xl border border-zinc-800/90 bg-[#111115]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 px-4 py-3.5 sm:px-5">
+    <section className="rounded-xl border border-[#2b283b] bg-[#181622]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2b283b] px-4 py-3.5 sm:px-5">
         <div className="flex min-w-0 items-center gap-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-amber-500/25 bg-amber-500/10 text-amber-400">
             <Flame className="h-4 w-4" strokeWidth={1.75} />
@@ -112,7 +112,7 @@ export function ChaosControlPanel({ scenarioPreset }: ChaosControlPanelProps) {
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-sm font-semibold text-zinc-100">Fault Injection Control</h2>
-              <span className="rounded border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-[11px] text-zinc-400">
+              <span className="rounded border border-[#2b283b] bg-[#13111c] px-2 py-0.5 font-mono text-[11px] text-zinc-400">
                 POST /chaos/config
               </span>
             </div>
@@ -198,7 +198,7 @@ export function ChaosControlPanel({ scenarioPreset }: ChaosControlPanelProps) {
               type="button"
               disabled={saving}
               onClick={() => void handleApply(selectedMode, delayMs)}
-              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-emerald-500 px-4 text-sm font-semibold text-zinc-950 transition-colors duration-150 hover:bg-emerald-400 active:scale-[0.99] disabled:opacity-50 sm:w-auto"
+              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#7c3aed] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#6d28d9] active:scale-[0.99] disabled:opacity-50 sm:w-auto"
             >
               <span>{saving ? 'Applying...' : `Apply ${selectedMode}`}</span>
             </button>
@@ -207,7 +207,7 @@ export function ChaosControlPanel({ scenarioPreset }: ChaosControlPanelProps) {
               type="button"
               disabled={saving}
               onClick={() => void handleApply('NORMAL', 0)}
-              className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-4 text-sm font-medium text-zinc-200 transition-colors duration-150 hover:border-zinc-700 hover:bg-zinc-800 active:scale-[0.99] disabled:opacity-50 sm:w-auto"
+              className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg border border-[#2b283b] bg-[#13111c] px-4 text-sm font-medium text-zinc-200 transition-colors duration-150 hover:border-[#3d3854] hover:bg-[#1f1c2d] active:scale-[0.99] disabled:opacity-50 sm:w-auto"
             >
               <RotateCcw className="h-4 w-4 text-emerald-400" strokeWidth={1.75} />
               <span>Reset to Normal</span>

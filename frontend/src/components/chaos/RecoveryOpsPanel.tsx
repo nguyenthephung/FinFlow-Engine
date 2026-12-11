@@ -96,10 +96,10 @@ export function RecoveryOpsPanel({ onInspectXRay }: RecoveryOpsPanelProps) {
   };
 
   return (
-    <section className="rounded-xl border border-zinc-800/90 bg-[#111115]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 px-4 py-3.5 sm:px-5">
+    <section className="rounded-xl border border-[#2b283b] bg-[#181622]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2b283b] px-4 py-3.5 sm:px-5">
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-300">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#2b283b] bg-[#13111c] text-violet-300">
             <Wrench className="h-4 w-4" strokeWidth={1.75} />
           </div>
           <div className="min-w-0">
@@ -142,7 +142,7 @@ export function RecoveryOpsPanel({ onInspectXRay }: RecoveryOpsPanelProps) {
                 type="button"
                 disabled={runningReconciler}
                 onClick={() => void handleRunReconciler()}
-                className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-500 px-4 text-xs font-semibold text-zinc-950 transition-colors duration-150 hover:bg-emerald-400 active:scale-[0.99] disabled:opacity-50 sm:w-auto"
+                className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[#7c3aed] px-4 text-xs font-medium text-white transition-colors duration-150 hover:bg-[#6d28d9] active:scale-[0.99] disabled:opacity-50 sm:w-auto"
               >
                 <Play className="h-3.5 w-3.5" strokeWidth={2} />
                 <span>{runningReconciler ? 'Running...' : 'Trigger Reconciler Run-Once'}</span>

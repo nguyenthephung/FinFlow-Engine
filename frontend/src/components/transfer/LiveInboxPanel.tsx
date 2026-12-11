@@ -79,10 +79,10 @@ export function LiveInboxPanel({
   };
 
   return (
-    <section className="rounded-xl border border-zinc-800/90 bg-[#111115]">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 px-4 py-3.5 sm:px-5">
+    <section className="rounded-xl border border-[#2b283b] bg-[#181622]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2b283b] px-4 py-3.5 sm:px-5">
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-sky-400">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#2b283b] bg-[#13111c] text-sky-400">
             <Bell className="h-4 w-4" strokeWidth={1.75} />
           </div>
           <div className="min-w-0">

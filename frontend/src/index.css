@@ -2,25 +2,20 @@
 
 @theme {
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: "Newsreader", Georgia, Cambria, "Times New Roman", serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 @layer base {
   html,
   body {
-    background-color: #09090b;
-    color: #f4f4f5;
+    background-color: #110f1a;
+    color: #f4f4f6;
     font-family: var(--font-sans);
     font-size: 14px;
     line-height: 1.5;
     color-scheme: dark;
-  }
-
-  h1,
-  h2,
-  h3 {
-    font-family: var(--font-display);
   }
 
   button,
@@ -35,7 +30,7 @@
   select:focus-visible,
   textarea:focus-visible,
   a:focus-visible {
-    outline: 2px solid #10b981;
+    outline: 2px solid #8b5cf6;
     outline-offset: 2px;
   }
 }
@@ -44,29 +39,58 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle architectural grid backdrop */
-.finflow-grid-bg {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 32px 32px;
+.font-editorial {
+  font-family: var(--font-serif);
 }
 
-/* Dark obsidian scrollbars */
+/* Railway signature dotted architecture canvas */
+.railway-dot-canvas {
+  background-color: #110f1a;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.railway-sub-dots {
+  background-color: #0e0c16;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+@keyframes railwayPacketFlow {
+  0% {
+    stroke-dashoffset: 24;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.railway-flow-line {
+  stroke-dasharray: 4 4;
+  animation: railwayPacketFlow 1.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .railway-flow-line {
+    animation: none;
+  }
+}
+
+/* Railway dark scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #09090b;
+  background: #110f1a;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #27272a;
+  background: #2c283e;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46;
+  background: #3f3959;
 }

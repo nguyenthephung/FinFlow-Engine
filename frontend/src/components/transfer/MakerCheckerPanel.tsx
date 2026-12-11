@@ -207,8 +207,8 @@ export function MakerCheckerPanel({
         ];
 
   return (
-    <section className="rounded-xl border border-zinc-800/90 bg-[#111115]">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 px-4 py-3.5 sm:px-5">
+    <section className="rounded-xl border border-[#2b283b] bg-[#181622]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2b283b] px-4 py-3.5 sm:px-5">
         <div className="flex min-w-0 items-center gap-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-amber-500/25 bg-amber-500/10 text-amber-400">
             <ShieldCheck className="h-4 w-4" strokeWidth={1.75} />
@@ -226,7 +226,7 @@ export function MakerCheckerPanel({
           <button
             type="button"
             onClick={() => setShowCreate((v) => !v)}
-            className="inline-flex h-8 items-center gap-1 rounded-lg bg-emerald-500 px-3 text-xs font-semibold text-zinc-950 transition-colors duration-150 hover:bg-emerald-400"
+            className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#7c3aed] px-3 text-xs font-medium text-white transition-colors duration-150 hover:bg-[#6d28d9]"
           >
             <Plus className="h-3.5 w-3.5" strokeWidth={2} />
             <span>New Request</span>
@@ -236,7 +236,7 @@ export function MakerCheckerPanel({
             onClick={() => void loadApprovals()}
             disabled={loading}
             aria-label="Refresh approval queue"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-400 transition-colors duration-150 hover:border-zinc-700 hover:text-zinc-100"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#2b283b] bg-[#13111c] text-zinc-400 transition-colors duration-150 hover:border-[#3d3854] hover:text-zinc-100"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} strokeWidth={1.75} />
           </button>
@@ -244,14 +244,14 @@ export function MakerCheckerPanel({
       </div>
 
       {/* Filter & Decision Reason Bar */}
-      <div className="flex flex-col gap-2.5 border-b border-zinc-800/80 bg-zinc-950/50 px-4 py-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:px-5">
+      <div className="flex flex-col gap-2.5 border-b border-[#2b283b] bg-[#13111c] px-4 py-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:px-5">
         <div className="flex items-center gap-2">
           <span className="text-xs font-medium text-zinc-400">Filter</span>
           <select
             aria-label="Filter approvals by status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as ApprovalStatus | 'ALL')}
-            className="h-8 flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 text-xs font-medium text-zinc-200 sm:flex-none"
+            className="h-8 flex-1 rounded-lg border border-[#2b283b] bg-[#181622] px-2.5 text-xs font-medium text-zinc-200 sm:flex-none"
           >
             {STATUS_FILTERS.map((st) => (
               <option key={st} value={st}>
@@ -268,7 +268,7 @@ export function MakerCheckerPanel({
             value={decisionReason}
             onChange={(e) => setDecisionReason(e.target.value)}
             placeholder="Approval or rejection reason"
-            className="h-8 min-w-0 flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 text-xs text-zinc-100"
+            className="h-8 min-w-0 flex-1 rounded-lg border border-[#2b283b] bg-[#181622] px-2.5 text-xs text-zinc-100"
           />
         </div>
       </div>
@@ -352,7 +352,7 @@ export function MakerCheckerPanel({
               </button>
               <button
                 type="submit"
-                className="h-8 rounded-lg bg-emerald-500 px-3.5 text-xs font-semibold text-zinc-950 hover:bg-emerald-400"
+                className="h-8 rounded-lg bg-[#7c3aed] px-3.5 text-xs font-medium text-white hover:bg-[#6d28d9]"
               >
                 Create Request
               </button>
